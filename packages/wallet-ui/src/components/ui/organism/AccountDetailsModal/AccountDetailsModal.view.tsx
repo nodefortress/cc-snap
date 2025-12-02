@@ -135,7 +135,7 @@ export const AccountDetailsModalView = () => {
         <ButtonStyled
           backgroundTransparent
           borderVisible
-          onClick={() => openExplorerTab(address, 'contract', chainId)}
+          onClick={() => openExplorerTab(address, 'parties', chainId)}
         >
           {translate('viewOnExplorer').toUpperCase()}
         </ButtonStyled>

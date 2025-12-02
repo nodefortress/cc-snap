@@ -95,12 +95,12 @@ const SixtyThreeHexInBigInt = BigInt(
  * Method to generate Bip44 Entropy.
  *
  * @param mnemonic - The random mnemonic of the wallet.
- * @param coinType - The coin type of the bip44, default is 9004 - Starknet Coin.
+ * @param coinType - The coin type of the bip44, default is 6767 - Canton Coin.
  * @returns An Bip44 Node.
  */
 export async function generateBip44Entropy(
   mnemonic: string,
-  coinType: number = 9004,
+  coinType: number = 6767,
 ) {
   return await BIP44CoinTypeNode.fromDerivationPath([
     `bip39:${mnemonic}`,

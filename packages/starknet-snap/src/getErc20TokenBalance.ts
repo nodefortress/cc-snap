@@ -6,7 +6,8 @@ import { BlockIdentifierEnum } from './utils/constants';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
-import { getBalance, validateAndParseAddress } from './utils/starknetUtils';
+// import { getBalance } from './utils/starknetUtils';
+import { WalletApi } from './wallet/account/walletApi';
 
 /**
  *
@@ -17,26 +18,13 @@ export async function getErc20TokenBalance(params: ApiParams) {
     const { state, requestParams } = params;
     const requestParamsObj = requestParams as GetErc20TokenBalanceRequestParams;
 
+    console.log('getErc20TokenBalance() requestParamsObj:', requestParamsObj);
+
     if (!requestParamsObj.tokenAddress || !requestParamsObj.userAddress) {
       throw new Error(
         `The given token address and user address need to be non-empty string, got: ${toJson(
           requestParamsObj,
         )}`,
-      );
-    }
-
-    try {
-      validateAndParseAddress(requestParamsObj.tokenAddress);
-    } catch (error) {
-      throw new Error(
-        `The given token address is invalid: ${requestParamsObj.tokenAddress}`,
-      );
-    }
-    try {
-      validateAndParseAddress(requestParamsObj.userAddress);
-    } catch (error) {
-      throw new Error(
-        `The given user address is invalid: ${requestParamsObj.userAddress}`,
       );
     }
 
@@ -49,23 +37,16 @@ export async function getErc20TokenBalance(params: ApiParams) {
       `getErc20Balance:\nerc20Address: ${erc20Address}\nuserAddress: ${userAddress}`,
     );
 
-    const balanceLatest = await getBalance(
+    const balanceLatest = await WalletApi.getBalance(
       userAddress,
       erc20Address,
       network,
-      BlockIdentifierEnum.Latest,
-    );
-    const balancePending = await getBalance(
-      userAddress,
-      erc20Address,
-      network,
-      BlockIdentifierEnum.Pending,
     );
 
     const resp = {
-      balancePending,
-      balanceLatest,
+      balance: balanceLatest.balance,
     };
+
     logger.log(`getErc20Balance:\nresp: ${toJson(resp)}`);
 
     return resp;

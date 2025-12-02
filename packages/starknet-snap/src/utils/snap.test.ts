@@ -16,7 +16,7 @@ describe('getBip44Deriver', () => {
     expect(spy).toHaveBeenCalledWith({
       method: 'snap_getBip44Entropy',
       params: {
-        coinType: 9004,
+        coinType: 6767,
       },
     });
   });

@@ -69,6 +69,37 @@ export class MetaMaskSnap {
     })) as string;
   }
 
+  async createTransfer({
+    address,
+    recipient,
+    amount,
+    memo,
+    chainId
+  }: {
+    address: string;
+    recipient: string;
+    amount: string;
+    memo: string;
+    chainId: string;
+  }): Promise<any> {
+    return (await this.#provider.request({
+      method: 'wallet_invokeSnap',
+      params: {
+        snapId: this.#snapId,
+        request: {
+          method: 'starkNet_createTransfer',
+          params: await this.#getSnapParams({
+            address,
+            recipient,
+            amount,
+            memo,
+            chainId,
+          }),
+        },
+      },
+    })) as unknown as any;
+  }
+
   async signTransaction({
     address,
     transactions,
@@ -160,6 +191,7 @@ export class MetaMaskSnap {
     details?: InvocationsDetails;
     chainId?: string;
   }): Promise<InvokeFunctionResponse> {
+    console.log('snap.ts execute()')
     return (await this.#provider.request({
       method: 'wallet_invokeSnap',
       params: {

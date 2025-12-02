@@ -8,7 +8,7 @@ export default {
 } as Meta;
 
 const transaction: Transaction = {
-  txnHash: '0x1321951d3102d45abd6dd9ac556b6a86190c78b1026279a8d44cb18c0008eb6',
+  updateId: '0x1321951d3102d45abd6dd9ac556b6a86190c78b1026279a8d44cb18c0008eb6',
   txnType: 'invoke',
   chainId: '0x534e5f5345504f4c4941',
   senderAddress:
@@ -18,7 +18,7 @@ const transaction: Transaction = {
   executionStatus: TransactionStatus.SUCCEEDED,
   finalityStatus: TransactionStatus.RECEIVED,
   failureReason: '',
-  timestamp: 1655869759,
+  effectiveAt: 1655869759,
   accountCalls: {
     '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7': [
       {
@@ -36,6 +36,8 @@ const transaction: Transaction = {
   actualFee: null,
   version: 1,
   dataVersion: '2',
+  amuletTransferred: '0',
+  balanceChanges: {}
 };
 
 export const FullWidth = () => (

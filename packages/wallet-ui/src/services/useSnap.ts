@@ -35,6 +35,7 @@ export const useSnap = () => {
     method,
     params,
   }: InvokeSnapParams): Promise<Resp> => {
+    console.log('invokeSnap()', method, params);
     try {
       const response = await provider.request({
         method: 'wallet_invokeSnap',
@@ -45,11 +46,12 @@ export const useSnap = () => {
             : { method, params: params ? removeUndefined(params) : params },
         },
       });
+      console.log('invokeSnap() response', response);
       return response as unknown as Resp;
     } catch (error) {
       // for now we dont have a proper logging system, so we just log to console
       // eslint-disable-next-line no-console
-      console.error(method, error);
+      console.error('invokeSnap() error', method, error);
       throw error;
     }
   };

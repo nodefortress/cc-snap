@@ -17,6 +17,8 @@ export const AssetsListView = () => {
   );
   const timeoutHandle = useRef(setTimeout(() => {}));
 
+  console.log('AssetsListView erc20TokenBalances', erc20TokenBalances);
+
   useEffect(() => {
     if (erc20TokenBalances?.length > 0) {
       clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
@@ -40,10 +42,10 @@ export const AssetsListView = () => {
         <AssetListItem
           asset={asset}
           onClick={() => handleClick(asset)}
-          selected={erc20TokenBalanceSelected.address === asset.address}
+          selected={erc20TokenBalanceSelected.instrumentAdmin === asset.instrumentAdmin}
         />
       )}
-      keyExtractor={(asset) => asset.address}
+      keyExtractor={(asset) => asset.instrumentAdmin}
     />
   );
 };

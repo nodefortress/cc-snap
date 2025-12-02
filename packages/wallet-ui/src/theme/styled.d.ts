@@ -68,6 +68,12 @@ declare module 'styled-components' {
         fontSize: string;
         lineHeight: string;
       };
+      txHash: {
+        fontFamily: string;
+        fontWeight: number;
+        fontSize: string;
+        lineHeight: string;
+      };
       p2: {
         fontFamily: string;
         fontWeight: number;

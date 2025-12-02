@@ -12,7 +12,7 @@ import { ethers } from 'ethers';
 import { NetworkStateManager } from './state/network-state-manager';
 import type { Network } from './types/snapState';
 import { getDappUrl, logger, toJson } from './utils';
-import { BlockIdentifierEnum, ETHER_MAINNET } from './utils/constants';
+import { BlockIdentifierEnum, CC_MAINNET } from './utils/constants';
 import { createAccountService } from './utils/factory';
 import { getTranslator } from './utils/locale';
 import { getBalance } from './utils/starknetUtils';
@@ -40,7 +40,9 @@ export class HomePageController {
 
       const account = await accountService.getCurrentAccount();
 
-      const balance = await this.getBalance(network, account.address);
+      const balance = '0';
+
+      console.log('building components...');
 
       // FIXME: The SNAP UI render method in buildComponents is deprecated,
       // However, there is some tricky issue when using JSX components here,
@@ -60,7 +62,7 @@ export class HomePageController {
   ): Promise<string> {
     // As the snap only accept mainnet / sepolia testnet, and ETH token address are same across all networks
     // hence we can hardcode the token
-    const ethToken = ETHER_MAINNET;
+    const ethToken = CC_MAINNET;
 
     // Align with the FE Dapp to use the pending block for enquiry the account balance
     const balance = await getBalance(
@@ -86,7 +88,7 @@ export class HomePageController {
     panelItems.push(text(translate('address')));
     panelItems.push(copyable(`${address}`));
     panelItems.push(row(translate('network'), text(`${network.name}`)));
-    panelItems.push(row(translate('balance'), text(`${balance} ETH`)));
+    panelItems.push(row(translate('balance'), text(`${balance} CC`)));
     panelItems.push(divider());
     panelItems.push(
       text(translate('visitCompanionDappHomePage', getDappUrl())),

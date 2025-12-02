@@ -2,6 +2,7 @@ import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import { getBIP44AddressKeyDeriver } from '@metamask/key-tree';
 import type { Component, DialogResult, Json } from '@metamask/snaps-sdk';
 import { DialogType, panel, type SnapsProvider } from '@metamask/snaps-sdk';
+import * as ed from '@noble/ed25519';
 
 declare const snap: SnapsProvider;
 
@@ -14,16 +15,69 @@ export function getProvider(): SnapsProvider {
   return snap;
 }
 
+const hexToBytes = (h: string): Uint8Array => {
+  if (h.startsWith('0x')) h = h.slice(2);
+  const out = new Uint8Array(h.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+};
+
+const bytesToHex = (bytes: Uint8Array): string =>
+  '0x' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * Drop-in replacement for getBip44Deriver, but using:
+ *   m/44'/6767'/0'/0'/{hdIndex}'
+ * with Ed25519 (SLIP-10).
+ */
+export async function getEd25519Deriver() {
+  console.log('[Canton Snap] getEd25519Deriver()');
+  return async (hdIndex: number) => {
+    const path = [
+      'm',
+      "44'",
+      "6767'",
+      "0'",
+      "0'",
+      `${hdIndex}'`,
+    ];
+
+    console.log('[Canton Snap] Deriving key for index', hdIndex, 'path', path.join('/'));
+
+    const node = await snap.request({
+      method: 'snap_getBip32Entropy',
+      params: {
+        curve: 'ed25519',
+        path,
+      },
+    });
+
+    const privBytes = hexToBytes(node.privateKey);
+    const pubBytes = await ed.getPublicKey(privBytes);
+
+    return {
+      privateKey: privBytes,          // Uint8Array
+      publicKey: pubBytes,            // Uint8Array
+      path,
+      curve: 'ed25519',
+    };
+  };
+}
+
+
 /**
  * Retrieves a BIP44AddressKeyDeriver object.
  *
  * @returns A Promise that resolves to a BIP44AddressKeyDeriver object.
  */
 export async function getBip44Deriver(): Promise<BIP44AddressKeyDeriver> {
+  console.log('getBip44Deriver()');
   const bip44Node = await snap.request({
     method: 'snap_getBip44Entropy',
     params: {
-      coinType: 9004,
+      coinType: 6767,
     },
   });
   return getBIP44AddressKeyDeriver(bip44Node);

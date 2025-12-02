@@ -9,7 +9,7 @@ import {
 } from 'superstruct';
 
 import { AccountStateManager } from '../state/account-state-manager';
-import { BaseRequestStruct, AccountStruct, CairoVersionStruct } from '../utils';
+import { BaseRequestStruct, AccountStruct } from '../utils';
 import { ChainRpcController } from './abstract/chain-rpc-controller';
 
 export const ListAccountsRequestStruct = BaseRequestStruct;
@@ -22,7 +22,6 @@ export const ListAccountsResponseStruct = array(
       object({
         upgradeRequired: optional(boolean()),
         deployRequired: optional(boolean()),
-        cairoVersion: optional(CairoVersionStruct),
       }),
     ).schema,
   ),

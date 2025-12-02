@@ -65,6 +65,12 @@ export const theme: DefaultTheme = {
       fontSize: '16px',
       lineHeight: '22.4px',
     },
+    txHash: {
+      fontFamily: 'Roboto Regular',
+      fontWeight: 400,
+      fontSize: '13px',
+      lineHeight: '22.4px',
+    },
     p2: {
       fontFamily: 'Roboto Regular',
       fontWeight: 400,

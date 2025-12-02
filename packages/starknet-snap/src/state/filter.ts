@@ -103,7 +103,7 @@ export class AddressFilter<
   DataType extends {
     address: string;
   },
-> extends BigIntFilter<DataType> {
+> extends StringFllter<DataType> {
   dataKey = 'address';
 }
 
@@ -113,4 +113,20 @@ export class ChainIdFilter<
   },
 > extends BigIntFilter<DataType> {
   dataKey = 'chainId';
+}
+
+export class InstrumentAdminFilter<
+  DataType extends {
+    instrumentAdmin: string;
+  },
+> extends StringFllter<DataType> {
+  dataKey = 'instrumentAdmin';
+}
+
+export class IdFilter<
+  DataType extends {
+    id: string;
+  },
+> extends StringFllter<DataType> {
+  dataKey = 'id';
 }

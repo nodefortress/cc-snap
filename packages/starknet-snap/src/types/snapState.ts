@@ -9,7 +9,7 @@ import type { TransactionStruct } from '../utils';
 /* eslint-disable */
 export type SnapState = {
   accContracts: AccContract[];
-  erc20Tokens: Erc20Token[];
+  erc20Tokens: Cip56Token[];
   networks: Network[];
   transactions: Transaction[];
   currentNetwork?: Network;
@@ -54,7 +54,6 @@ export type TransactionRequest = {
   networkName: string;
   maxFee: string;
   calls: FormattedCallData[];
-  resourceBounds: ResourceBounds;
   selectedFeeToken: string;
   includeDeploy: boolean;
 };
@@ -72,15 +71,15 @@ export type AccContract = {
   isDeployed?: boolean;
   upgradeRequired?: boolean;
   deployRequired?: boolean;
-  cairoVersion?: string;
 } & AccountMetaData;
 
-export type Erc20Token = {
-  address: string; // in hex
+export type Cip56Token = {
+  id: string;
   name: string;
   symbol: string;
   decimals: number;
-  chainId: string; // in hex
+  instrumentAdmin: string;
+  chainId: string;
 };
 
 export type Network = {
@@ -88,7 +87,6 @@ export type Network = {
   chainId: string; // in hex
   baseUrl: string;
   nodeUrl: string;
-  voyagerUrl: string;
   accountClassHash: string; // in hex
   useOldAccounts?: boolean;
 };

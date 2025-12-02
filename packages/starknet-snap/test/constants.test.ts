@@ -28,7 +28,7 @@ export const account1: AccContract = {
   addressSalt:
     '0x0154c7b20442ee954f50831702ca844ec185ad484c21719575d351583deec90b',
   addressIndex: 0,
-  derivationPath: "m / bip32:44' / bip32:9004' / bip32:0' / bip32:0",
+  derivationPath: "m / bip32:44' / bip32:6767' / bip32:0' / bip32:0",
   deployTxnHash:
     '0x5da2d94a324bc56f80cf1fb985c22c85769db434ed403ae71774a07103d229b',
   publicKey:
@@ -41,7 +41,7 @@ export const account2: AccContract = {
   addressSalt:
     '0x019e59f349e1aa813ab4556c5836d0472e5e1ae82d1e5c3b3e8aabfeb290befd',
   addressIndex: 1,
-  derivationPath: "m / bip32:44' / bip32:9004' / bip32:0' / bip32:0",
+  derivationPath: "m / bip32:44' / bip32:6767' / bip32:0' / bip32:0",
   deployTxnHash:
     '0x5bc00132b8f2fc0f673dc232594b26727e712b204a2716f9dc28a8c5f607b5e',
   publicKey:
@@ -54,7 +54,7 @@ export const account3: AccContract = {
   addressSalt:
     '0x0797efd8e3971dfca4f928485860896201320ce2997ca4789d9343204219599d',
   addressIndex: 2,
-  derivationPath: "m / bip32:44' / bip32:9004' / bip32:0' / bip32:0",
+  derivationPath: "m / bip32:44' / bip32:6767' / bip32:0' / bip32:0",
   deployTxnHash: '',
   publicKey:
     '0x0797efd8e3971dfca4f928485860896201320ce2997ca4789d9343204219599d',
@@ -66,7 +66,7 @@ export const account4: AccContract = {
   addressSalt:
     '0x0110e50179b0ef539fd1558571698a98cfe90d6829ff8203bfe577fdda6fc44e',
   addressIndex: 3,
-  derivationPath: "m / bip32:44' / bip32:9004' / bip32:0' / bip32:0",
+  derivationPath: "m / bip32:44' / bip32:6767' / bip32:0' / bip32:0",
   deployTxnHash:
     '0x3b690b4c9dd639881a46f6a344ee90254562175ed7a7f5a028f69b8c32ccb47',
   publicKey: '',
@@ -78,7 +78,7 @@ export const Cairo1Account1: AccContract = {
   addressSalt:
     '0x019e59f349e1aa813ab4556c5836d0472e5e1ae82d1e5c3b3e8aabfeb290befd',
   addressIndex: 1,
-  derivationPath: "m / bip32:44' / bip32:9004' / bip32:0' / bip32:0",
+  derivationPath: "m / bip32:44' / bip32:6767' / bip32:0' / bip32:0",
   deployTxnHash:
     '0x5bc00132b8f2fc0f673dc232594b26727e712b204a2716f9dc28a8c5f607b5e',
   publicKey:
@@ -149,12 +149,12 @@ export const bip44Entropy: JsonBIP44CoinTypeNode = {
   publicKey:
     '04aad806b741287863624bc5eac036e7af4320b611e30407b93010b92ab552c7dc99e40bd45c73f92c93ad496e9bb39fd1bbdf7a1725f375cb275bfea47e42898b',
   chainCode: '32d548120f75e09e1e2affddd66f4747b6bc6b51590af473739039ae0da81738',
-  coin_type: 9004,
-  path: "m / bip32:44' / bip32:9004'",
+  coin_type: 6767,
+  path: "m / bip32:44' / bip32:6767'",
 };
 
 export const getBip44EntropyStub = async (...args: unknown[]) => {
-  if (args?.[0]?.['coinType'] === 9004) {
+  if (args?.[0]?.['coinType'] === 6767) {
     return bip44Entropy;
   } else {
     return null;

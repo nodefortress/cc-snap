@@ -1,3 +1,10 @@
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
+
+import { signTransactionHash } from './keyPair';
+import { WalletApi } from '../wallet/account/walletApi';
+
+import { heading, panel, DialogType } from '@metamask/snaps-sdk';
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import type {
   TypedData,
@@ -69,8 +76,7 @@ import {
   ACCOUNT_CLASS_HASH,
   CAIRO_VERSION,
   CAIRO_VERSION_LEGACY,
-  ETHER_MAINNET,
-  ETHER_SEPOLIA_TESTNET,
+  CC_MAINNET,
   BlockIdentifierEnum,
 } from './constants';
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
@@ -85,6 +91,7 @@ import {
   getAccounts,
   getTransactionsFromVoyagerUrl,
   getVoyagerCredentials,
+  getSendTxnText
 } from './snapUtils';
 
 export const getData = async (
@@ -148,23 +155,16 @@ export const getProvider = (
 export const getAccountInstance = (
   network: Network,
   userAddress: string,
-  privateKey: string | Uint8Array,
-  cairoVersion?: CairoVersion,
-  transactionVersion?:
-    | BigNumberish
-    | typeof constants.TRANSACTION_VERSION.V2
-    | typeof constants.TRANSACTION_VERSION.V3,
+  privateKey: string,
   blockIdentifier?: BlockIdentifierEnum,
 ): Account => {
+  console.log('getAccountInstance()');
   const provider = getProvider(network, blockIdentifier);
+  console.log('getAccountInstance() provider', provider);
   return new Account(
     provider,
     userAddress,
     privateKey,
-    cairoVersion ?? CAIRO_VERSION,
-    transactionVersion as unknown as
-      | typeof constants.TRANSACTION_VERSION.V2
-      | typeof constants.TRANSACTION_VERSION.V3,
   );
 };
 
@@ -273,23 +273,63 @@ export const estimateFeeBulk = async (
 export const executeTxn = async (
   network: Network,
   senderAddress: string,
-  privateKey: string | Uint8Array,
-  txnInvocation: Call | Call[],
-  _abis?: Abi[],
-  invocationsDetails?: UniversalDetails,
-  cairoVersion?: CairoVersion,
-): Promise<InvokeFunctionResponse> => {
-  return getAccountInstance(
-    network,
-    senderAddress,
-    privateKey,
-    cairoVersion,
-    invocationsDetails?.version,
-  ).execute(txnInvocation, {
-    ...invocationsDetails,
-    skipValidate: false,
-    blockIdentifier: BlockIdentifierEnum.Latest,
+  privateKey: string,
+  command: any,
+  preparedTx: any,
+  disclosedContracts: any,
+): Promise<any> => {
+  console.log('utils executeTxn()');
+
+  const dialogComponents = getSendTxnText(senderAddress, network, command, preparedTx);
+
+  const response = await snap.request({
+    method: 'snap_dialog',
+    params: {
+      type: DialogType.Confirmation,
+      content: panel([
+        heading('Do you want to sign this transaction ?'),
+        ...dialogComponents,
+      ]),
+    },
   });
+
+  console.log('response', response);
+
+  if (response) {
+    console.log(senderAddress);
+    const keypair = nacl.sign.keyPair.fromSecretKey(naclUtil.decodeBase64(privateKey));
+    const publicKey = naclUtil.encodeBase64(keypair.publicKey);
+    const signedHash = signTransactionHash(preparedTx.preparedTransactionHash, privateKey);
+
+    console.log('signedHash', signedHash);
+
+    const executeTxResponse = await WalletApi.submitTransaction(
+      senderAddress,
+      publicKey,
+      preparedTx,
+      signedHash
+    );
+
+    console.log('executeTxResponse', executeTxResponse);
+
+    return executeTxResponse;
+  }
+
+  throw new Error('User rejected the transaction');
+
+  // const acc = getAccountInstance(
+  //   network,
+  //   senderAddress,
+  //   privateKey,
+  // );
+
+  // console.log('executeTxn() acc', acc)
+  
+  // return acc.execute(txnInvocation, {
+  //   ...invocationsDetails,
+  //   skipValidate: false,
+  //   blockIdentifier: BlockIdentifierEnum.Latest,
+  // });
 };
 
 export const deployAccount = async (
@@ -386,31 +426,28 @@ export const getContractOwner = async (
     : getOwner(userAccAddress, network);
 };
 
-export const getBalance = async (
-  address: string,
-  tokenAddress: string,
-  network: Network,
-  blockIdentifier: BlockIdentifierEnum = BlockIdentifierEnum.Latest,
-) => {
-  const resp = await callContract(
-    network,
-    tokenAddress,
-    'balanceOf',
-    [numUtils.toBigInt(address).toString(10)],
-    blockIdentifier,
-  );
-  return resp[0];
-};
+// export const getBalance = async (
+//   address: string,
+//   tokenAddress: string,
+//   network: Network,
+//   blockIdentifier: BlockIdentifierEnum = BlockIdentifierEnum.Latest,
+// ) => {
+//   const resp = await callContract(
+//     network,
+//     tokenAddress,
+//     'balanceOf',
+//     [numUtils.toBigInt(address).toString(10)],
+//     blockIdentifier,
+//   );
+//   return resp[0];
+// };
 
 export const isEthBalanceEmpty = async (
   network: Network,
   address: string,
   maxFee: bigint = constants.ZERO,
 ) => {
-  const etherErc20TokenAddress =
-    network.chainId === ETHER_SEPOLIA_TESTNET.chainId
-      ? ETHER_SEPOLIA_TESTNET.address
-      : ETHER_MAINNET.address;
+  const etherErc20TokenAddress = CC_MAINNET.address;
 
   return (
     numUtils.toBigInt(
@@ -682,13 +719,19 @@ export const getNextAddressIndex = (
   state: SnapState,
   derivationPath: string,
 ) => {
+  console.log('getNextAddressIndex()');
   const accounts = getAccounts(state, chainId).filter(
     (acc) => acc.derivationPath === derivationPath && acc.addressIndex >= 0,
   );
+
+  console.log('getNextAddressIndex() acccounts', accounts);
+
   const uninitializedAccount = accounts.find(
-    (acc) =>
-      !acc.publicKey || numUtils.toBigInt(acc.publicKey) === constants.ZERO,
+    (acc) => acc.isDeployed === false,
   );
+
+  console.log('getNextAddressIndex() uninitializedAccount', uninitializedAccount);
+
   logger.log(
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     `getNextAddressIndex:\nUninitialized account found from state:\n${toJson(
@@ -873,27 +916,34 @@ export const getPermutationAddresses = (pk: string) => {
 };
 
 export const getKeysFromAddressIndex = async (
-  keyDeriver: BIP44AddressKeyDeriver,
+  keyDeriver,
   chainId: string,
   state: SnapState,
   index?: number,
 ) => {
+  console.log('getKeysFromAddressIndex()');
+
   let addressIndex = index;
+
+  console.log('addressIndex', addressIndex);
+  
   if (addressIndex === undefined || isNaN(addressIndex) || addressIndex < 0) {
     addressIndex = getNextAddressIndex(chainId, state, keyDeriver.path);
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     logger.log(`getKeysFromAddressIndex: addressIndex found: ${addressIndex}`);
   }
 
-  const { addressKey, derivationPath } = await getAddressKey(
+  console.log('addressIndex', addressIndex);
+
+  const { privateKey, publicKey, derivationPath } = await getAddressKey(
     keyDeriver,
     addressIndex,
   );
-  const starkKeyPub = ec.starkCurve.getStarkKey(addressKey);
-  const starkKeyPrivate = numUtils.toHex(addressKey);
+
+  console.log(publicKey);
   return {
-    privateKey: starkKeyPrivate,
-    publicKey: starkKeyPub,
+    privateKey: privateKey,
+    publicKey: publicKey,
     addressIndex,
     derivationPath,
   };
@@ -997,15 +1047,15 @@ export const isAccountDeployed = async (network: Network, address: string) => {
   }
 };
 
-export const _validateAndParseAddressFn = _validateAndParseAddress;
-export const validateAndParseAddress = (address: BigNumberish, length = 63) => {
-  // getting rid of 0x and 0x0 prefixes
-  const trimmedAddress = address.toString().replace(/^0x0?/u, '');
-  if (trimmedAddress.length !== length) {
-    throw new Error(`Address ${address} has an invalid length`);
-  }
-  return _validateAndParseAddressFn(address);
-};
+// export const _validateAndParseAddressFn = _validateAndParseAddress;
+// export const validateAndParseAddress = (address: BigNumberish, length = 63) => {
+//   // getting rid of 0x and 0x0 prefixes
+//   const trimmedAddress = address.toString().replace(/^0x0?/u, '');
+//   if (trimmedAddress.length !== length) {
+//     throw new Error(`Address ${address} has an invalid length`);
+//   }
+//   return _validateAndParseAddressFn(address);
+// };
 
 /**
  * Creates the payload required to deploy a new account on StarkNet.

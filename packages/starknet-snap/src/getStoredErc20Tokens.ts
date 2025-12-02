@@ -16,6 +16,9 @@ export async function getStoredErc20Tokens(params: ApiParams) {
     const requestParamsObj = requestParams as GetStoredErc20TokensRequestParams;
 
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
+
+    console.log('getStoredErc20Tokens: network:', network);
+    
     const erc20Tokens = getErc20Tokens(state, network.chainId);
     logger.log(`getStoredErc20Tokens: erc20Tokens:\n${toJson(erc20Tokens, 2)}`);
 

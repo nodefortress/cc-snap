@@ -8,7 +8,7 @@ describe('validateOrigin', () => {
   // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
   const publicPermissions = Array.from(originPermissions.get('*')!);
   const restrictedPermissions = [
-    RpcMethod.DeployCario0Account,
+    RpcMethod.DeployAccount,
     RpcMethod.GetTransactions,
     RpcMethod.UpgradeAccContract,
     RpcMethod.GetStarkName,

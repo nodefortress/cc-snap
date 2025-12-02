@@ -4,16 +4,12 @@ import { Account, FeeToken } from 'types';
 // TODO: Importing directly from constants when upgrading to starknet.js v6
 export const SEPOLIA_CHAINID = '0x534e5f5345504f4c4941';
 
-export const ETH_TOKEN_ADDR =
-  '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7';
-
-export const STRK_TOKEN_ADDR =
-  '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d';
+export const ETH_TOKEN_ADDR = 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a';
 
 export const TOKENS: any = {
   [constants.StarknetChainId.SN_MAIN]: {
-    '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7': {
-      coingeckoId: 'ethereum',
+    'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a': {
+      coingeckoId: 'canton-network',
     },
     '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d': {
       coingeckoId: 'starknet',
@@ -45,7 +41,9 @@ export const DECIMALS_DISPLAYED_MAX_LENGTH = 11;
 
 export const COINGECKO_API = 'https://api.coingecko.com/api/v3/';
 
-export const STARKNET_MAINNET_EXPLORER = 'https://starkscan.co/';
+export const STARKNET_MAINNET_EXPLORER = 'https://devnet.ccexplorer.io/';
+
+export const EXPLORER_API = 'https://devnet-api.ccexplorer.io/api';
 
 export const STARKNET_SEPOLIA_TESTNET_EXPLORER =
   'https://sepolia.starkscan.co/';
@@ -77,7 +75,7 @@ export const defaultAccount = {
   addressIndex: 0,
 } as Account;
 
-export const DEFAULT_FEE_TOKEN = FeeToken.STRK;
+export const DEFAULT_FEE_TOKEN = FeeToken.CC;
 
 export const MIN_METAMASK_VERSION = '12.5.0';
 

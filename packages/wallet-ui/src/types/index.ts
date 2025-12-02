@@ -11,7 +11,7 @@ type AccountCall = {
 type AccountCalls = Record<string, AccountCall[]> | null;
 
 export type Transaction = {
-  txnHash: string; // in hex
+  updateId: string; // in hex
   txnType: string;
   chainId: string; // in hex
   senderAddress: string; // in hex
@@ -21,10 +21,12 @@ export type Transaction = {
   failureReason: string;
   actualFee: string | null;
   maxFee: string | null;
-  timestamp: number;
+  effectiveAt: number;
   accountCalls: AccountCalls;
   version: number;
   dataVersion: string;
+  amuletTransferred: string;
+  balanceChanges: any;
 };
 
 export type Account = {
@@ -45,7 +47,8 @@ export type Network = {
 };
 
 export interface Erc20Token {
-  address: string;
+  instrumentAdmin: string;
+  id: string;
   name: string;
   symbol: string;
   decimals: number;
@@ -83,13 +86,11 @@ export interface TokenBalance {
 }
 
 export enum FeeToken {
-  ETH = 'ETH',
-  STRK = 'STRK',
+  CC = 'CC',
 }
 
 export enum FeeTokenUnit {
-  ETH = 'wei',
-  STRK = 'fri',
+  CC = 'CC',
 }
 
 export type Locale = Record<
@@ -106,7 +107,6 @@ export type Translator = (
 
 export type FeeEstimate = {
   fee: string;
-  includeDeploy: boolean;
 };
 
 export type CacheContent<Data> = {

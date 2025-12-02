@@ -8,6 +8,8 @@ import {
   UniversalDetails,
 } from 'starknet';
 
+import { ExplorerApi } from './explorer';
+
 import { useAppDispatch, useAppSelector } from 'hooks/redux';
 import {
   setMinVersionModalVisible,
@@ -157,10 +159,14 @@ export const useStarkNetSnap = () => {
         return;
       }
 
+      console.log('networks', networks);
+
       const currentNetwork = await getCurrentNetwork();
       const idx = networks.findIndex(
         (network) => network.chainId === currentNetwork.chainId,
       );
+
+      console.log('idx', idx);
 
       dispatch(
         setNetworksAndActiveNetwork({
@@ -169,9 +175,14 @@ export const useStarkNetSnap = () => {
         }),
       );
 
+      console.log('calling initWalletData...');
+
       await initWalletData({
         chainId: currentNetwork.chainId,
       });
+
+      console.log('wallet initialized!');
+
     } catch (err: any) {
       if (err.code && err.code === 4100) {
         const toastr = new Toastr();
@@ -202,14 +213,21 @@ export const useStarkNetSnap = () => {
       dispatch(enableLoadingWithMessage('Getting network data ...'));
     }
 
+    console.log('account', account);
+
     let currentAccount = account;
     if (!currentAccount) {
+      console.log('getting current account...');
       currentAccount = await getCurrentAccount(chainId);
     }
+
+    console.log('currentAccount', currentAccount)
 
     await setAccount(chainId, currentAccount);
 
     const { address } = currentAccount;
+
+    console.log('getting balances...');
 
     await initTokensAndBalances(chainId, address);
 
@@ -217,7 +235,7 @@ export const useStarkNetSnap = () => {
   };
 
   const setAccount = async (chainId: string, currentAccount: Account) => {
-    const { upgradeRequired, deployRequired } = currentAccount;
+    const { upgradeRequired, isDeployed } = currentAccount;
 
     dispatch(setCurrentAccount(currentAccount));
 
@@ -231,7 +249,8 @@ export const useStarkNetSnap = () => {
     // but it should only visible when the account is not deployed
     // dispatch(setInfoModalVisible(true));
     dispatch(setUpgradeModalVisible(upgradeRequired));
-    dispatch(setDeployModalVisible(deployRequired));
+    dispatch(setDeployModalVisible(isDeployed === false));
+    // dispatch(setDeployModalVisible(true));
   };
 
   const setErc20TokenBalance = (erc20TokenBalance: Erc20TokenBalance) => {
@@ -244,7 +263,7 @@ export const useStarkNetSnap = () => {
     // Get all tokens balance, USD value, and format them into Erc20TokenBalance type
     const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
       tokens.map(async (token) => {
-        const balance = await getTokenBalance(token.address, address, chainId);
+        const balance = await getTokenBalance(token.instrumentAdmin, address, chainId);
         const usdPrice = await getAssetPriceUSD(token);
         return await getTokenBalanceWithDetails(balance, token, usdPrice);
       }),
@@ -293,9 +312,7 @@ export const useStarkNetSnap = () => {
     ];
 
     return await invokeSnap<{
-      suggestedMaxFee: string;
-      unit: FeeTokenUnit;
-      includeDeploy: boolean;
+      fee: string;
     }>({
       method: 'starkNet_estimateFee',
       params: {
@@ -307,39 +324,63 @@ export const useStarkNetSnap = () => {
     });
   }
 
-  async function sendTransaction(
-    contractAddress: string,
-    contractFuncName: string,
-    contractCallData: string,
+  async function createTransfer(
     address: string,
+    recipient: string,
+    amount: string,
+    memo: string,
+    chainId: string,
+    instrumentAdmin: string,
+    instrumentId: string,
+  ) {
+    dispatch(enableLoadingWithMessage('Creating transfer command...'));
+    try {
+      const response = await invokeSnap<{
+        command: any,
+        disclosedContracts: any,
+        preparedTx: any,
+      }>({
+        method: 'starkNet_createTransfer',
+        params: {
+          address,
+          recipient,
+          amount,
+          memo,
+          chainId,
+          instrumentAdmin,
+          instrumentId
+        },
+      });
+
+      return response;
+    } catch (error) {
+      throw error;
+    } finally {
+      dispatch(disableLoading());
+    }
+  }
+
+  async function sendTransaction(
+    address: string,
+    command: any,
+    preparedTx: any,
+    disclosedContracts: any,
     maxFee: string,
     chainId: string,
     feeToken: string,
   ) {
     dispatch(enableLoadingWithMessage('Sending transaction...'));
+    console.log('usesnap.ts sendTransaction()...')
     try {
-      const calls: Call[] = [
-        {
-          contractAddress,
-          entrypoint: contractFuncName,
-          calldata: contractCallData.split(',').map((ele) => ele.trim()),
-        },
-      ];
-
       const response = await invokeSnap<{
         transaction_hash: string;
       }>({
         method: 'starkNet_executeTxn',
         params: {
           address,
-          calls,
-          details: {
-            version:
-              feeToken === FeeToken.STRK
-                ? constants.TRANSACTION_VERSION.V3
-                : undefined,
-            maxFee,
-          } as UniversalDetails,
+          command,
+          preparedTx,
+          disclosedContracts,
           chainId,
         },
       });
@@ -384,25 +425,29 @@ export const useStarkNetSnap = () => {
   };
 
   const deployAccount = async (
-    contractAddress: string,
+    partyId: string,
     maxFee: string,
     chainId: string,
   ) => {
     dispatch(enableLoadingWithMessage('Deploying account...'));
     try {
       const response = await invokeSnap<{
-        transaction_hash: string;
+        updateId: string;
       }>({
-        method: 'starkNet_createAccountLegacy',
+        method: 'starkNet_deployAccount',
         params: {
-          contractAddress,
+          partyId,
           maxFee,
           chainId,
           deploy: true,
         },
       });
+
+      console.log('deployAccount() response', response);
+      console.log(typeof response);
       return response;
     } catch (error) {
+      console.error(error);
       if (!isUserDenyError(error)) {
         throw error;
       }
@@ -448,22 +493,26 @@ export const useStarkNetSnap = () => {
     showLoading: boolean = true,
     onlyFromState: boolean = false,
   ) => {
+    console.log('getTransactions()', senderAddress);
     if (showLoading) {
       dispatch(enableLoadingWithMessage('Retrieving transactions...'));
     }
 
     try {
-      const data = await invokeSnap<Array<Transaction>>({
-        method: 'starkNet_getTransactions',
-        params: {
-          senderAddress,
-          contractAddress,
-          txnsInLastNumOfDays,
-          chainId,
-        },
-      });
+      // const data = await invokeSnap<Array<Transaction>>({
+      //   method: 'starkNet_getTransactions',
+      //   params: {
+      //     senderAddress,
+      //     contractAddress,
+      //     txnsInLastNumOfDays,
+      //     chainId,
+      //   },
+      // });
+      const data = await ExplorerApi.getUpdates(senderAddress, 20);
 
-      let storedTxns = data;
+      console.log('data', data);
+
+      let storedTxns = data.updates;
 
       //Set the deploy transaction
       const deployTransaction = storedTxns.find(
@@ -471,6 +520,9 @@ export const useStarkNetSnap = () => {
           txn.txnType === TransactionType.DEPLOY ||
           txn.txnType === TransactionType.DEPLOY_ACCOUNT,
       );
+
+      console.log('deployTransaction', deployTransaction);
+
       dispatch(setTransactionDeploy(deployTransaction));
 
       dispatch(setTransactions(storedTxns));
@@ -507,11 +559,12 @@ export const useStarkNetSnap = () => {
       });
 
       const token = {
-        address: tokenAddress,
+        instrumentAdmin: tokenAddress,
         name: tokenName,
         symbol: tokenSymbol,
         decimals: tokenDecimals,
         chainId,
+        id: ''
       };
 
       const tokenBalance = await getTokenBalance(
@@ -543,14 +596,12 @@ export const useStarkNetSnap = () => {
     accountAddress: string,
     chainId: string,
   ) => {
+    console.log('updateTokenBalance()', tokenAddress, accountAddress, chainId);
+    console.log('updateTokenBalance() erc20TokenBalances', erc20TokenBalances);
     const foundTokenWithBalance = erc20TokenBalances.find(
       (tokenBalance) =>
-        ethers.BigNumber.from(tokenBalance.address).eq(
-          ethers.BigNumber.from(tokenAddress),
-        ) &&
-        ethers.BigNumber.from(tokenBalance.chainId).eq(
-          ethers.BigNumber.from(chainId),
-        ),
+        tokenBalance.instrumentAdmin == tokenAddress &&
+        tokenBalance.chainId == chainId,
     );
     if (foundTokenWithBalance) {
       const tokenBalance = await getTokenBalance(
@@ -575,7 +626,7 @@ export const useStarkNetSnap = () => {
   ) => {
     try {
       const response = await invokeSnap<{
-        balancePending: string;
+        balance: string;
       }>({
         method: 'starkNet_getErc20TokenBalance',
         params: {
@@ -584,23 +635,29 @@ export const useStarkNetSnap = () => {
           chainId,
         },
       });
+
+      console.log('getTokenBalance() response', response);
       return {
-        balance: BigNumber.from(response.balancePending),
+        balance: BigNumber.from(ethers.utils.parseUnits(response.balance, 10)),
       };
     } catch (error) {
+      console.error('error getting token balance', error);
       return {
-        balance: BigNumber.from('0x0'),
+        balance: BigNumber.from('0'),
       };
     }
   };
 
   const refreshTokensUSDPrice = async () => {
+    console.log('refreshTokensUSDPrice()', erc20TokenBalances);
     if (erc20TokenBalances.length > 0) {
       const tokenUSDPrices = await Promise.all(
         erc20TokenBalances.map(async (token) => {
           return await getAssetPriceUSD(token);
         }),
       );
+
+      console.log('tokenUSDPrices', tokenUSDPrices);
 
       const tokensRefreshed = erc20TokenBalances.map(
         (token, index): Erc20TokenBalance => {
@@ -610,6 +667,8 @@ export const useStarkNetSnap = () => {
           };
         },
       );
+
+      console.log('tokensRefreshed', tokensRefreshed);
       dispatch(setErc20TokenBalances(tokensRefreshed));
     }
   };
@@ -654,97 +713,97 @@ export const useStarkNetSnap = () => {
     return txStatus;
   };
 
-  const waitForAccountCreation = async (
-    transactionHash: string,
-    accountAddress: string,
-    chainId: string,
-  ) => {
-    dispatch(
-      enableLoadingWithMessage('Waiting for transaction to be finalised.'),
-    );
-    const toastr = new Toastr();
-    let result = false;
+  // const waitForAccountCreation = async (
+  //   transactionHash: string,
+  //   accountAddress: string,
+  //   chainId: string,
+  // ) => {
+  //   dispatch(
+  //     enableLoadingWithMessage('Waiting for transaction to be finalised.'),
+  //   );
+  //   const toastr = new Toastr();
+  //   let result = false;
 
-    try {
-      // read transaction to check if the txn is ready
-      await waitForTransaction(transactionHash, chainId);
-    } catch (e) {
-      //eslint-disable-next-line no-console
-      console.log(`error while wait for transaction: ${e}`);
-    }
+  //   try {
+  //     // read transaction to check if the txn is ready
+  //     await waitForTransaction(transactionHash, chainId);
+  //   } catch (e) {
+  //     //eslint-disable-next-line no-console
+  //     console.log(`error while wait for transaction: ${e}`);
+  //   }
 
-    try {
-      const executeFn = async (): Promise<boolean> => {
-        // read contract to check if upgrade is required
-        const resp = await readContract<string[]>(accountAddress, 'getVersion');
-        if (!resp || !resp[0]) {
-          return false;
-        }
+  //   try {
+  //     const executeFn = async (): Promise<boolean> => {
+  //       // read contract to check if upgrade is required
+  //       const resp = await readContract<string[]>(accountAddress, 'getVersion');
+  //       if (!resp || !resp[0]) {
+  //         return false;
+  //       }
 
-        return true;
-      };
+  //       return true;
+  //     };
 
-      result = await retry(executeFn, {
-        maxAttempts: 20,
-      });
-    } catch (e: any) {
-      //eslint-disable-next-line no-console
-      console.log(`error while processing waitForAccountDeploy: ${e}`);
-      toastr.error('Snap is unable to verify the contract deploy process');
-    }
+  //     result = await retry(executeFn, {
+  //       maxAttempts: 20,
+  //     });
+  //   } catch (e: any) {
+  //     //eslint-disable-next-line no-console
+  //     console.log(`error while processing waitForAccountDeploy: ${e}`);
+  //     toastr.error('Snap is unable to verify the contract deploy process');
+  //   }
 
-    dispatch(disableLoading());
+  //   dispatch(disableLoading());
 
-    return result;
-  };
+  //   return result;
+  // };
 
-  const waitForAccountUpdate = async (
-    transactionHash: string,
-    accountAddress: string,
-    chainId: string,
-  ) => {
-    dispatch(
-      enableLoadingWithMessage('Waiting for transaction to be finalised.'),
-    );
-    const toastr = new Toastr();
-    let result = false;
+  // const waitForAccountUpdate = async (
+  //   transactionHash: string,
+  //   accountAddress: string,
+  //   chainId: string,
+  // ) => {
+  //   dispatch(
+  //     enableLoadingWithMessage('Waiting for transaction to be finalised.'),
+  //   );
+  //   const toastr = new Toastr();
+  //   let result = false;
 
-    try {
-      // read transaction to check if the txn is ready
-      await waitForTransaction(transactionHash, chainId);
-    } catch (e) {
-      //eslint-disable-next-line no-console
-      console.log(`error while wait for transaction: ${e}`);
-    }
+  //   try {
+  //     // read transaction to check if the txn is ready
+  //     await waitForTransaction(transactionHash, chainId);
+  //   } catch (e) {
+  //     //eslint-disable-next-line no-console
+  //     console.log(`error while wait for transaction: ${e}`);
+  //   }
 
-    try {
-      const executeFn = async (): Promise<boolean> => {
-        // read contract to check if upgrade is required
-        const resp = await readContract<string[]>(accountAddress, 'getVersion');
-        if (!resp || !resp[0]) {
-          return false;
-        }
+  //   try {
+  //     const executeFn = async (): Promise<boolean> => {
+  //       // read contract to check if upgrade is required
+  //       const resp = await readContract<string[]>(accountAddress, 'getVersion');
+  //       if (!resp || !resp[0]) {
+  //         return false;
+  //       }
 
-        if (!isGTEMinVersion(hexToString(resp[0]))) {
-          return false;
-        }
+  //       if (!isGTEMinVersion(hexToString(resp[0]))) {
+  //         return false;
+  //       }
 
-        return true;
-      };
+  //       return true;
+  //     };
 
-      result = await retry(executeFn, {
-        maxAttempts: 20,
-      });
-    } catch (e: any) {
-      //eslint-disable-next-line no-console
-      console.log(`error while processing waitForAccountUpdate: ${e}`);
-      toastr.error('Snap is unable to verify the contract upgrade process');
-    }
+  //     result = await retry(executeFn, {
+  //       maxAttempts: 20,
+  //     });
+  //   } catch (e: any) {
+  //     //eslint-disable-next-line no-console
+  //     console.log(`error while processing waitForAccountUpdate: ${e}`);
+  //     toastr.error('Snap is unable to verify the contract upgrade process');
+  //   }
 
-    dispatch(disableLoading());
+  //   dispatch(disableLoading());
 
-    return result;
-  };
+  //   return result;
+  // };
 
   const switchNetwork = async (chainId: string) => {
     dispatch(enableLoadingWithMessage('Switching Network...'));
@@ -908,14 +967,15 @@ export const useStarkNetSnap = () => {
     setErc20TokenBalance,
     getPrivateKeyFromAddress,
     estimateFees,
+    createTransfer,
     sendTransaction,
     upgradeAccount,
     deployAccount,
     getTransactions,
     getTransactionStatus,
     waitForTransaction,
-    waitForAccountUpdate,
-    waitForAccountCreation,
+    // waitForAccountUpdate,
+    // waitForAccountCreation,
     updateTokenBalance,
     getTokenBalance,
     addErc20Token,

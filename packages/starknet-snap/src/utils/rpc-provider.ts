@@ -9,6 +9,8 @@ import { Config } from '../config';
  * @returns The RPC node endpoint of the corresponding chain.
  */
 export function getRPCUrl(chainId: string) {
+  console.log('getRPCUrl');
+  console.log('chainId', chainId);
   switch (chainId) {
     case constants.StarknetChainId.SN_MAIN:
       return `https://starknet-mainnet.infura.io/v3/${Config.rpcApiKey}`;

@@ -38,8 +38,6 @@ import {
 
 import { TransactionDataVersion } from '../types/snapState';
 import {
-  CAIRO_VERSION_LEGACY,
-  CAIRO_VERSION,
   MAXIMUM_TOKEN_NAME_LENGTH,
   MAXIMUM_TOKEN_SYMBOL_LENGTH,
 } from './constants';
@@ -150,8 +148,6 @@ export const CallDataStruct = object({
 });
 
 export const NumberStringStruct = union([number(), HexStruct]);
-
-export const CairoVersionStruct = enums([CAIRO_VERSION, CAIRO_VERSION_LEGACY]);
 
 export const TxVersionStruct = enums([
   constants.TRANSACTION_VERSION.V1,
@@ -414,7 +410,7 @@ export const TransactionStruct = object({
   txnHash: HexStruct,
   txnType: TransactionTypeStruct,
   chainId: string(),
-  senderAddress: union([AddressStruct, empty(string())]),
+  senderAddress: union([string(), empty(string())]),
   contractAddress: union([AddressStruct, empty(string())]),
   executionStatus: union([TransactionExecutionStatusStruct, string()]),
   finalityStatus: union([TransactionFinalityStatusStruct, string()]),
@@ -422,32 +418,18 @@ export const TransactionStruct = object({
   timestamp: number(),
   maxFee: nullable(string()),
   actualFee: nullable(string()),
-  accountCalls: nullable(
-    record(
-      HexStruct,
-      array(
-        object({
-          contract: HexStruct,
-          contractFuncName: string(),
-          contractCallData: array(string()),
-          recipient: optional(string()),
-          amount: optional(string()),
-        }),
-      ),
-    ),
-  ),
+  accountCalls: nullable(any()),
   version: number(),
   // Snap data Version to support backward compatibility , migration.
   dataVersion: enums(Object.values(TransactionDataVersion)),
 });
 
 export const AccountStruct = type({
-  address: AddressStruct,
+  address: string(),
   chainId: ChainIdStruct,
-  publicKey: HexStruct,
-  addressSalt: HexStruct,
+  publicKey: string(),
+  addressSalt: string(),
   addressIndex: number(),
-  cairoVersion: CairoVersionStruct,
   upgradeRequired: boolean(),
   deployRequired: boolean(),
   accountName: optional(string()),

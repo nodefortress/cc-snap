@@ -1,13 +1,13 @@
 {
-  "version": "4.0.0",
-  "description": "Manage Starknet accounts and assets with MetaMask.",
-  "proposedName": "Starknet",
+  "version": "4.1.0",
+  "description": "Manage Canton Network accounts and assets with MetaMask.",
+  "proposedName": "CC Snap by Node Fortress",
   "repository": {
     "type": "git",
     "url": "https://github.com/ConsenSys/starknet-snap.git"
   },
   "source": {
-    "shasum": "gEwA/t7vMoY2xy8VkBaIVoyO3dpKu0G49R5IWH0vfmQ=",
+    "shasum": "QxH8hSEVUNRukdHGr3K+CVOQZxb3JijNQtYu/DFjqfU=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
@@ -16,15 +16,22 @@
         "registry": "https://registry.npmjs.org"
       }
     },
-    "locales": ["locales/en.json", "locales/fr.json"]
+    "locales": [
+      "locales/en.json"
+    ]
   },
   "initialPermissions": {
     "snap_getPreferences": {},
     "snap_dialog": {},
     "endowment:network-access": {},
-    "snap_getBip44Entropy": [
+    "snap_getBip32Entropy": [
       {
-        "coinType": 9004
+        "path": [
+          "m",
+          "44'",
+          "6767'"
+        ],
+        "curve": "ed25519"
       }
     ],
     "snap_manageState": {},

@@ -32,6 +32,17 @@ interface Props {
   transaction: Transaction;
 }
 
+function shortenHash(str: string, start = 15, end = 15) {
+  if (str.length <= start + end + 3) {
+    // Too short to meaningfully shorten, just return as-is
+    return str;
+  }
+
+  const prefix = str.slice(0, start);
+  const suffix = str.slice(-end);
+  return `${prefix}...${suffix}`;
+}
+
 export const TransactionListItemView = ({ transaction }: Props) => {
   const { translate } = useMultiLanguage();
   const erc20TokenBalances = useAppSelector(
@@ -44,24 +55,27 @@ export const TransactionListItemView = ({ transaction }: Props) => {
   const [currencySymbol, setCurrencySymbol] = useState('N/A');
   const [txnValue, setTxnValue] = useState('0');
   const [txnUsdValue, setTxnUsdValue] = useState('0.00');
-  const tokenAddress = erc20TokenBalanceSelected.address;
+  const tokenAddress = erc20TokenBalanceSelected.instrumentAdmin;
+
+  const walletAddress =  useAppSelector((state) => state.wallet.currentAccount.address);
 
   useEffect(() => {
     const fetchData = async () => {
       // Find the matching token
       const foundToken = erc20TokenBalances.find((token) =>
-        ethers.BigNumber.from(token.address).eq(
-          ethers.BigNumber.from(tokenAddress),
-        ),
+        token.instrumentAdmin === tokenAddress
       );
+      console.log('foundToken', foundToken);
       if (foundToken) {
         const txnValues = getTxnValues(
           transaction,
           foundToken.decimals,
           foundToken.usdPrice,
           tokenAddress,
+          walletAddress
         );
-        setTxnValue(getHumanReadableAmount(foundToken, txnValues.txnValue));
+        console.log('txnValues', txnValues);
+        setTxnValue(txnValues.txnValue);
         setTxnUsdValue(txnValues.txnUsdValue);
         setCurrencySymbol(foundToken.symbol);
       }
@@ -78,7 +92,7 @@ export const TransactionListItemView = ({ transaction }: Props) => {
   return (
     <Wrapper
       onClick={() =>
-        openExplorerTab(transaction.txnHash, 'tx', transaction.chainId)
+        openExplorerTab(transaction.updateId, 'updates', transaction.chainId)
       }
     >
       <Left>
@@ -86,7 +100,7 @@ export const TransactionListItemView = ({ transaction }: Props) => {
           <IconStyled transactionname={txnName} icon={getIcon(txnName)} />
         </LeftIcon>
         <Column>
-          <Label>{txnNameTranslated}</Label>
+          <Label>{transaction.updateId}</Label>
           <Description>
             {txnDate}
             <br />
@@ -99,13 +113,13 @@ export const TransactionListItemView = ({ transaction }: Props) => {
       </Left>
       <Middle>{txnToFromLabel} </Middle>
       <Right>
-        {txnName === TxnType.Send && (
+        
           <AssetQuantity
             currency={currencySymbol}
             currencyValue={txnValue}
             USDValue={txnUsdValue}
           />
-        )}
+        
       </Right>
     </Wrapper>
   );

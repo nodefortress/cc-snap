@@ -21,7 +21,7 @@ enum Stage {
 
 export const UpgradeModelView = ({ address }: Props) => {
   const dispatch = useAppDispatch();
-  const { upgradeAccount, waitForAccountUpdate } = useStarkNetSnap();
+  const { upgradeAccount } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const [txnHash, setTxnHash] = useState('');
   const [stage, setStage] = useState(Stage.INIT);
@@ -49,19 +49,19 @@ export const UpgradeModelView = ({ address }: Props) => {
     }
   };
 
-  useEffect(() => {
-    if (txnHash) {
-      setStage(Stage.WAITING_FOR_TXN);
-      waitForAccountUpdate(txnHash, address, chainId)
-        .then((resp) => {
-          setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
-        })
-        .catch(() => {
-          setStage(Stage.FAIL);
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [txnHash, address, chainId]);
+  // useEffect(() => {
+  //   if (txnHash) {
+  //     setStage(Stage.WAITING_FOR_TXN);
+  //     waitForAccountUpdate(txnHash, address, chainId)
+  //       .then((resp) => {
+  //         setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
+  //       })
+  //       .catch(() => {
+  //         setStage(Stage.FAIL);
+  //       });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [txnHash, address, chainId]);
 
   useEffect(() => {
     if (stage === Stage.SUCCESS) {

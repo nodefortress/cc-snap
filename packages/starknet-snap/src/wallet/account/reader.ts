@@ -1,5 +1,5 @@
 import { hexToString } from '../../utils';
-import { ETHER_MAINNET } from '../../utils/constants';
+import { CC_MAINNET } from '../../utils/constants';
 import { ContractReader } from '../../utils/contract';
 import type { CairoAccountContract } from './contract';
 
@@ -26,8 +26,9 @@ export class AccountContractReader extends ContractReader {
    * @returns A promise that resolves to the balance of the contract.
    */
   async getEthBalance(cairoContract: CairoAccountContract): Promise<bigint> {
+    console.log('getEthBalance');
     const resp = await this.callContract({
-      contractAddress: ETHER_MAINNET.address,
+      contractAddress: CC_MAINNET.address,
       entrypoint: 'balanceOf',
       calldata: [cairoContract.address],
     });

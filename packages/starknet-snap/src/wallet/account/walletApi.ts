@@ -1,0 +1,187 @@
+import { Config } from '../../config';
+
+export abstract class WalletApi {
+  /**
+   * Get the party information.
+   *
+   * @param [partyId] - The party ID/
+   * @returns A promise that resolves with the party information.
+   */
+  static async getParty(partyId: string): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`);
+    const body = await req.json();
+
+    return body;
+  }
+
+  /**
+   * Determines whether the account contract is deployed.
+   *
+   * @param [partyId] - The party ID to check.
+   * @returns A promise that resolves true if the contract is deployed, false otherwise.
+   */
+  static async isDeployed(partyId: string): Promise<boolean> {
+    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`);
+    const body = await req.json();
+
+    console.log('body', body);
+    
+    if (body.isDeployed === true && body.transferPreapproved === true) {
+        return true;
+    }
+    
+    return false;
+  }
+
+  /**
+   * Ask the participant to prepare the account deployment transaction.
+   *
+   * @param [publicKey] - The account public key.
+   * @returns A promise that resolves when the preparation is done.
+   */
+  static async prepareParty(publicKey: string): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/prepare`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ publicKey }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+  
+  /**
+   * Ask the participant to allocate using the prepared party.
+   *
+   * @param [signedHash] - The signed hash.
+   * @param [preparedParty] - The prepared party response previously returned by the participant.
+   * @returns A promise that resolves when the preparation is done.
+   */
+  static async allocateParty(signedHash: string, preparedParty): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/allocate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ signedHash, preparedParty }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+  
+  /**
+   * Prepare preapproval command.
+   *
+   * @param [partyId] - The party ID.
+   * @returns A promise that resolves when the preparation is done.
+   */
+  static async preapproveTransfers(partyId: string): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/preapprove-transfers`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ partyId }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+  
+  /**
+   * Submit a transaction.
+   *
+   * @param [partyId] - The party ID.
+   * @param [publicKey] - The account public key.
+   * @param [preparedTx] - The prepared transaction response previously returned by the participant.
+   * @param [signedHash] - The signed hash of the prepared transaction..
+   * @returns A promise that resolves when the preparation is done.
+   */
+  static async submitTransaction(partyId: string, publicKey: string, preparedTx: string, signedHash: string): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/transaction/submit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ partyId, publicKey, preparedTx, signedHash }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+  
+  /**
+   * Get CIP-56 token balance.
+   *
+   * @param [partyId] - The party ID.
+   * @param [instrumentAdmin] - The instrument admin party ID.
+   * @param [network] - The network.
+   * @returns A promise that resolves with the token balance.
+   */
+  static async getBalance(partyId: string, instrumentadmin, network): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/balance/${instrumentadmin}/${partyId}`);
+
+    const body = await req.json();
+
+    return body;
+  }
+
+  /**
+   * Get traffic estimate.
+   *
+   * @param [partyId] - The party ID.
+   * @param [invocations] - The invocations.
+   * @param [details] - Details.
+   * @returns A promise that resolves with the token balance.
+   */
+  static async getTrafficEstimate(partyId: string, invocations, details): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/transaction/estimate-traffic`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ partyId, invocations, details }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+  
+  /**
+   * Create transfer command.
+   *
+   * @param [partyId] - The party ID.
+   * @param [recipient] - The recipient.
+   * @param [amount] - The amount.
+   * @param [memo] - The memo.
+   * @returns A promise that resolves with the token balance.
+   */
+  static async createTransfer(
+    partyId: string, 
+    recipient: string, 
+    amount: string, 
+    memo: string, 
+    instrumentAdmin: string, 
+    instrumentId: string
+  ): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/create-transfer`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ partyId, recipient, amount, memo, instrumentAdmin, instrumentId }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+}

@@ -1,7 +1,7 @@
 import type { Infer } from 'superstruct';
 import { object, string, assign, array } from 'superstruct';
 
-import { AddressStruct, BaseRequestStruct, CairoVersionStruct } from '../utils';
+import { AddressStruct, BaseRequestStruct } from '../utils';
 import { AccountAlreadyDeployedError } from '../utils/exceptions';
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
@@ -18,7 +18,6 @@ export const GetDeploymentDataResponseStruct = object({
   class_hash: string(),
   salt: string(),
   calldata: array(string()),
-  version: CairoVersionStruct,
 });
 
 export type GetDeploymentDataParams = Infer<

@@ -18,7 +18,6 @@ import {
   AddressStruct,
   AuthorizableStruct,
   BaseRequestStruct,
-  CairoVersionStruct,
   CallDataStruct,
   DeclareSignDetailsStruct,
   EDataModeStruct,
@@ -160,21 +159,6 @@ describe('BaseRequestStruct', () => {
         BaseRequestStruct,
       ),
     ).not.toThrow();
-  });
-});
-
-describe('CairoVersionStruct', () => {
-  it.each([CAIRO_VERSION, CAIRO_VERSION_LEGACY])(
-    'does not throw error if the version is %s',
-    (version) => {
-      expect(() => assert(version, CairoVersionStruct)).not.toThrow();
-    },
-  );
-
-  it('throws error if the cairo version is invalid', () => {
-    expect(() => assert('invalid version', CairoVersionStruct)).toThrow(
-      StructError,
-    );
   });
 });
 

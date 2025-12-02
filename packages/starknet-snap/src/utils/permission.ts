@@ -11,6 +11,7 @@ export enum RpcMethod {
   ExecuteTxn = 'starkNet_executeTxn',
   DeclareContract = 'starkNet_declareContract',
   GetDeploymentData = 'starkNet_getDeploymentData',
+  CreateTransfer = 'starkNet_createTransfer',
   SignMessage = 'starkNet_signMessage',
   SignTransaction = 'starkNet_signTransaction',
   SignDeclareTransaction = 'starkNet_signDeclareTransaction',
@@ -27,7 +28,7 @@ export enum RpcMethod {
   GetTransactionStatus = 'starkNet_getTransactionStatus',
   EstimateFee = 'starkNet_estimateFee',
   VerifySignedMessage = 'starkNet_verifySignedMessage',
-  DeployCario0Account = 'starkNet_createAccountLegacy',
+  DeployAccount = 'starkNet_deployAccount',
   GetTransactions = 'starkNet_getTransactions',
   UpgradeAccContract = 'starkNet_upgradeAccContract',
   GetStarkName = 'starkNet_getStarkName',
@@ -60,11 +61,12 @@ const publicPermissions = [
   RpcMethod.EstimateFee,
   RpcMethod.VerifySignedMessage,
   RpcMethod.Ping,
+  RpcMethod.CreateTransfer
 ];
 // RpcMethod that are restricted to be called by wallet UI origins
 const walletUIDappPermissions = publicPermissions.concat([
   RpcMethod.GetPreferences,
-  RpcMethod.DeployCario0Account,
+  RpcMethod.DeployAccount,
   RpcMethod.GetTransactions,
   RpcMethod.UpgradeAccContract,
   RpcMethod.GetStarkName,

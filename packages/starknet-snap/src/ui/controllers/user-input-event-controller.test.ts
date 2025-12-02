@@ -68,7 +68,7 @@ describe('UserInputEventController', () => {
     getAddressKeySpy.mockResolvedValue({
       addressKey,
       // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-      derivationPath: `m / bip32:${9004}' / bip32:${0}' / bip32:${0}' / bip32:${index}'`,
+      derivationPath: `m / bip32:${6767}' / bip32:${0}' / bip32:${0}' / bip32:${index}'`,
     });
     return {
       getAddressKeySpy,

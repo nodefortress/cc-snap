@@ -12,9 +12,11 @@ import {
 import { getEstimatedFees } from '../utils/starknetUtils';
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
+import { WalletApi } from '../wallet/account/walletApi';
+
 export const EstimateFeeRequestStruct = assign(
   object({
-    address: AddressStruct,
+    address: string(),
     invocations: InvocationsStruct,
     details: optional(UniversalDetailsStruct),
   }),
@@ -22,10 +24,7 @@ export const EstimateFeeRequestStruct = assign(
 );
 
 export const EstimateFeeResponseStruct = object({
-  suggestedMaxFee: string(),
-  overallFee: string(),
-  unit: enums(Object.values(FeeTokenUnit)),
-  includeDeploy: boolean(),
+  fee: string(),
 });
 
 export type EstimateFeeParams = Infer<typeof EstimateFeeRequestStruct> & Json;
@@ -54,28 +53,27 @@ export class EstimateFeeRpc extends AccountRpcController<
    * @returns A promise that resolves to a EstimateFeeResponse object.
    */
   async execute(params: EstimateFeeParams): Promise<EstimateFeeResponse> {
+    console.log('EstimateFeeRpc execute called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: EstimateFeeParams,
   ): Promise<EstimateFeeResponse> {
+    console.log('EstimateFeeRpc handleRequest called with params:', params);
+    
     const { address, invocations, details } = params;
 
-    const estimateFeeResp = await getEstimatedFees(
-      this.network,
+    const estimate = await WalletApi.getTrafficEstimate(
       address,
-      this.account.privateKey,
-      this.account.publicKey,
       invocations,
       details,
     );
 
+    console.log('handleRequest returning estimate...');
+
     return {
-      suggestedMaxFee: estimateFeeResp.suggestedMaxFee,
-      overallFee: estimateFeeResp.overallFee,
-      unit: estimateFeeResp.unit,
-      includeDeploy: estimateFeeResp.includeDeploy,
+      fee: estimate.trafficCostEstimate,
     };
   }
 }

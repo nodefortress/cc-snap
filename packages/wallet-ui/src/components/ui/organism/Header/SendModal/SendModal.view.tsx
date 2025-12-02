@@ -21,6 +21,7 @@ export const SendModalView = ({ closeModal }: Props) => {
     address: '',
     chainId: chainId ?? '',
     feeToken: defaultFeeToken,
+    memo: '',
   });
   const { loading, feeEstimates, flushFeeCache } = useEstimateFee(
     fields.feeToken,
@@ -61,14 +62,12 @@ export const SendModalView = ({ closeModal }: Props) => {
       {summaryModalOpen && (
         <SendSummaryModal
           closeModal={() => {
-            if (feeEstimates.includeDeploy) {
-              flushFeeCache();
-            }
             closeModal && closeModal();
           }}
           handleBack={handleBack}
           address={resolvedAddress}
           amount={fields.amount}
+          memo={fields.memo}
           chainId={fields.chainId}
           gasFees={feeEstimates}
           selectedFeeToken={fields.feeToken}

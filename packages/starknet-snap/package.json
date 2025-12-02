@@ -1,6 +1,6 @@
 {
   "name": "@consensys/starknet-snap",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "keywords": [],
   "repository": {
     "type": "git",
@@ -48,6 +48,8 @@
     "starknet": "7.6.3",
     "starknet_v4.22.0": "npm:starknet@4.22.0",
     "superstruct": "^2.0.2",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1",
     "uuid": "^10.0.0"
   },
   "devDependencies": {

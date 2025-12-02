@@ -59,7 +59,7 @@
       "message": "Connect with MetaMask"
     },
     "connectedToStarknetSnap": {
-      "message": "Connected to Starknet Snap"
+      "message": "Connected to CC Snap by Node Fortress"
     },
     "contractAddress": {
       "message": "Contract Address"
@@ -77,7 +77,7 @@
       "message": "Decimal"
     },
     "deleteCurrentVersionMetaMask": {
-      "message": "Delete the current version in MetaMask by going in Settings > Snaps > @consensys/starknet-snap > See details > Remove Snap"
+      "message": "Delete the current version in MetaMask by going in Settings > Snaps > @nodefortress/canton-snap > See details > Remove Snap"
     },
     "deploy": {
       "message": "Deploy"
@@ -140,7 +140,7 @@
       "message": "Fees include a one-time deployment fee"
     },
     "gasFeesDefinition": {
-      "message": "Gas fees are defined by the network and fluctuate depending on network traffic and transaction complexity."
+      "message": "Traffic fees are defined by the network and fluctuate depending on network traffic and transaction complexity."
     },
     "goToMetaMaskWebsite": {
       "message": "Go to MetaMask Website"
@@ -164,10 +164,10 @@
       "message": "To use this dapp, please install the latest version by following those steps:"
     },
     "installMetaMaskFlaskToUseSnap": {
-      "message": "You need to install MetaMask Flask extension in order to use the Starknet Snap."
+      "message": "You need to install MetaMask Flask extension in order to use the CC Snap by Node Fortress."
     },
     "installMetaMaskToUseSnap": {
-      "message": "You need to install MetaMask extension in order to use the Starknet Snap."
+      "message": "You need to install MetaMask extension in order to use the CC Snap by Node Fortress."
     },
     "insufficientFundsForFees": {
       "message": "Insufficient funds for fees"
@@ -206,7 +206,7 @@
       "message": "Network"
     },
     "newVersionAvailable": {
-      "message": "A new version of the Starknet Snap is available"
+      "message": "A new version of the CC Snap by Node Fortress is available"
     },
     "newVersionOfSmartContractNecessaryPart1": {
       "message": "A new version of the smart contract is necessary to proceed with the Snap."
@@ -236,7 +236,7 @@
       "message": "This is the Open Beta version of the dapp, updates are made regularly"
     },
     "pasteRecipientAddress": {
-      "message": "Paste recipient address or .stark name here"
+      "message": "Paste recipient address here"
     },
     "poweredBy": {
       "message": "Powered by"
@@ -269,16 +269,16 @@
       "message": "Send"
     },
     "snapsExtendMetaMask": {
-      "message": "Snaps extend the capabilities of MetaMask by adding new functionalities. This Snap allows MetaMask to be compatible with Starknet and manage your keys."
+      "message": "Snaps extend the capabilities of MetaMask by adding new functionalities. This Snap allows MetaMask to be compatible with the Canton Network and manage your keys."
     },
     "starkNameDoesNotExist": {
       "message": ".stark name doesn’t exist"
     },
     "starknetAccount": {
-      "message": "Starknet account"
+      "message": "Party ID"
     },
     "starknetSnapInstallationPrompt": {
-      "message": "If you do not have the Starknet snap installed you will be prompted to install it."
+      "message": "If you do not have the CC Snap by Node Fortress installed you will be prompted to install it."
     },
     "symbol": {
       "message": "Symbol"
@@ -335,7 +335,7 @@
       "message": "Thank you for your comprehension."
     },
     "validStarknetAddressOnly": {
-      "message": "Please only enter a valid Starknet address or .stark name. Sending funds to a different network might result in permanent loss."
+      "message": "Please only enter a valid Canton address. Sending funds to a different network might result in permanent loss."
     },
     "viewOnExplorer": {
       "message": "View on explorer"
@@ -352,8 +352,11 @@
     "accountNameLengthError": {
       "message": "Account name must be between {1} and {2} characters."
     },
-    "invalidAmount": {
-      "message": "Invalid amount"
+    "memoOptional": {
+      "message": "Memo (optional)"
+    },
+    "command": {
+      "message": "Command"  
     }
   }
 }

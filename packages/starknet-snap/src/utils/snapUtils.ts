@@ -15,7 +15,7 @@ import { type AddNetworkRequestParams } from '../types/snapApi';
 import { ContractFuncName, TransactionStatus } from '../types/snapState';
 import type {
   Network,
-  Erc20Token,
+  Cip56Token,
   AccContract,
   SnapState,
   Transaction,
@@ -24,7 +24,6 @@ import type {
 import {
   MAXIMUM_NETWORK_NAME_LENGTH,
   PRELOADED_NETWORKS,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
 } from './constants';
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { getTranslator } from './locale';
@@ -180,7 +179,7 @@ export function validateAddNetworkParams(params: AddNetworkRequestParams) {
  * @param chainId2
  */
 export function isSameChainId(chainId1: string, chainId2: string) {
-  return numUtils.toBigInt(chainId1) === numUtils.toBigInt(chainId2);
+  return chainId1 === chainId2;
 }
 
 export const getValidNumber = (
@@ -242,63 +241,22 @@ export function getNetworkTxt(network: Network) {
  * @param network
  */
 export function getSendTxnText(
-  state: SnapState,
-  contractAddress: string,
-  contractFuncName: string,
-  contractCallData: string[],
   senderAddress: string,
-  maxFee: BigNumberish,
   network: Network,
+  command: any,
+  preparedTx: any,
 ): Component[] {
   // Retrieve the ERC-20 token from snap state for confirmation display purpose
   const translate = getTranslator();
-  const token = getErc20Token(state, contractAddress, network.chainId);
   const components = [];
   addDialogTxt(components, translate('signerAddress'), senderAddress);
-  addDialogTxt(components, translate('contract'), contractAddress);
   addDialogTxt(
     components,
-    translate('callData'),
-    `[${contractCallData.join(', ')}]`,
+    translate('command'),
+    `[${JSON.stringify(command, null, 2)}]`,
   );
-  addDialogTxt(
-    components,
-    `${translate('estimatedGasFee')}(ETH)`,
-    convert(maxFee, 'wei', 'ether'),
-  );
-  addDialogTxt(components, translate('network'), network.name);
 
-  if (token && contractFuncName === ContractFuncName.Transfer) {
-    try {
-      let amount = '';
-      if ([3, 6, 9, 12, 15, 18].includes(token.decimals)) {
-        amount = convert(contractCallData[1], -1 * token.decimals, 'ether');
-      } else {
-        amount = (
-          Number(contractCallData[1]) * Math.pow(10, -1 * token.decimals)
-        ).toFixed(token.decimals);
-      }
-      addDialogTxt(components, translate('senderAddress'), senderAddress);
-      addDialogTxt(
-        components,
-        translate('recipientAddress'),
-        contractCallData[0],
-      );
-      addDialogTxt(
-        components,
-        translate('amountWithSymbol', token.symbol),
-        amount,
-      );
-    } catch (error) {
-      logger.error(
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
-        `getSigningTxnText: error found in amount conversion: ${error}`,
-      );
-    }
-  }
-  if (contractFuncName === 'deploy') {
-    // [TODO] handle specific deploy dialog aspects ?
-  }
+  addDialogTxt(components, translate('network'), network.name);
 
   return components;
 }
@@ -337,10 +295,9 @@ export function getAccount(
   accountAddress: string,
   chainId: string,
 ) {
-  const bigIntAccountAddress = numUtils.toBigInt(accountAddress);
   return state.accContracts?.find(
     (acc) =>
-      numUtils.toBigInt(acc.address) === bigIntAccountAddress &&
+      acc.address === accountAddress &&
       isSameChainId(acc.chainId, chainId),
   );
 }
@@ -370,16 +327,24 @@ export async function upsertAccount(
   state?: SnapState,
 ) {
   return mutex.runExclusive(async () => {
+    console.log('upsertAccount()');
+
     if (!state) {
       // eslint-disable-next-line require-atomic-updates, no-param-reassign
+      console.log('no state passed, getting state...');
       state = await getState(wallet);
     }
+
+    console.log('upsertAccount() state', state);
 
     const storedAccount = getAccount(
       state,
       userAccount.address,
       userAccount.chainId,
     );
+
+    console.log('upsertAccount() storedAccount', storedAccount);
+    
     if (storedAccount === undefined) {
       if (!state.accContracts) {
         state.accContracts = [];
@@ -398,11 +363,12 @@ export async function upsertAccount(
       storedAccount.addressIndex = userAccount.addressIndex;
       storedAccount.derivationPath = userAccount.derivationPath;
       storedAccount.publicKey = userAccount.publicKey;
-      storedAccount.deployTxnHash =
-        userAccount.deployTxnHash ?? storedAccount.deployTxnHash;
+      storedAccount.deployTxnHash = userAccount.deployTxnHash ?? storedAccount.deployTxnHash;
       storedAccount.upgradeRequired = userAccount.upgradeRequired;
       storedAccount.deployRequired = userAccount.deployRequired;
     }
+
+    console.log('upsertAccount() setting state...', state);
 
     await setState(wallet, state);
   });
@@ -512,19 +478,18 @@ export async function removeNetwork(
 /**
  *
  * @param state
- * @param tokenAddress
- * @param chainId
+ * @param instrumentId
+ * @param id
  */
 export function getErc20Token(
   state: SnapState,
-  tokenAddress: string,
-  chainId: string,
+  instrumentId: string,
+  id: string,
 ) {
-  const bigIntTokenAddress = numUtils.toBigInt(tokenAddress);
   return state.erc20Tokens?.find(
     (token) =>
-      numUtils.toBigInt(token.address) === bigIntTokenAddress &&
-      isSameChainId(token.chainId, chainId),
+      token.instrumentAdmin === instrumentId &&
+      token.id === id,
   );
 }
 
@@ -558,22 +523,28 @@ export function getEtherErc20Token(state: SnapState, chainId: string) {
  * @param state
  */
 export async function upsertErc20Token(
-  erc20Token: Erc20Token,
+  erc20Token: Cip56Token,
   wallet: SnapsProvider,
   mutex: Mutex,
   state?: SnapState,
 ) {
+  console.log('upsertErc20Token()', erc20Token);
   return mutex.runExclusive(async () => {
     if (!state) {
       // eslint-disable-next-line require-atomic-updates, no-param-reassign
       state = await getState(wallet);
     }
 
+    console.log('upsertErc20Token() state', state);
+
     const storedErc20Token = getErc20Token(
       state,
-      erc20Token.address,
-      erc20Token.chainId,
+      erc20Token.instrumentAdmin,
+      erc20Token.id,
     );
+
+    console.log('upsertErc20Token() storedErc20Token', storedErc20Token);
+
     if (storedErc20Token === undefined) {
       if (!state.erc20Tokens) {
         state.erc20Tokens = [];
@@ -592,6 +563,8 @@ export async function upsertErc20Token(
       storedErc20Token.symbol = erc20Token.symbol;
       storedErc20Token.decimals = erc20Token.decimals;
     }
+
+    console.log('upsertErc20Token() setting state...', state);
 
     await setState(wallet, state);
   });
@@ -634,11 +607,9 @@ export function getChainIdHex(network: Network) {
  */
 export function getVoyagerUrl(chainId: string) {
   switch (chainId) {
-    case STARKNET_SEPOLIA_TESTNET_NETWORK.chainId:
-      return `https://sepolia-api.voyager.online/beta`;
     case constants.StarknetChainId.SN_MAIN:
     default:
-      return `https://api.voyager.online/beta`;
+      return `https://ccexplorer.io`;
   }
 }
 

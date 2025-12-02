@@ -1,3 +1,3 @@
 # wallet-ui
 
-The UI/DAPP for the Starknet Snap wallet interface.
+The UI/DAPP for the CC Snap wallet interface.

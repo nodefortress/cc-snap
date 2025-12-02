@@ -142,19 +142,15 @@ export function newInvokeTransaction({
   txnHash,
   senderAddress,
   chainId,
-  calls,
-  txnVersion,
-  maxFee,
+  command,
 }: {
   txnHash: string;
   senderAddress: string;
   chainId: string;
-  maxFee: string;
-  calls: Call[];
-  txnVersion: number;
+  command: any;
 }): V2Transaction {
   return {
-    txnHash: validateAndParseAddress(txnHash),
+    txnHash: txnHash,
     txnType: TransactionType.INVOKE,
     chainId,
     senderAddress,
@@ -165,11 +161,11 @@ export function newInvokeTransaction({
     failureReason: '',
     timestamp: msToSec(Date.now()),
     dataVersion: TransactionDataVersion.V2,
-    version: txnVersion,
-    maxFee,
+    version: 3,
+    maxFee: null,
     // actualFee is always null if the transaction is yet confirmed
     actualFee: null,
-    accountCalls: callsToTranscationAccountCalls(calls),
+    accountCalls: [command],
   };
 }
 

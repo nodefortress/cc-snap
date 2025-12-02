@@ -59,12 +59,12 @@ export abstract class AccountRpcController<
     const accountService = createAccountService(this.network);
     this.account = await accountService.deriveAccountByAddress(address);
 
-    try {
-      await this.verifyAccount();
-    } catch (error) {
-      await this.displayAlert(error);
-      throw error;
-    }
+    // try {
+    //   await this.verifyAccount();
+    // } catch (error) {
+    //   await this.displayAlert(error);
+    //   throw error;
+    // }
   }
 
   /**
@@ -73,15 +73,9 @@ export abstract class AccountRpcController<
    * @throws {DeployRequiredError} If the account needs to be deployed.
    * @throws {UpgradeRequiredError} If the account needs to be upgraded.
    */
-  protected async verifyAccount(): Promise<void> {
-    const { accountContract } = this.account;
-
-    if (await accountContract.isRequireUpgrade()) {
-      throw new UpgradeRequiredError();
-    } else if (await accountContract.isRequireDeploy()) {
-      throw new DeployRequiredError();
-    }
-  }
+  // protected async verifyAccount(): Promise<void> {
+  //   console.log('verifyAccount() account', this.account)
+  // }
 
   /**
    * Show an alert modal if the account needs to be upgraded or deployed, otherwise do nothing.

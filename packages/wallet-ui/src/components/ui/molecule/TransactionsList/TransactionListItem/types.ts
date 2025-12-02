@@ -77,7 +77,7 @@ export const getTxnDate = (
   transaction: Transaction,
   language: string,
 ): string => {
-  const date = new Date(transaction.timestamp * 1000);
+  const date = new Date(transaction.effectiveAt);
 
   let localeDate;
   switch (language) {
@@ -98,6 +98,7 @@ export const getTxnDate = (
 };
 
 export const getTxnStatus = (transaction: Transaction): string => {
+  return 'Finalized';
   let statusStr = [];
   if (transaction.executionStatus) {
     statusStr.push(formatStatus(transaction.executionStatus));
@@ -141,30 +142,42 @@ export const getTxnValues = (
   decimals: number = 18,
   toUsdRate: number = 0,
   tokenAddress: string,
+  walletAddress: string
 ) => {
   let txnValue = '0';
   let txnUsdValue = '0';
-  if (
-    transaction.accountCalls &&
-    transaction.accountCalls[tokenAddress] !== undefined
-  ) {
-    txnValue = ethers.utils.formatUnits(
-      // A transaction can have multiple contract calls with the same tokenAddress.
-      // Hence, it is necessary to sum the amount of all contract calls with the same tokenAddress.
-      transaction.accountCalls[tokenAddress].reduce((acc, call) => {
-        // When the contract function is `transfer`,
-        // there is a amount representing the transfer value of that contract call.
-        if (call.contractFuncName === ContractFuncName.Transfer) {
-          const value = BigInt(call.amount || '0');
-          acc += value;
-        }
-        return acc;
-      }, BigInt(0)),
-      decimals,
-    );
+  // if (
+  //   transaction.accountCalls &&
+  //   transaction.accountCalls[tokenAddress] !== undefined
+  // ) {
+    // txnValue = ethers.utils.formatUnits(
+    //   // A transaction can have multiple contract calls with the same tokenAddress.
+    //   // Hence, it is necessary to sum the amount of all contract calls with the same tokenAddress.
+    //   transaction.accountCalls[tokenAddress].reduce((acc, call) => {
+    //     // When the contract function is `transfer`,
+    //     // there is a amount representing the transfer value of that contract call.
+    //     if (call.contractFuncName === ContractFuncName.Transfer) {
+    //       const value = BigInt(call.amount || '0');
+    //       acc += value;
+    //     }
+    //     return acc;
+    //   }, BigInt(0)),
+    //   decimals,
+    // );
+  // }
+  console.log('getTxnValues transaction', transaction);
+  
+  txnValue = transaction.amuletTransferred || '0';
 
-    txnUsdValue = (parseFloat(txnValue) * toUsdRate).toFixed(2);
+  if (transaction.balanceChanges.byParty[walletAddress] !== undefined) {
+    txnValue = transaction.balanceChanges.byParty[walletAddress].unlockedBalanceChange;
   }
+
+  console.log('txnValue', txnValue);
+
+  txnUsdValue = (parseFloat(txnValue) * toUsdRate).toFixed(2);
+
+  console.log('txnUsdValue', txnUsdValue);
 
   return { txnValue, txnUsdValue };
 };

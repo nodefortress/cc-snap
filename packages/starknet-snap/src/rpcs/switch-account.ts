@@ -1,4 +1,4 @@
-import { assign, object, type Infer } from 'superstruct';
+import { assign, object, string, Infer } from 'superstruct';
 
 import { BaseRequestStruct, AccountStruct, AddressStruct } from '../utils';
 import { createAccountService } from '../utils/factory';
@@ -7,7 +7,7 @@ import { AccountRpcController } from './abstract/account-rpc-controller';
 export const SwitchAccountRequestStruct = assign(
   BaseRequestStruct,
   object({
-    address: AddressStruct,
+    address: string(),
   }),
 );
 

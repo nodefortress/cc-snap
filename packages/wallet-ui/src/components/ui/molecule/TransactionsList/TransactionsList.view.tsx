@@ -28,13 +28,13 @@ export const TransactionsListView = ({ transactions }: Props) => {
   const chainId = networks.items[networks.activeNetwork]?.chainId;
 
   useEffect(() => {
-    if (chainId && erc20TokenBalanceSelected.address) {
+    if (chainId && erc20TokenBalanceSelected.instrumentAdmin) {
       clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
       timeoutHandle.current = setTimeout(
         () =>
           getTransactions(
             currentAccount.address,
-            erc20TokenBalanceSelected.address,
+            erc20TokenBalanceSelected.instrumentAdmin,
             10,
             chainId,
             false,
@@ -51,13 +51,13 @@ export const TransactionsListView = ({ transactions }: Props) => {
     () => {
       if (
         chainId &&
-        erc20TokenBalanceSelected.address &&
+        erc20TokenBalanceSelected.instrumentAdmin &&
         currentAccount.address !== defaultAccount.address
       ) {
         clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
         getTransactions(
           currentAccount.address,
-          erc20TokenBalanceSelected.address,
+          erc20TokenBalanceSelected.instrumentAdmin,
           10,
           chainId,
         );
@@ -66,7 +66,7 @@ export const TransactionsListView = ({ transactions }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      erc20TokenBalanceSelected.address,
+      erc20TokenBalanceSelected.instrumentAdmin,
       // eslint-disable-next-line react-hooks/exhaustive-deps
       erc20TokenBalanceSelected.chainId,
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,7 +83,7 @@ export const TransactionsListView = ({ transactions }: Props) => {
       render={(transaction) => (
         <TransactionListItem transaction={transaction} />
       )}
-      keyExtractor={(transaction) => transaction.txnHash.toString()}
+      keyExtractor={(transaction) => transaction.updateId}
     />
   );
 };

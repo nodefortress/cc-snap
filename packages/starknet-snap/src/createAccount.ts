@@ -1,31 +1,45 @@
-import { heading, panel, DialogType } from '@metamask/snaps-sdk';
-import type { CairoVersion, EstimateFee } from 'starknet';
-import { num as numUtils } from 'starknet';
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
 
 import type {
   ApiParamsWithKeyDeriver,
   CreateAccountRequestParams,
 } from './types/snapApi';
 import type { AccContract } from './types/snapState';
-import { CAIRO_VERSION_LEGACY, CAIRO_VERSION } from './utils/constants';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import {
   getNetworkFromChainId,
   getValidNumber,
   upsertAccount,
-  upsertTransaction,
-  getSendTxnText,
 } from './utils/snapUtils';
 import {
   getKeysFromAddressIndex,
-  getAccContractAddressAndCallDataLegacy,
-  getAccContractAddressAndCallData,
-  deployAccount,
-  waitForTransaction,
-  estimateAccountDeployFee,
 } from './utils/starknetUtils';
-import { newDeployTransaction } from './utils/transaction';
+import { WalletApi } from './wallet/account/walletApi';
+import { signTransactionHash } from './utils/keyPair';
+
+async function preapproveTransfers(partyId: string, publicKey: string, privateKey: string) {
+  console.log('createAccount() preapproving transfers', partyId);
+
+  const preparedPreapproveCommand = await WalletApi.preapproveTransfers(partyId);
+
+  console.log('createAccount() preparedPreapproveCommand', preparedPreapproveCommand);
+
+  const signedPreapproveHash = signTransactionHash(
+    preparedPreapproveCommand.preparedTransactionHash,
+    privateKey
+  );
+
+  const preapproveResp = await WalletApi.submitTransaction(
+    partyId,
+    publicKey,
+    preparedPreapproveCommand,
+    signedPreapproveHash
+  );
+
+  return preapproveResp;
+}
 
 /**
  * Create an starknet account.
@@ -33,147 +47,97 @@ import { newDeployTransaction } from './utils/transaction';
  * @param params - The ApiParams of the request.
  * @param silentMode - The flag to disable the confirmation dialog from snap.
  * @param waitMode - The flag to enable an determination by doing an recursive fetch to check if the deploy account status is on L2 or not. The wait mode is only useful when it compose with other txn together, it can make sure the deploy txn execute complete, avoiding the latter txn failed.
- * @param cairoVersion - The cairo version to use, default use constant CAIRO_VERSION.
  */
 export async function createAccount(
   params: ApiParamsWithKeyDeriver,
   silentMode = false,
   waitMode = false,
-  cairoVersion: CairoVersion = CAIRO_VERSION,
 ) {
+  console.log('createAccount()');
+  console.log('createAccount() params', params);
+  console.log(silentMode, waitMode);
   try {
     const { state, wallet, saveMutex, keyDeriver, requestParams } = params;
     const requestParamsObj = requestParams as CreateAccountRequestParams;
     const addressIndex = getValidNumber(requestParamsObj.addressIndex, -1, 0);
+    console.log('addressIndex', addressIndex);
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
+    console.log('network', network);
     const deploy = Boolean(requestParamsObj.deploy);
+    console.log('deploy', deploy);
 
-    const {
-      privateKey,
-      publicKey,
-      addressIndex: addressIndexInUsed,
-      derivationPath,
-    } = await getKeysFromAddressIndex(
+    const account = await getKeysFromAddressIndex(
       keyDeriver,
       network.chainId,
       state,
       addressIndex,
     );
-    const { address: contractAddress, callData: contractCallData } =
-      cairoVersion === CAIRO_VERSION_LEGACY
-        ? getAccContractAddressAndCallDataLegacy(publicKey)
-        : getAccContractAddressAndCallData(publicKey);
 
-    logger.log(
-      `createAccount:\ncontractAddress = ${contractAddress}\npublicKey = ${publicKey}\naddressIndex = ${addressIndexInUsed}`,
-    );
+    const keypair = nacl.sign.keyPair.fromSeed(account.privateKey);
+    const publicKey = naclUtil.encodeBase64(keypair.publicKey);
+    const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 
-    if (deploy) {
-      if (!silentMode) {
-        logger.log(
-          `estimateAccountDeployFee:\ncontractAddress = ${contractAddress}\npublicKey = ${publicKey}\naddressIndex = ${addressIndexInUsed}`,
-        );
+    console.log('createAccount() publicKey', publicKey);
 
-        const estimateDeployFee: EstimateFee = await estimateAccountDeployFee(
-          network,
-          contractAddress,
-          contractCallData,
-          publicKey,
-          privateKey,
-          cairoVersion,
-        );
-        logger.log(
-          `estimateAccountDeployFee:\nestimateDeployFee: ${toJson(
-            estimateDeployFee,
-          )}`,
-        );
-        const maxFee = numUtils.toBigInt(
-          estimateDeployFee.suggestedMaxFee.toString(10) ?? '0',
-        );
-        const dialogComponents = getSendTxnText(
-          state,
-          contractAddress,
-          'deploy',
-          contractCallData,
-          contractAddress,
-          maxFee,
-          network,
-        );
+    console.log('createAccount() silentMode', silentMode);
 
-        const response = await wallet.request({
-          method: 'snap_dialog',
-          params: {
-            type: DialogType.Confirmation,
-            content: panel([
-              heading('Do you want to sign this deploy transaction ?'),
-              ...dialogComponents,
-            ]),
-          },
-        });
-        if (!response) {
-          return {
-            address: contractAddress,
-          };
-        }
-      }
+    const party = await WalletApi.getParty(requestParams.partyId);
 
-      // Deploy account will auto estimate the fee from the network if not provided
-      const deployResp = await deployAccount(
-        network,
-        contractAddress,
-        contractCallData,
-        publicKey,
-        privateKey,
-        cairoVersion,
-      );
+    if (!party.isDeployed) {
+      const preparedParty = await WalletApi.prepareParty(publicKey);
 
-      if (deployResp.contract_address && deployResp.transaction_hash) {
+      console.log('createAccount() preparedParty', preparedParty);
+
+      const signedHash = signTransactionHash(preparedParty.multiHash, privateKey);
+      
+      const deployResp = await WalletApi.allocateParty(
+        signedHash,
+        preparedParty
+      )
+
+      console.log('createAccount() deployResp', deployResp);
+
+      logger.log(`createAccount:\ndeployResp: ${toJson(deployResp)}`);
+    }
+
+    let transferPreapproved = party.transferPreapproved;
+    let preapproveResp;
+    let updatedParty;
+    let response = {
+      updateId: '',
+    }
+
+    while (!transferPreapproved) {
+      preapproveResp = await preapproveTransfers(requestParams.partyId, publicKey, privateKey);
+
+      await new Promise((resolve) => setTimeout(resolve, 10e3)); // just wait for 5 seconds
+
+      updatedParty = await WalletApi.getParty(requestParams.partyId);
+
+      if (updatedParty.transferPreapproved) {
         const userAccount: AccContract = {
           addressSalt: publicKey,
           publicKey,
-          address: deployResp.contract_address,
-          addressIndex: addressIndexInUsed,
-          derivationPath,
-          deployTxnHash: deployResp.transaction_hash,
+          address: requestParams.partyId,
+          addressIndex: account.addressIndex,
+          derivationPath: account.derivationPath,
+          deployTxnHash: preapproveResp.updateId,
           chainId: network.chainId,
-          upgradeRequired: cairoVersion === CAIRO_VERSION_LEGACY,
+          upgradeRequired: false,
           deployRequired: false,
+          isDeployed: true
         };
 
         await upsertAccount(userAccount, wallet, saveMutex);
 
-        const txn = newDeployTransaction({
-          txnHash: deployResp.transaction_hash,
-          chainId: network.chainId,
-          senderAddress: deployResp.contract_address,
-          // whenever create account is happen, we pay the fee in ETH, so txnVersion is 1
-          // FIXME: it should allow to pay the fee in STRK
-          txnVersion: 1,
-        });
+        response = preapproveResp;
 
-        await upsertTransaction(txn, wallet, saveMutex);
+        transferPreapproved = true;
       }
-
-      logger.log(`createAccount:\ndeployResp: ${toJson(deployResp)}`);
-
-      if (waitMode) {
-        await waitForTransaction(
-          network,
-          deployResp.contract_address,
-          privateKey,
-          deployResp.transaction_hash,
-        );
-      }
-
-      return {
-        address: deployResp.contract_address,
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        transaction_hash: deployResp.transaction_hash,
-      };
     }
-    return {
-      address: contractAddress,
-    };
+
+    return response;
+
   } catch (error) {
     logger.error(`Problem found:`, error);
     throw error;

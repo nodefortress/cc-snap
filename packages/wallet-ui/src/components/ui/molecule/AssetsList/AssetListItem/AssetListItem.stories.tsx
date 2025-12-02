@@ -10,13 +10,14 @@ export default {
 } as Meta;
 
 const asset: Erc20TokenBalance = {
-  address: '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7',
   amount: BigNumber.from('1000000000000000000'),
   chainId: constants.StarknetChainId.SN_SEPOLIA,
   decimals: 18,
   name: 'Ether',
   symbol: 'ETH',
   usdPrice: 1000,
+  instrumentAdmin: '',
+  id: 'Amulet',
 };
 
 export const FullWidth = () => <AssetListItemView asset={asset} />;

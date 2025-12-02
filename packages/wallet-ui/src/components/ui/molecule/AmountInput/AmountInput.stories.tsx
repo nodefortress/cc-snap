@@ -13,9 +13,11 @@ const asset = {
   amount: BigNumber.from('1000000000000000000'),
   chainId: constants.StarknetChainId.SN_SEPOLIA,
   decimals: 18,
-  name: 'Ether',
-  symbol: 'ETH',
+  name: 'Canton Coin',
+  symbol: 'CC',
   usdPrice: 1000,
+  id: 'Amulet',
+  instrumentAdmin: 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a',
 };
 
 export const Default = () => (

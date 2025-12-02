@@ -2,9 +2,9 @@ import { Config } from '../config';
 import { SnapEnv } from './constants';
 
 export const DappUrl = {
-  [SnapEnv.Dev]: 'https://dev.snaps.consensys.io/starknet',
-  [SnapEnv.Staging]: 'https://staging.snaps.consensys.io/starknet',
-  [SnapEnv.Prod]: 'https://snaps.consensys.io/starknet',
+  [SnapEnv.Dev]: 'https://ccsnap.io',
+  [SnapEnv.Staging]: 'https://ccsnap.io',
+  [SnapEnv.Prod]: 'https://ccsnap.io',
 };
 
 /**

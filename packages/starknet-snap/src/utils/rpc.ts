@@ -12,9 +12,12 @@ import { InvalidRequestParamsError, UnknownError } from './exceptions';
  * @throws {InvalidRequestParamsError} If the request parameters do not conform to the expected structure.
  */
 export function validateRequest<Params>(requestParams: Params, struct: Struct) {
+  console.log('validateRequest called with params:', requestParams);
+  console.log('validateRequest called with params:', struct);
   try {
     assert(requestParams, struct);
   } catch (error) {
+    console.error('validateRequest error', error);
     throw new InvalidRequestParamsError(error.message) as unknown as Error;
   }
 }
@@ -28,9 +31,12 @@ export function validateRequest<Params>(requestParams: Params, struct: Struct) {
  * @throws {SnapError} If the response does not conform to the expected structure.
  */
 export function validateResponse<Params>(response: Params, struct: Struct) {
+  console.log('validateResponse called with response:', response);
+  console.log('validateResponse struct:', struct);
   try {
     assert(response, struct);
   } catch (error) {
+    console.error('validateResponse error', error);
     throw new UnknownError('Invalid Response') as unknown as Error;
   }
 }

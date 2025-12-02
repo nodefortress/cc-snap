@@ -66,7 +66,7 @@ export const IconStyled = styled(FontAwesomeIcon)<IIconeStyled>`
 `;
 
 export const Label = styled.span`
-  font-size: ${(props) => props.theme.typography.p1.fontSize};
+  font-size: ${(props) => props.theme.typography.txHash.fontSize};
   font-weight: ${(props) => props.theme.typography.bold.fontWeight};
   font-family: ${(props) => props.theme.typography.bold.fontFamily};
 `;

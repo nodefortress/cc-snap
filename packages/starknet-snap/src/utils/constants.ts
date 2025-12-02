@@ -1,6 +1,6 @@
 import { constants } from 'starknet';
 
-import type { Erc20Token, Network } from '../types/snapState';
+import type { Cip56Token, Network } from '../types/snapState';
 
 export const VOYAGER_API_TXN_URL_SUFFIX = '/api/txn';
 export const VOYAGER_API_TXNS_URL_SUFFIX = '/api/txns';
@@ -22,12 +22,11 @@ export const ACCOUNT_CLASS_HASH_LEGACY =
 export const ACCOUNT_CLASS_HASH =
   '0x29927c8af6bccf3f6fda035981e765a7bdbf18a2dc0d630494f8758aa908e2b'; // from argent-x repo
 
-export const STARKNET_MAINNET_NETWORK: Network = {
-  name: 'Starknet Mainnet',
+export const CANTON_MAINNET_NETWORK: Network = {
+  name: 'Canton Mainnet',
   chainId: constants.StarknetChainId.SN_MAIN,
-  baseUrl: 'https://alpha-mainnet.starknet.io',
+  baseUrl: 'https://ccexplorer.io',
   nodeUrl: '',
-  voyagerUrl: 'https://voyager.online',
   accountClassHash: '',
 };
 
@@ -37,130 +36,32 @@ export const STARKNET_TESTNET_NETWORK: Network = {
   chainId: '0x534e5f474f45524c49',
   baseUrl: '',
   nodeUrl: '',
-  voyagerUrl: '',
   accountClassHash: '',
 };
 
-// TODO: Importing directly from constants when upgrading to starknet.js v6
-const SN_SEPOLIA = {
-  name: 'Sepolia Testnet',
-  baseUrl: 'https://alpha-sepolia.starknet.io',
-  chainId: '0x534e5f5345504f4c4941',
-  nodeUrl: '',
-  voyagerUrl: 'https://sepolia.voyager.online',
+export const CC_MAINNET: Cip56Token = {
+  id: 'Amulet',
+  name: 'Canton Coin',
+  symbol: 'CC',
+  decimals: 10,
+  instrumentAdmin: 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a',
+  chainId: CANTON_MAINNET_NETWORK.chainId,
 };
 
-export const STARKNET_SEPOLIA_TESTNET_NETWORK: Network = {
-  name: SN_SEPOLIA.name,
-  chainId: SN_SEPOLIA.chainId,
-  baseUrl: SN_SEPOLIA.baseUrl,
-  nodeUrl: SN_SEPOLIA.nodeUrl,
-  voyagerUrl: SN_SEPOLIA.voyagerUrl,
-  accountClassHash: '', // from argent-x repo
-};
-
-export const ETHER_MAINNET: Erc20Token = {
-  address: '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7',
-  name: 'Ether',
-  symbol: 'ETH',
-  decimals: 18,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
-
-export const ETHER_SEPOLIA_TESTNET: Erc20Token = {
-  address: '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7',
-  name: 'Ether',
-  symbol: 'ETH',
-  decimals: 18,
-  chainId: SN_SEPOLIA.chainId,
-};
-
-export const DAI_MAINNET: Erc20Token = {
-  address: '0x00da114221cb83fa859dbdb4c44beeaa0bb37c7537ad5ae66fe5e0efd20e6eb3',
-  name: 'DAI',
-  symbol: 'DAI',
-  decimals: 18,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
-
-export const DAI_SEPOLIA_TESTNET: Erc20Token = {
-  address: '0x03e85bfbb8e2a42b7bead9e88e9a1b19dbccf661471061807292120462396ec9',
-  name: 'DAI',
-  symbol: 'DAI',
-  decimals: 18,
-  chainId: SN_SEPOLIA.chainId,
-};
-
-export const STRK_MAINNET: Erc20Token = {
-  address: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d',
-  name: 'Starknet Token',
-  symbol: 'STRK',
-  decimals: 18,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
-
-export const STRK_SEPOLIA_TESTNET: Erc20Token = {
-  address: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d',
-  name: 'Starknet Token',
-  symbol: 'STRK',
-  decimals: 18,
-  chainId: SN_SEPOLIA.chainId,
-};
-
-export const USDC_MAINNET: Erc20Token = {
-  address: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8',
-  name: 'USD Coin',
-  symbol: 'USDC',
-  decimals: 6,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
-
-export const USDC_SEPOLIA_TESTNET: Erc20Token = {
-  address: '0x053c91253bc9682c04929ca02ed00b3e423f6710d2ee7e0d5ebb06f3ecf368a8',
-  name: 'USD Coin',
-  symbol: 'USDC',
-  decimals: 6,
-  chainId: SN_SEPOLIA.chainId,
-};
-
-export const USDT_MAINNET: Erc20Token = {
-  address: '0x068f5c6a61780768455de69077e07e89787839bf8166decfbf92b645209c0fb8',
-  name: 'Tether USD',
-  symbol: 'USDT',
-  decimals: 6,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
-
-export const USDT_SEPOLIA_TESTNET: Erc20Token = {
-  address: '0x068f5c6a61780768455de69077e07e89787839bf8166decfbf92b645209c0fb8',
-  name: 'Tether USD',
-  symbol: 'USDT',
-  decimals: 6,
-  chainId: SN_SEPOLIA.chainId,
-};
-
-export const TEST_TOKEN_MAINNET: Erc20Token = {
-  address: '0x06a09ccb1caaecf3d9683efe335a667b2169a409d19c589ba1eb771cd210af75',
-  name: 'Test Token',
-  symbol: 'TEST',
-  decimals: 18,
-  chainId: STARKNET_MAINNET_NETWORK.chainId,
-};
+// export const STRK_MAINNET: Cip56Token = {
+//   address: '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d',
+//   name: 'Starknet Token',
+//   symbol: 'STRK',
+//   decimals: 18,
+//   chainId: CANTON_MAINNET_NETWORK.chainId,
+// };
 
 export const PRELOADED_TOKENS = [
-  ETHER_MAINNET,
-  ETHER_SEPOLIA_TESTNET,
-  USDC_MAINNET,
-  USDC_SEPOLIA_TESTNET,
-  USDT_MAINNET,
-  USDT_SEPOLIA_TESTNET,
-  STRK_MAINNET,
-  STRK_SEPOLIA_TESTNET,
+  CC_MAINNET,
 ];
 
 export const PRELOADED_NETWORKS = [
-  STARKNET_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
 ];
 
 export const PROXY_CONTRACT_HASH =

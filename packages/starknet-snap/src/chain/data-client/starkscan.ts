@@ -47,6 +47,7 @@ export class StarkScanClient extends ApiClient implements IDataClient {
   }
 
   protected getApiUrl(endpoint: string): string {
+    console.log(`${this.baseUrl}${endpoint}`);
     return `${this.baseUrl}${endpoint}`;
   }
 

@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+import Big from 'big.js';
+
 import {
   getAmountPrice,
   getHumanReadableAmount,
@@ -36,6 +38,7 @@ interface Props {
   address: string;
   amount: string;
   chainId: string;
+  memo: string;
   closeModal?: () => void;
   handleBack: () => void;
   selectedFeeToken: FeeToken;
@@ -47,6 +50,7 @@ export const SendSummaryModalView = ({
   address,
   amount,
   chainId,
+  memo,
   closeModal,
   handleBack,
   selectedFeeToken,
@@ -67,7 +71,7 @@ export const SendSummaryModalView = ({
   const [totalAmount, setTotalAmount] = useState('');
   const [totalAmountUSD, setTotalAmountUSD] = useState('');
   const [totalExceedsBalance, setTotalExceedsBalance] = useState(false);
-  const { sendTransaction, getTransactions } = useStarkNetSnap();
+  const { sendTransaction, getTransactions, createTransfer } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const ethToken = erc20TokenBalances[0];
   const feeToken =
@@ -81,29 +85,28 @@ export const SendSummaryModalView = ({
   });
 
   useEffect(() => {
+    console.log('gasFees changed:', gasFees);
     if (gasFees?.fee) {
-      const gasFeesBN = ethers.utils.parseUnits(gasFees.fee, FeeTokenUnit.ETH);
+      const gasFeesBN = Big(gasFees.fee);
       let totalToCheck = gasFeesBN;
 
-      const gasFeesStr = ethers.utils.formatUnits(gasFeesBN, feeToken.decimals);
+      console.log('feeToken', feeToken);
+
+      const gasFeesStr = gasFees.fee;
+      console.log('gasFeesStr', gasFeesStr);
       const gasFeesFloat = parseFloat(gasFeesStr);
+      console.log('gasFeesFloat', gasFeesFloat);
       setGasFeesAmount(getMaxDecimalsReadable(feeToken, gasFeesStr));
       if (feeToken.usdPrice) {
         setGasFeesAmountUSD(getAmountPrice(feeToken, gasFeesFloat, false));
       }
-      const amountBN = ethers.utils.parseUnits(
-        amount,
-        erc20TokenBalanceSelected.decimals,
-      );
+      const amountBN = Big(amount);
       // Combine the transaction amount and fee amount if they are the same token.
       // And verify if the combined amount is not exceeding the total balance.
-      if (erc20TokenBalanceSelected.address === feeToken.address) {
+      if (erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin) {
         const totalAmountBN = gasFeesBN.add(amountBN);
         totalToCheck = totalAmountBN;
-        const totalAmount = ethers.utils.formatUnits(
-          totalAmountBN,
-          feeToken.decimals,
-        );
+        const totalAmount = totalAmountBN.toString();
         setTotalAmount(getMaxDecimalsReadable(feeToken, totalAmount));
         const totalAmountFloat = parseFloat(totalAmount);
         if (feeToken.usdPrice) {
@@ -118,7 +121,7 @@ export const SendSummaryModalView = ({
         setTotalAmountUSD(totalUSDAmount.toFixed(2));
       }
 
-      if (totalToCheck.gt(feeToken.amount)) {
+      if (totalToCheck.gt(Big(feeToken.amount.toString()))) {
         setTotalExceedsBalance(true);
       } else {
         setTotalExceedsBalance(false);
@@ -136,17 +139,45 @@ export const SendSummaryModalView = ({
       );
   }, [amount, erc20TokenBalanceSelected]);
 
-  const handleConfirmClick = () => {
+  const handleConfirmClick = async () => {
     const amountBN = ethers.utils.parseUnits(
       amount,
       erc20TokenBalanceSelected.decimals,
     );
-    const callData = address + ',' + amountBN.toString() + ',0';
+
+    console.log('erc20TokenBalanceSelected', erc20TokenBalanceSelected);
+
+    console.log(currentAddress);
+    console.log(address);
+    console.log(amount);
+    console.log(chainId);
+    console.log('memo:', memo);
+
+    let transfer;
+
+    try {
+      transfer = await createTransfer(
+        currentAddress,
+        address,
+        amount,
+        memo,
+        chainId,
+        erc20TokenBalanceSelected.instrumentAdmin,
+        erc20TokenBalanceSelected.id,
+      );
+      console.log('transfer created:', transfer);
+    }
+    catch (error) {
+      console.error('Error creating transfer:', error);
+      toastr.error(translate('errorSendingTransaction'));
+      return;
+    }
+
     sendTransaction(
-      erc20TokenBalanceSelected.address,
-      ContractFuncName.Transfer,
-      callData,
       currentAddress,
+      transfer.command,
+      transfer.preparedTx,
+      transfer.disclosedContracts,
       gasFees.fee,
       chainId,
       selectedFeeToken,
@@ -156,7 +187,7 @@ export const SendSummaryModalView = ({
           toastr.success(translate('transactionSentSuccessfully'));
           getTransactions(
             currentAddress,
-            erc20TokenBalanceSelected.address,
+            erc20TokenBalanceSelected.instrumentAdmin,
             10,
             chainId,
             false,
@@ -166,9 +197,6 @@ export const SendSummaryModalView = ({
               `handleConfirmClick: error from getTransactions: ${err}`,
             );
           });
-          if (gasFees.includeDeploy) {
-            dispatch(updateCurrentAccount({ isDeployed: true }));
-          }
         } else {
           toastr.info(translate('transactionRejectedByUser'));
         }
@@ -181,7 +209,7 @@ export const SendSummaryModalView = ({
 
   const totalAmountDisplay = () => {
     if (erc20TokenBalances.length > 0) {
-      if (erc20TokenBalanceSelected.address === feeToken.address) {
+      if (erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin) {
         return totalAmount + ` ${feeToken.symbol}`;
       } else {
         return (
@@ -244,11 +272,6 @@ export const SendSummaryModalView = ({
         <TotalAmount>
           {translate('maximumFees')} {gasFeesAmount} {selectedFeeToken}
         </TotalAmount>
-        {gasFees && gasFees.includeDeploy && (
-          <IncludeDeploy>
-            *{translate('feesIncludeOneTimeDeploymentFee')}
-          </IncludeDeploy>
-        )}
         <Summary>
           <LeftSummary>
             <PopperTooltip
@@ -275,6 +298,20 @@ export const SendSummaryModalView = ({
             variant="warning"
           />
         )}
+        <Summary>
+          <LeftSummary>
+            <PopperTooltip
+              placement="right"
+              closeTrigger="hover"
+              content={memo}
+            >
+              Memo
+            </PopperTooltip>
+          </LeftSummary>
+          <RightSummary>
+            {memo ? memo : '—'}
+          </RightSummary>
+        </Summary>
       </Modal.Body>
       <Modal.Buttons>
         <ButtonStyled

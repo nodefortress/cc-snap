@@ -27,12 +27,12 @@ export abstract class RpcController<
   protected abstract handleRequest(params: Request): Promise<Response>;
 
   protected async preExecute(params: Request): Promise<void> {
-    logger.info(`Request: ${JSON.stringify(params)}`);
+    logger.info(`preExecute Request: ${JSON.stringify(params)}`);
     validateRequest(params, this.requestStruct);
   }
 
   protected async postExecute(response: Response): Promise<void> {
-    logger.info(`Response: ${JSON.stringify(response)}`);
+    logger.info(`postExecute Response: ${JSON.stringify(response)}`);
     validateResponse(response, this.responseStruct);
   }
 

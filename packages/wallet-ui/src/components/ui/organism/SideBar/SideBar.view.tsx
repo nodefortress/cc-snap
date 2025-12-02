@@ -10,7 +10,7 @@ import { PopperTooltip } from 'components/ui/molecule/PopperTooltip';
 import { openExplorerTab } from 'utils/utils';
 import { defaultAccount } from 'utils/constants';
 import { AccountDrawer } from '../AccountDrawer';
-import { AddTokenModal } from '../AddTokenModal';
+// import { AddTokenModal } from '../AddTokenModal';
 import { AccountDetailsModal } from '../AccountDetailsModal';
 import { ConnectInfoModal } from '../ConnectInfoModal';
 import {
@@ -20,7 +20,7 @@ import {
   AccountImageStyled,
   AccountLabel,
   CopyIcon,
-  AddTokenButton,
+  // AddTokenButton,
   DivList,
   InfoIcon,
   PopInStyled,
@@ -40,7 +40,7 @@ export const SideBarView = () => {
   const [listOverflow, setListOverflow] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [accountDetailsOpen, setAccountDetailsOpen] = useState(false);
-  const [addTokenOpen, setAddTokenOpen] = useState(false);
+  // const [addTokenOpen, setAddTokenOpen] = useState(false);
   const [starkName, setStarkName] = useState<string | undefined>(undefined);
   const ref = useRef<HTMLDivElement>();
   const chainId = currentNework?.chainId;
@@ -103,7 +103,7 @@ export const SideBarView = () => {
             <AccountDetailButton
               backgroundTransparent
               iconLeft="external-link"
-              onClick={() => openExplorerTab(address, 'contract', chainId)}
+              onClick={() => openExplorerTab(address, 'parties', chainId)}
             >
               {translate('viewOnExplorer')}
             </AccountDetailButton>
@@ -128,7 +128,7 @@ export const SideBarView = () => {
       <DivList ref={ref as any}>
         <AssetsList />
       </DivList>
-      <AddTokenButton
+      {/* <AddTokenButton
         customIconLeft={
           <RoundedIcon>
             <FontAwesomeIcon icon={['fas', 'plus']} />
@@ -142,7 +142,7 @@ export const SideBarView = () => {
       </AddTokenButton>
       <PopIn isOpen={addTokenOpen} setIsOpen={setAddTokenOpen}>
         <AddTokenModal closeModal={() => setAddTokenOpen(false)} />
-      </PopIn>
+      </PopIn> */}
     </Wrapper>
   );
 };

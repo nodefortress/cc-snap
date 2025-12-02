@@ -12,7 +12,7 @@
 
    - Use `{1}`, `{2}`, etc., for dynamic placeholders in messages.
    - Example:
-     - `"visitCompanionDappAndUpgrade": { "message": "Visit the [companion dapp for Starknet]({1}) and click “Upgrade”.\nThank you!" }`
+     - `"visitCompanionDappAndUpgrade": { "message": "Visit the [companion dapp]({1}) and click “Upgrade”.\nThank you!" }`
      - Usage: `translate("visitCompanionDappAndUpgrade", "https://website.com")`
 
 3. **Consistency:**

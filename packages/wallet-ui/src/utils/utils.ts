@@ -11,7 +11,6 @@ import {
   MIN_ACC_CONTRACT_VERSION,
   DENY_ERROR_CODE,
   ETH_TOKEN_ADDR,
-  STRK_TOKEN_ADDR,
 } from './constants';
 import { Erc20Token, Erc20TokenBalance, FeeToken, TokenBalance } from 'types';
 
@@ -27,23 +26,20 @@ export const shortenAddress = (address: string, num = 3) => {
 
 export const openExplorerTab = (
   address: string,
-  type = 'contract',
+  type = 'parties',
   chainId = SEPOLIA_CHAINID,
 ) => {
-  let explorerUrl = STARKNET_SEPOLIA_TESTNET_EXPLORER;
+  let explorerUrl = STARKNET_MAINNET_EXPLORER;
   switch (chainId) {
     case constants.StarknetChainId.SN_MAIN:
       explorerUrl = STARKNET_MAINNET_EXPLORER;
-      break;
-    case SEPOLIA_CHAINID:
-      explorerUrl = STARKNET_SEPOLIA_TESTNET_EXPLORER;
       break;
   }
   window.open(explorerUrl + type + '/' + address, '_blank')?.focus();
 };
 
 export const isValidAddress = (toCheck: string) => {
-  return /^0x[a-fA-F0-9]{63,64}$/.test(toCheck);
+  return /^[a-z][a-z0-9-]*::1220[a-f0-9]{64}$/.test(toCheck);
 };
 
 export const addMissingPropertiesToToken = (
@@ -170,7 +166,7 @@ export const getMaxAmountToSpend = (
   if (
     gasFee &&
     feeToken === asset.symbol &&
-    [ETH_TOKEN_ADDR, STRK_TOKEN_ADDR].includes(asset.address)
+    [ETH_TOKEN_ADDR].includes(asset.instrumentAdmin)
   ) {
     return asset.amount.sub(gasFee);
   }

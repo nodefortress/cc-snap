@@ -45,7 +45,7 @@ export const HeaderView = ({ address }: Props) => {
       clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
       timeoutHandle.current = setTimeout(async () => {
         await updateTokenBalance(
-          erc20TokenBalanceSelected.address,
+          erc20TokenBalanceSelected.instrumentAdmin,
           address,
           chain,
         );

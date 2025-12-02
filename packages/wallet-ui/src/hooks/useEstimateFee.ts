@@ -22,7 +22,7 @@ import { getMinAmountToSpend } from 'utils/utils';
  * @param feeToken - The fee token to estimate the fee in.
  * @returns { estimateFees, loading, feeEstimates }
  */
-export const useEstimateFee = (feeToken: FeeToken = FeeToken.ETH) => {
+export const useEstimateFee = (feeToken: FeeToken = FeeToken.CC) => {
   const chainId = useCurrentNetwork()?.chainId;
   const { isDeployed, address } = useCurrentAccount();
   const { estimateFees: estimateFeesApi } = useStarkNetSnap();
@@ -43,31 +43,35 @@ export const useEstimateFee = (feeToken: FeeToken = FeeToken.ETH) => {
       return;
     }
 
+    console.log('estimateFees()', feeToken);
+
     // We only process fee estimation when:
     // - No cached data or
     // - Cache expired or
     // - Cache does not expired but the estimation result is include deployment fee and the account is deployed, as it means the estimation result is not valid anymore
-    if (!cacheData || expired || (cacheData.includeDeploy && isDeployed)) {
+    if (!cacheData || expired ) {
       setLoading(true);
       console.log('fetching new fee', feeToken);
       try {
-        const callData =
-          address + ',' + getMinAmountToSpend().toString() + ',0';
+        const callData = address + ',' + getMinAmountToSpend().toString() + ',0';
+
+        console.log('estimateFees() callData', callData);
 
         const response = await estimateFeesApi(
-          erc20TokenBalanceSelected.address,
+          erc20TokenBalanceSelected.instrumentAdmin,
           ContractFuncName.Transfer,
           callData,
           address,
           chainId,
-          feeToken === FeeToken.STRK
+          feeToken === FeeToken.CC
             ? constants.TRANSACTION_VERSION.V3
             : undefined,
         );
 
+        console.log('estimateFees() response', response);
+
         saveCache({
-          fee: response.suggestedMaxFee,
-          includeDeploy: response.includeDeploy,
+          fee: response.fee,
         });
       } finally {
         setLoading(false);

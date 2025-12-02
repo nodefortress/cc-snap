@@ -2,7 +2,7 @@ import { type Json } from '@metamask/snaps-sdk';
 import type { Call, constants } from 'starknet';
 import { TransactionType } from 'starknet';
 import type { Infer } from 'superstruct';
-import { object, string, assign, optional, any } from 'superstruct';
+import { object, string, assign, optional, any, array } from 'superstruct';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AccountStateManager } from '../state/account-state-manager';
@@ -26,9 +26,7 @@ import { CAIRO_VERSION } from '../utils/constants';
 import { UserRejectedOpError } from '../utils/exceptions';
 import { isEnableRPCV8 } from '../utils/rpc-provider';
 import {
-  deployAccount,
   executeTxn as executeTxnUtil,
-  getDeployAccountCallData,
   getEstimatedFees,
 } from '../utils/starknetUtils';
 import {
@@ -41,10 +39,10 @@ import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const ExecuteTxnRequestStruct = assign(
   object({
-    address: AddressStruct,
-    calls: CallsStruct,
-    details: optional(UniversalDetailsStruct),
-    abis: optional(any()),
+    address: string(),
+    command: any(),
+    preparedTx: any(),
+    disclosedContracts: array(any()),
   }),
   BaseRequestStruct,
 );
@@ -59,30 +57,26 @@ export type ExecuteTxnParams = Infer<typeof ExecuteTxnRequestStruct> & Json;
 export type ExecuteTxnResponse = Infer<typeof ExecuteTxnResponseStruct>;
 
 export type ConfirmTransactionParams = {
-  calls: Call[];
+  command: any;
+  preparedTx: any;
+  disclosedContracts: any[];
   address: string;
   maxFee: string;
   resourceBounds: ResourceBounds;
   includeDeploy: boolean;
 };
 
-export type DeployAccountParams = {
-  address: string;
-};
-
 export type SendTransactionParams = {
   address: string;
-  calls: Call[];
-  abis?: any[];
-  details?: Infer<typeof UniversalDetailsStruct>;
+  command: any;
+  preparedTx: any;
+  disclosedContracts: any[];
 };
 
-export type SaveDataToStateParamas = {
-  txnHashForDeploy?: string;
+export type SaveDataToStateParams = {
   txnHashForExecute: string;
-  maxFee: string;
   address: string;
-  calls: Call[];
+  command: any;
 };
 
 /**
@@ -112,21 +106,6 @@ export class ExecuteTxnRpc extends AccountRpcController<
     this.tokenStateManager = new TokenStateManager();
   }
 
-  protected async preExecute(params: ExecuteTxnParams): Promise<void> {
-    // Define mappings to ensure backward compatibility with previous versions of the API.
-    // These mappings replace deprecated parameter names with the updated equivalents,
-    // allowing older integrations to function without changes
-    const paramMappings: Record<string, string> = {
-      senderAddress: 'address',
-      txnInvocation: 'calls',
-      invocationsDetails: 'details',
-    };
-
-    // Apply the mappings to params
-    mapDeprecatedParams(params, paramMappings);
-    await super.preExecute(params);
-  }
-
   /**
    * Execute the transaction request handler.
    *
@@ -138,84 +117,32 @@ export class ExecuteTxnRpc extends AccountRpcController<
    * @returns A Promise that resolve the ExecuteTxnResponse object.
    */
   async execute(params: ExecuteTxnParams): Promise<ExecuteTxnResponse> {
+    console.log('ExecuteTxnRpc execute() called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: ExecuteTxnParams,
   ): Promise<ExecuteTxnResponse> {
-    const { address, calls, abis, details } = params;
-    const { privateKey, publicKey } = this.account;
-    const callsArray = Array.isArray(calls) ? calls : [calls];
-
-    const {
-      includeDeploy,
-      suggestedMaxFee: maxFee,
-      resourceBounds,
-    } = await getEstimatedFees(
-      this.network,
-      address,
-      privateKey,
-      publicKey,
-      [
-        {
-          type: TransactionType.INVOKE,
-          payload: calls,
-        },
-      ],
-      details,
-    );
-
-    const accountDeployed = !includeDeploy;
-
-    const {
-      selectedFeeToken,
-      maxFee: updatedMaxFee,
-      resourceBounds: updatedResouceBounds,
-    } = await this.confirmTransaction({
-      address,
-      calls: callsArray,
-      maxFee,
-      resourceBounds,
-      includeDeploy,
-    });
-
-    if (!isEnableRPCV8(this.network.chainId as constants.StarknetChainId)) {
-      delete updatedResouceBounds.l1_data_gas;
-    }
-
-    const updatedTxnVersion = feeTokenToTransactionVersion(selectedFeeToken);
-
-    let txnHashForDeploy: string | undefined;
-
-    if (!accountDeployed) {
-      txnHashForDeploy = await this.deployAccount({
-        address,
-      });
-    }
+    console.log('ExecuteTxnRpc handleRequest() called with params:', params);
+    const { address, command, preparedTx, disclosedContracts } = params;
 
     const txnHashForExecute = await this.sendTransaction({
       address,
-      calls: callsArray,
-      abis,
-      details: {
-        ...details,
-        version: updatedTxnVersion,
-        // Aways repect the input, unless the account is not deployed
-        // TODO: we may also need to increment the nonce base on the input, if the account is not deployed
-        nonce: accountDeployed ? details?.nonce : 1,
-        maxFee: updatedMaxFee,
-        resourceBounds: updatedResouceBounds,
-      },
+      command,
+      preparedTx,
+      disclosedContracts,
     });
 
+    console.log('Transaction hash for execute:', txnHashForExecute);
+
     await this.saveDataToState({
-      txnHashForDeploy,
       txnHashForExecute,
-      maxFee: updatedMaxFee,
       address,
-      calls: callsArray,
+      command: command,
     });
+
+    console.log('Data saved...');
 
     return {
       // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -224,7 +151,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
   }
 
   protected async confirmTransaction({
-    calls,
+    command,
     address,
     maxFee,
     resourceBounds,
@@ -234,16 +161,16 @@ export class ExecuteTxnRpc extends AccountRpcController<
     const { chainId, name: networkName } = this.network;
     const { hdIndex: addressIndex } = this.account;
 
-    const formattedCalls = await Promise.all(
-      calls.map(async (call) =>
-        callToTransactionReqCall(
-          call,
-          chainId,
-          address,
-          this.tokenStateManager,
-        ),
-      ),
-    );
+    // const formattedCalls = await Promise.all(
+    //   calls.map(async (call) =>
+    //     callToTransactionReqCall(
+    //       call,
+    //       chainId,
+    //       address,
+    //       this.tokenStateManager,
+    //     ),
+    //   ),
+    // );
 
     const request: TransactionRequest = {
       chainId,
@@ -254,8 +181,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
       signer: address,
       addressIndex,
       maxFee,
-      calls: formattedCalls,
-      resourceBounds,
+      calls: [command],
       selectedFeeToken: FeeToken.STRK,
       includeDeploy,
     };
@@ -296,60 +222,29 @@ export class ExecuteTxnRpc extends AccountRpcController<
     }
   }
 
-  protected async deployAccount({
-    address,
-  }: DeployAccountParams): Promise<string> {
-    const { privateKey, publicKey } = this.account;
-
-    const callData = getDeployAccountCallData(publicKey, CAIRO_VERSION);
-
-    const {
-      contract_address: contractAddress,
-      transaction_hash: transactionHash,
-    } = await deployAccount(
-      this.network,
-      address,
-      callData,
-      publicKey,
-      privateKey,
-      CAIRO_VERSION,
-    );
-
-    if (contractAddress !== address) {
-      logger.warn(`
-        contract address is not match with the desired address\n contract address: ${contractAddress}, desired address: ${address}
-        `);
-    }
-
-    if (!transactionHash) {
-      throw new Error(`Failed to deploy account`);
-    }
-
-    return transactionHash;
-  }
-
   protected async sendTransaction({
     address,
-    calls,
-    abis,
-    details,
+    command,
+    preparedTx,
+    disclosedContracts,
   }: SendTransactionParams): Promise<string> {
+    console.log('ExecuteTxnRpc sendTransaction()');
     const { privateKey } = this.account;
     try {
       const executeTxnResp = await executeTxnUtil(
         this.network,
         address,
         privateKey,
-        calls,
-        abis,
-        details,
+        command,
+        preparedTx,
+        disclosedContracts
       );
 
-      if (!executeTxnResp?.transaction_hash) {
+      if (!executeTxnResp?.updateId) {
         throw new Error('Failed to execute transaction');
       }
 
-      return executeTxnResp.transaction_hash;
+      return executeTxnResp.updateId;
     } catch (error) {
       throw new Error(
         `Failed to execute transaction: ${
@@ -360,39 +255,20 @@ export class ExecuteTxnRpc extends AccountRpcController<
   }
 
   protected async saveDataToState({
-    txnHashForDeploy,
     txnHashForExecute,
-    maxFee,
     address,
-    calls,
-  }: SaveDataToStateParamas) {
-    const txnVersionInNumber = 3; // TODO remove since there is only one
+    command,
+  }: SaveDataToStateParams) {
     const { chainId } = this.network;
 
-    if (txnHashForDeploy) {
-      await this.txnStateManager.addTransaction(
-        newDeployTransaction({
-          senderAddress: address,
-          txnHash: txnHashForDeploy,
-          chainId,
-          txnVersion: txnVersionInNumber,
-        }),
-      );
-      await this.accStateManager.updateAccountAsDeploy({
-        address,
-        chainId,
-        transactionHash: txnHashForDeploy,
-      });
-    }
+    console.log('ExecuteTxnRpc saveDataToState()');
 
     await this.txnStateManager.addTransaction(
       newInvokeTransaction({
         senderAddress: address,
         txnHash: txnHashForExecute,
         chainId,
-        maxFee,
-        txnVersion: txnVersionInNumber,
-        calls,
+        command,
       }),
     );
   }

@@ -100,6 +100,7 @@ export const walletSlice = createSlice({
       state,
       { payload }: { payload: { address: string; updates: Partial<Account> } },
     ) => {
+      console.log('updateAccount payload', payload);
       state.accounts = state.accounts.map((account) =>
         account.address === payload.address
           ? { ...account, ...payload.updates }
@@ -122,16 +123,16 @@ export const walletSlice = createSlice({
     },
     upsertErc20TokenBalance: (state, { payload }) => {
       // only update erc20TokenBalances if same chainId as selected token
+      console.log('upsertErc20TokenBalance payload', payload);
+      console.log('upsertErc20TokenBalance state', state);
       if (state.erc20TokenBalanceSelected.chainId === payload.chainId) {
         const foundIndex = state.erc20TokenBalances.findIndex(
           (token) =>
-            ethers.BigNumber.from(token.address).eq(
-              ethers.BigNumber.from(payload.address),
-            ) &&
-            ethers.BigNumber.from(token.chainId).eq(
-              ethers.BigNumber.from(payload.chainId),
-            ),
+            token.instrumentAdmin == payload.instrumentAdmin &&
+            token.chainId == payload.chainId
         );
+
+        console.log('foundIndex', foundIndex);
         if (foundIndex < 0) {
           state.erc20TokenBalances.push(payload);
         } else {
@@ -139,8 +140,8 @@ export const walletSlice = createSlice({
           state.erc20TokenBalances[foundIndex].usdPrice = payload.usdPrice;
 
           if (
-            state.erc20TokenBalanceSelected.address ===
-              state.erc20TokenBalances[foundIndex].address &&
+            state.erc20TokenBalanceSelected.instrumentAdmin ===
+              state.erc20TokenBalances[foundIndex].instrumentAdmin &&
             state.erc20TokenBalanceSelected.chainId ===
               state.erc20TokenBalances[foundIndex].chainId
           ) {

@@ -12,6 +12,7 @@ import {
 } from 'utils/utils';
 import { AmountInput } from 'components/ui/molecule/AmountInput';
 import { AddressInput } from 'components/ui/molecule/AddressInput';
+import { MemoInput } from 'components/ui/molecule/MemoInput';
 import {
   Bold,
   Normal,
@@ -31,6 +32,7 @@ interface Fields {
   address: string;
   chainId: string;
   feeToken: FeeToken;
+  memo?: string;
 }
 
 interface Props {
@@ -44,6 +46,7 @@ interface Props {
     amount: string;
     address: string;
     chainId: string;
+    memo?: string;
     feeToken: FeeToken;
   };
   resolvedAddress: string;
@@ -226,6 +229,12 @@ export const SendInputModalView = ({
           setIsMaxAmountPending={setIsMaxAmountPending}
           isMaxAmountPending={isMaxAmountPending}
           feeToken={fields.feeToken}
+        />
+        <Separator />
+        <MemoInput
+          label={translate('memoOptional')}
+          value={fields.memo || ''}
+          onChange={(e) => handleChange('memo', e.target.value)}
         />
       </Modal.Body>
       <Modal.Buttons>

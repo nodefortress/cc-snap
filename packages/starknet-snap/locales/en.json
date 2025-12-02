@@ -8,10 +8,10 @@
       "message": "The account will be deployed with this transaction."
     },
     "accountManagementIntro": {
-      "message": "To manage your Starknet account and send and receive funds, visit the"
+      "message": "To manage your Canton account and send and receive funds, visit the"
     },
     "accountManagementReminder": {
-      "message": "As usual, to manage your Starknet account and send and receive funds, visit the"
+      "message": "As usual, to manage your Canton account and send and receive funds, visit the"
     },
     "accountUpgradeMandatory": {
       "message": "Account Upgrade Mandatory!"
@@ -53,7 +53,7 @@
       "message": "Class Hash"
     },
     "companionDapp": {
-      "message": "companion dapp for Starknet"
+      "message": "companion dapp"
     },
     "compiledClassHash": {
       "message": "Compiled Class Hash"
@@ -122,13 +122,13 @@
       "message": "Signer"
     },
     "snapIsUpToDate": {
-      "message": "Your Starknet Snap is now up-to-date!"
+      "message": "Your CC Snap is now up-to-date!"
     },
     "starknetPrivateKeyConfidential": {
-      "message": "Below is your Starknet Account private key. Keep it confidential."
+      "message": "Below is your Canton Account private key. Keep it confidential."
     },
     "starknetPrivateKey": {
-      "message": "Starknet Account Private Key"
+      "message": "Canton Account Private Key"
     },
     "switchNetworkPrompt": {
       "message": "Do you want to switch to this network?"
@@ -149,16 +149,16 @@
       "message": "Transactions"
     },
     "visitCompanionDappHomePage": {
-      "message": "Visit the [companion dapp for Starknet]({1}) to manage your account."
+      "message": "Visit the [companion dapp]({1}) to manage your account."
     },
     "visitCompanionDappAndDeploy": {
-      "message": "Visit the [companion dapp for Starknet]({1}) to deploy your account.\nThank you!"
+      "message": "Visit the [companion dapp]({1}) to deploy your account.\nThank you!"
     },
     "visitCompanionDappAndUpgrade": {
-      "message": "Visit the [companion dapp for Starknet]({1}) and click “Upgrade”.\nThank you!"
+      "message": "Visit the [companion dapp]({1}) and click “Upgrade”.\nThank you!"
     },
     "walletIsCompatible": {
-      "message": "Your MetaMask wallet is now compatible with Starknet!"
+      "message": "Your MetaMask wallet is now compatible with Canton!"
     }
   }
 }

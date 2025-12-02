@@ -53,7 +53,7 @@ export class SenderAddressFilter
 }
 
 export class TxHashFilter
-  extends BigIntFilter<Transaction>
+  extends StringFllter<Transaction>
   implements ITxFilter
 {
   dataKey = 'txnHash';
@@ -296,6 +296,7 @@ export class TransactionStateManager extends StateManager<Transaction> {
    */
   async addTransaction(data: Transaction): Promise<void> {
     try {
+      console.log('TransactionStateManager addTransaction()', data);
       await this.update(async (state: SnapState) => {
         const dataInState = await this.getTransaction(
           {
@@ -305,14 +306,19 @@ export class TransactionStateManager extends StateManager<Transaction> {
           state,
         );
 
+        console.log('dataInState', dataInState);
+
         if (dataInState) {
           throw new Error(`Transaction already exist`);
         }
+
         state.transactions.push({
           ...data,
           // safe-guard to ensure the txnHash is converted to the expected format
-          txnHash: validateAndParseAddress(data.txnHash),
+          txnHash: data.txnHash,
         });
+
+        console.log('TransactionStateManager addTransaction() pushed');
       });
     } catch (error) {
       throw new StateManagerError(error.message);

@@ -22,7 +22,7 @@ enum Stage {
 
 export const DeployModalView = ({ address }: Props) => {
   const dispatch = useAppDispatch();
-  const { deployAccount, waitForAccountCreation } = useStarkNetSnap();
+  const { deployAccount } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
 
   const [txnHash, setTxnHash] = useState('');
@@ -35,13 +35,19 @@ export const DeployModalView = ({ address }: Props) => {
     try {
       const resp = await deployAccount(address, '0', chainId);
 
+      console.log('onDeploy() resp', resp);
+
       if (resp === false) {
+        console.log('onDeploy() resp is false');
         return;
       }
 
-      if (resp.transaction_hash) {
-        setTxnHash(resp.transaction_hash);
+      if (resp) {
+        console.log('onDeploy() calling setTxnHash');
+        setStage(Stage.SUCCESS);
+        // setTxnHash(resp.updateId);
       } else {
+        console.log('onDeploy() no transaction hash found???');
         throw new Error('no transaction hash');
       }
     } catch (err) {
@@ -51,19 +57,19 @@ export const DeployModalView = ({ address }: Props) => {
     }
   };
 
-  useEffect(() => {
-    if (txnHash) {
-      setStage(Stage.WAITING_FOR_TXN);
-      waitForAccountCreation(txnHash, address, chainId)
-        .then((resp) => {
-          setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
-        })
-        .catch(() => {
-          setStage(Stage.FAIL);
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [txnHash, address, chainId]);
+  // useEffect(() => {
+  //   if (txnHash) {
+  //     setStage(Stage.WAITING_FOR_TXN);
+  //     waitForAccountCreation(txnHash, address, chainId)
+  //       .then((resp) => {
+  //         setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
+  //       })
+  //       .catch(() => {
+  //         setStage(Stage.FAIL);
+  //       });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [txnHash, address, chainId]);
 
   useEffect(() => {
     if (stage === Stage.SUCCESS) {
@@ -79,9 +85,6 @@ export const DeployModalView = ({ address }: Props) => {
         return (
           <>
             <Modal.Body>
-              {translate('nonZeroBalanceOnCairo0')}
-              <br />
-              <br />
               <center>
                 <AccountAddressView address={address}></AccountAddressView>
               </center>

@@ -1,3 +1,6 @@
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
+
 import { Config } from '../../config';
 import { AccountStateManager } from '../../state/account-state-manager';
 import type {
@@ -5,7 +8,7 @@ import type {
   AccountMetaData,
   Network,
 } from '../../types/snapState';
-import { getBip44Deriver, logger } from '../../utils';
+import { getBip44Deriver, getEd25519Deriver, logger } from '../../utils';
 import {
   AccountMissMatchError,
   AccountNotFoundError,
@@ -46,38 +49,31 @@ export class AccountService {
     return await this.accountStateMgr.getNextIndex(chainId);
   }
 
-  /**
-   * Derives a BIP44 node from an index and constructs a new `Account` object using the derived private key and public key.
-   * The `Account` object is assigned a `CairoAccountContract` contract and is then serialized and persisted to the state.
-   *
-   * @param hdIndex - The hd index to derive the account from. If not provided, the next index will be used.
-   * @param [jsonData] - Optional. The jsonData to assign to the account.
-   * @returns A promise that resolves to a `Account` object.
-   */
   async deriveAccountByIndex(
     hdIndex: number,
     jsonData?: Partial<AccContract>,
   ): Promise<Account> {
-    // Derive a BIP44 node from an index. e.g m/44'/60'/0'/0/{hdIndex}
-    const deriver = await getBip44Deriver();
+    console.log('deriveAccountByIndex()', hdIndex);
+
+    const deriver = await getEd25519Deriver();
     const node = await deriver(hdIndex);
+    
+    const keypair = nacl.sign.keyPair.fromSeed(node.privateKey);
+    const publicKey = naclUtil.encodeBase64(keypair.publicKey);
+    const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 
-    // Grind a new private key and public key from the derived node.
-    // Private key and public key are independent from the account contract.
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    const { privateKey, publicKey } = new AccountKeyPair(node.privateKey!);
+    console.log('getting Account()...');
 
-    const accountContract =
-      await this.accountContractDiscoveryService.getContract(publicKey);
     const account = new Account({
       privateKey,
       publicKey,
       chainId: this.network.chainId,
       hdIndex,
       addressSalt: publicKey,
-      accountContract,
       jsonData,
     });
+
+    console.log('got Account:', account);
 
     return account;
   }
@@ -93,6 +89,7 @@ export class AccountService {
    */
   async deriveAccountByAddress(address: string): Promise<Account> {
     return await this.accountStateMgr.withTransaction(async (state) => {
+      console.log('deriveAccountByAddress()', address);
       const accountFromState = await this.accountStateMgr.getAccount(
         {
           address,
@@ -100,6 +97,8 @@ export class AccountService {
         },
         state,
       );
+
+      console.log('deriveAccountByAddress accountFromState', accountFromState);
 
       if (!accountFromState) {
         throw new AccountNotFoundError();
@@ -110,12 +109,18 @@ export class AccountService {
         accountFromState,
       );
 
+      console.log('deriveAccountByAddress account', account);
+
       this.ensureAccountAddressMatch(account, accountFromState.address);
+
+      console.log('deriveAccountByAddress ensured match');
 
       // Ensure the derived account is in sync with the state.
       await this.accountStateMgr.updateAccountByAddress(
         await account.serialize(),
       );
+
+      console.log('deriveAccountByAddress returning account');
 
       return account;
     });
@@ -129,6 +134,8 @@ export class AccountService {
    */
   async getCurrentAccount(): Promise<Account> {
     const { chainId } = this.network;
+
+    console.log('getCurrentAccount()');
 
     return await this.accountStateMgr.withTransaction(async (state) => {
       const currentAccount = await this.accountStateMgr.getCurrentAccount(
@@ -166,6 +173,8 @@ export class AccountService {
 
       const accountJsonData = await account.serialize();
 
+      console.log('accountJsonData', accountJsonData);
+
       // While getting the current account,
       // if the account is not found in the state, add it to the state.
       // Otherwise, it is not necessary to update it to the state.
@@ -175,6 +184,10 @@ export class AccountService {
       } else {
         this.ensureAccountAddressMatch(account, accountInState.address);
       }
+
+      console.log('returning account...');
+
+      console.log(account);
 
       return account;
     });

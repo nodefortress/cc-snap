@@ -23,7 +23,7 @@ export const ConnectModalView = () => {
       <Modal.Title>
         {translate('connectTo')} MetaMask
         <br />
-        Starknet Snap
+        CC Snap by Node Fortress
       </Modal.Title>
       <Modal.Body>
         {translate('starknetSnapInstallationPrompt')}

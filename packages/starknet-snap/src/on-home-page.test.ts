@@ -84,7 +84,7 @@ describe('homepageController', () => {
             {
               type: 'text',
               value:
-                'Visit the [companion dapp for Starknet](https://snaps.consensys.io/starknet) to manage your account.',
+                'Visit the [companion dapp](https://snaps.consensys.io/starknet) to manage your account.',
             },
           ],
           type: 'panel',

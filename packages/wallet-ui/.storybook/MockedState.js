@@ -26,8 +26,8 @@ export const MockedState = ({}) => {
         amount: BigNumber.from('1000000000000000000'),
         chainId: constants.StarknetChainId.TESTNET,
         decimals: 18,
-        name: 'Ether',
-        symbol: 'ETH',
+        name: 'Canton Coin',
+        symbol: 'CC',
         usdPrice: 1000,
       },
       {

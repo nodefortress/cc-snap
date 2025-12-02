@@ -1,16 +1,16 @@
-import { type Infer, object, literal, assign } from 'superstruct';
+import { type Infer, object, literal, assign, string } from 'superstruct';
 
 import {
   renderDisplayPrivateKeyAlertUI,
   renderDisplayPrivateKeyConfirmUI,
 } from '../ui/utils';
-import { AddressStruct, BaseRequestStruct } from '../utils';
+import { BaseRequestStruct } from '../utils';
 import { UserRejectedOpError } from '../utils/exceptions';
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const DisplayPrivateKeyRequestStruct = assign(
   object({
-    address: AddressStruct,
+    address: string(),
   }),
   BaseRequestStruct,
 );
@@ -54,9 +54,12 @@ export class DisplayPrivateKeyRpc extends AccountRpcController<
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     params: DisplayPrivateKeyParams,
   ): Promise<DisplayPrivateKeyResponse> {
+    console.log('DisplayPrivateKeyRpc() params', params);
     if (!(await renderDisplayPrivateKeyConfirmUI())) {
       throw new UserRejectedOpError() as unknown as Error;
     }
+
+    console.log('DisplayPrivateKeyRpc() this.account', this.account);
 
     await renderDisplayPrivateKeyAlertUI(this.account.privateKey);
     return null;

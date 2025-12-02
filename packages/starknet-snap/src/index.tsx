@@ -10,6 +10,9 @@ import type {
 import { MethodNotFoundError } from '@metamask/snaps-sdk';
 import { Box, Link, Text } from '@metamask/snaps-sdk/jsx';
 
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
+
 import { Config } from './config';
 import { createAccount } from './createAccount';
 import { extractPublicKey } from './extractPublicKey';
@@ -62,6 +65,7 @@ import {
   listAccounts,
   switchAccount,
   setAccountName,
+  createTransfer,
 } from './rpcs';
 import { signDeployAccountTransaction } from './signDeployAccountTransaction';
 import type {
@@ -82,7 +86,7 @@ import {
 import {
   CAIRO_VERSION_LEGACY,
   PRELOADED_TOKENS,
-  STARKNET_MAINNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
   STARKNET_SEPOLIA_TESTNET_NETWORK,
   STARKNET_TESTNET_NETWORK,
 } from './utils/constants';
@@ -102,11 +106,17 @@ import {
 declare const snap;
 logger.logLevel = parseInt(Config.logLevel, 10);
 
+export const signTransactionHash = (txHash, privateKey) => {
+  const decodedKey = naclUtil.decodeBase64(privateKey);
+  return naclUtil.encodeBase64(nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey));
+};
+
 export const onRpcRequest: OnRpcRequestHandler = async ({
   origin,
   request,
 }) => {
   await loadLocale();
+  console.log('onRpcRequest() called with request:', request);
   const requestParams = request?.params as unknown as ApiRequestParams;
 
   logger.log(`${request.method}:\nrequestParams: ${toJson(requestParams)}`);
@@ -135,17 +145,22 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     // TODO: this can be remove, after state manager is implemented
     const saveMutex = acquireLock();
 
+    
+
     // pre-inserted the default networks and tokens
-    await upsertNetwork(STARKNET_MAINNET_NETWORK, snap, saveMutex, state);
-    await upsertNetwork(
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
-      snap,
-      saveMutex,
-      state,
-    );
+    await upsertNetwork(CANTON_MAINNET_NETWORK, snap, saveMutex, state);
+    // await upsertNetwork(
+    //   STARKNET_SEPOLIA_TESTNET_NETWORK,
+    //   snap,
+    //   saveMutex,
+    //   state,
+    // );
 
     // remove the testnet network (migration)
+    console.log('onRpcRequest removing networks...');
     await removeNetwork(STARKNET_TESTNET_NETWORK, snap, saveMutex, state);
+
+    console.log('onRpcRequest inserting tokens...');
 
     for (const token of PRELOADED_TOKENS) {
       await upsertErc20Token(token, snap, saveMutex, state);
@@ -157,6 +172,8 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
       wallet: snap,
       saveMutex,
     };
+
+    console.log('onRpcRequest method', request.method), apiParams;
 
     switch (request.method) {
       case RpcMethod.GetPreferences: {
@@ -172,13 +189,10 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
 
-      case RpcMethod.DeployCario0Account:
+      case RpcMethod.DeployAccount:
         apiParams.keyDeriver = await getAddressKeyDeriver(snap);
         return await createAccount(
           apiParams as unknown as ApiParamsWithKeyDeriver,
-          false,
-          true,
-          CAIRO_VERSION_LEGACY,
         );
 
       case RpcMethod.ListAccounts:
@@ -195,6 +209,11 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         apiParams.keyDeriver = await getAddressKeyDeriver(snap);
         return await extractPublicKey(
           apiParams as unknown as ApiParamsWithKeyDeriver,
+        );
+
+      case RpcMethod.CreateTransfer:
+        return await createTransfer.execute(
+          apiParams.requestParams as unknown as any,
         );
 
       case RpcMethod.SignMessage:
@@ -236,9 +255,16 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         return await getValue(apiParams);
 
       case RpcMethod.EstimateFee:
-        return await estimateFee.execute(
-          apiParams.requestParams as unknown as EstimateFeeParams,
-        );
+        try {
+          let test = await estimateFee.execute(
+            apiParams.requestParams as unknown as EstimateFeeParams,
+          );
+
+          return test;
+        } catch (error) {
+          console.error('onRpcRequest EstimateFee error', error);
+          throw error;
+        }
 
       case RpcMethod.AddErc20Token:
         return await watchAsset.execute(
@@ -305,6 +331,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.GetCurrentAccount:
+        console.log('RpcMethod.GetCurrentAccount');
         return await getCurrentAccount.execute(
           requestParams as unknown as GetCurrentAccountParams,
         );
@@ -324,6 +351,8 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     }
   } catch (error) {
     let snapError = error;
+
+    console.error(error);
 
     if (!isSnapRpcError(error)) {
       // To ensure the error meets both the SnapError format and WalletRpc format.

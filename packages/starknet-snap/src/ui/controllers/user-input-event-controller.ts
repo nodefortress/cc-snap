@@ -114,20 +114,15 @@ export class UserInputEventController {
     chainId: string,
     feeToken: FeeToken,
   ): Promise<string> {
-    const token =
-      feeToken === FeeToken.STRK
-        ? await this.tokenStateMgr.getStrkToken({
-            chainId,
-          })
-        : await this.tokenStateMgr.getEthToken({
-            chainId,
-          });
+    const token = await this.tokenStateMgr.getEthToken({
+      chainId,
+    });
 
     if (!token) {
       throw new Error('Token not found');
     }
 
-    return token.address;
+    return token.instrumentAdmin;
   }
 
   protected createRollbackSnapshot(

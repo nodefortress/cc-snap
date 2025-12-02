@@ -37,5 +37,9 @@
       "sharp": true,
       "@commitlint/cli>@commitlint/load>ts-node>@swc/core": false
     }
+  },
+  "dependencies": {
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1"
   }
 }

@@ -9,7 +9,7 @@ interface Props {
 }
 
 export const AssetQuantityView = ({
-  currency = 'ETH',
+  currency = 'CC',
   currencyValue,
   USDValue,
   centered,

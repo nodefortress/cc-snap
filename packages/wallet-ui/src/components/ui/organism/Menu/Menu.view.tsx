@@ -60,7 +60,8 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
   return (
     <Wrapper {...otherProps}>
       <Left>
-        <img src={logo} alt="logo" />
+        {/* <img src={logo} alt="logo" /> */}
+        <img width="50" src="https://nodefortress.io/assets/logo.svg" alt="logo" />
       </Left>
       <Right>
         <Menu
@@ -174,6 +175,11 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
             <MenuSection>
               <Menu.Item>
                 {({ active }) => (
+                  <a
+                      href="https://nodefortress.io/cc-snap"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
                   <div
                     style={{
                       padding: '8px 0px',
@@ -192,14 +198,11 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
                         padding: '0px 10px',
                       }}
                     />
-                    <a
-                      href="https://consensys.net/blog/metamask/metamask-integrates-starkware-into-first-of-its-kind-zk-rollup-snap/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
+                    
                       <MenuItemText>{translate('aboutThisSnap')}</MenuItemText>
-                    </a>
+                    
                   </div>
+                  </a>
                 )}
               </Menu.Item>
               <Menu.Item>
