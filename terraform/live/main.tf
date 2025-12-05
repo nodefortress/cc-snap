@@ -13,11 +13,11 @@ locals {
   #cloudfront functions
   cloudfront_functions = {
     redirect = {
-      arn        = aws_cloudfront_function.starknet_redirect.arn
+      arn        = aws_cloudfront_function.cc_snap_redirect.arn
       event_type = "viewer-request"
     }
     headers = {
-      arn        = aws_cloudfront_function.starknet_add_header.arn
+      arn        = aws_cloudfront_function.cc_snap_add_header.arn
       event_type = "viewer-response"
     }
   }
@@ -27,18 +27,18 @@ locals {
 ## Cloufront configurations
 #############
 
-resource "aws_cloudfront_function" "starknet_redirect" {
-  name    = "starknet-snap-redirect"
+resource "aws_cloudfront_function" "cc_snap_redirect" {
+  name    = "cc-snap-redirect"
   runtime = "cloudfront-js-1.0"
-  comment = "starknet-snap-redirect"
+  comment = "cc-snap-redirect"
   publish = true
   code    = file("${path.module}/functions/redirect-mm.js")
 }
 
-resource "aws_cloudfront_function" "starknet_add_header" {
-  name    = "starknet-snap-add-header"
+resource "aws_cloudfront_function" "cc_snap_add_header" {
+  name    = "cc-snap-add-header"
   runtime = "cloudfront-js-1.0"
-  comment = "starknet-snap-add-header"
+  comment = "cc-snap-add-header"
   publish = true
   code    = file("${path.module}/functions/headers.js")
 }

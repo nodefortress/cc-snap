@@ -77,7 +77,7 @@
       "message": "Décimale"
     },
     "deleteCurrentVersionMetaMask": {
-      "message": "Supprimer la version actuelle dans MetaMask en allant dans Paramètres > Snaps > @consensys/starknet-snap > Voir les détails > Supprimer le Snap"
+      "message": "Supprimer la version actuelle dans MetaMask en allant dans Paramètres > Snaps > @nodefortress/cc-snap > Voir les détails > Supprimer le Snap"
     },
     "deploy": {
       "message": "Déploiement"

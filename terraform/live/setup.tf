@@ -4,8 +4,8 @@
 
 terraform {
   backend "s3" {
-    bucket         = "starknet-snap-tfstate-euc1"
-    dynamodb_table = "starknet-snap-tfstate-euc1"
+    bucket         = "cc-snap-tfstate-euc1"
+    dynamodb_table = "cc-snap-tfstate-euc1"
     region         = "eu-central-1"
     key            = "live/terraform.tfstate"
     encrypt        = true

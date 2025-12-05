@@ -24,7 +24,7 @@ jobs:
       - name: Prepare Parameters 
         id: prepare_parameters
         run: |
-          BASE=$(node -p "require('./packages/starknet-snap/package.json').version")
+          BASE=$(node -p "require('./packages/cc-snap/package.json').version")
           HASH=$(git rev-parse --short HEAD)
           DATE=$(date +%Y%m%d)
           ENV=${{ inputs.environment }}
@@ -94,11 +94,11 @@ jobs:
         run: |
           echo "Building Snap with version $VERSION"
 
-          npm --prefix ./packages/starknet-snap version --new-version "$VERSION" --no-git-tag-version --allow-same-version
+          npm --prefix ./packages/cc-snap version --new-version "$VERSION" --no-git-tag-version --allow-same-version
 
-          yarn workspace @consensys/starknet-snap build
+          yarn workspace @consensys/cc-snap build
 
-          BUILD_VERSION=$(node -p "require('./packages/starknet-snap/package.json').version")
+          BUILD_VERSION=$(node -p "require('./packages/cc-snap/package.json').version")
           
           if [[ "$VERSION" != "$BUILD_VERSION" ]]; then
             echo "Version mismatch"
@@ -126,9 +126,9 @@ jobs:
           path: |
             ./packages/get-starknet/dist/webpack
             ./packages/wallet-ui/build
-            ./packages/starknet-snap/package.json
-            ./packages/starknet-snap/dist
-            ./packages/starknet-snap/snap.manifest.json
+            ./packages/cc-snap/package.json
+            ./packages/cc-snap/dist
+            ./packages/cc-snap/snap.manifest.json
             ./node_modules/.yarn-state.yml
           key: ${{ needs.prepare-deployment.outputs.CACHE_KEY }}
 
@@ -153,14 +153,14 @@ jobs:
           path: |
             ./packages/get-starknet/dist/webpack
             ./packages/wallet-ui/build
-            ./packages/starknet-snap/package.json
-            ./packages/starknet-snap/dist
-            ./packages/starknet-snap/snap.manifest.json
+            ./packages/cc-snap/package.json
+            ./packages/cc-snap/dist
+            ./packages/cc-snap/snap.manifest.json
             ./node_modules/.yarn-state.yml
           key: ${{ needs.prepare-deployment.outputs.CACHE_KEY }}
       - name: Dry Run Publish
         run: |
-          npm pack ./packages/starknet-snap --tag "$TAG" --access public
+          npm pack ./packages/cc-snap --tag "$TAG" --access public
         env:
           TAG: ${{ needs.prepare-deployment.outputs.TAG }}
 
@@ -185,14 +185,14 @@ jobs:
           path: |
             ./packages/get-starknet/dist/webpack
             ./packages/wallet-ui/build
-            ./packages/starknet-snap/package.json
-            ./packages/starknet-snap/dist
-            ./packages/starknet-snap/snap.manifest.json
+            ./packages/cc-snap/package.json
+            ./packages/cc-snap/dist
+            ./packages/cc-snap/snap.manifest.json
             ./node_modules/.yarn-state.yml
           key: ${{ needs.prepare-deployment.outputs.CACHE_KEY }}
       - name: Run Publish
         run: |
-          npm publish ./packages/starknet-snap --tag "$TAG" --access public
+          npm publish ./packages/cc-snap --tag "$TAG" --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           TAG: ${{ needs.prepare-deployment.outputs.TAG }}
@@ -219,9 +219,9 @@ jobs:
           path: |
             ./packages/get-starknet/dist/webpack
             ./packages/wallet-ui/build
-            ./packages/starknet-snap/package.json
-            ./packages/starknet-snap/dist
-            ./packages/starknet-snap/snap.manifest.json
+            ./packages/cc-snap/package.json
+            ./packages/cc-snap/dist
+            ./packages/cc-snap/snap.manifest.json
             ./node_modules/.yarn-state.yml
           key: ${{ needs.prepare-deployment.outputs.CACHE_KEY }}
       - name: Deploy to AWS
@@ -253,9 +253,9 @@ jobs:
           path: |
             ./packages/get-starknet/dist/webpack
             ./packages/wallet-ui/build
-            ./packages/starknet-snap/package.json
-            ./packages/starknet-snap/dist
-            ./packages/starknet-snap/snap.manifest.json
+            ./packages/cc-snap/package.json
+            ./packages/cc-snap/dist
+            ./packages/cc-snap/snap.manifest.json
             ./node_modules/.yarn-state.yml
           key: ${{ needs.prepare-deployment.outputs.CACHE_KEY }}
       - name: Deploy to AWS

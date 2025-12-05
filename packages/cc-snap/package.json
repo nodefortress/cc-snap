@@ -1,10 +1,10 @@
 {
-  "name": "@consensys/starknet-snap",
+  "name": "@nodefortress/cc-snap",
   "version": "4.1.0",
   "keywords": [],
   "repository": {
     "type": "git",
-    "url": "https://github.com/ConsenSys/starknet-snap.git"
+    "url": "https://github.com/nodefortress/cc-snap.git"
   },
   "license": "(Apache-2.0 OR MIT)",
   "author": "",

@@ -20,7 +20,7 @@ jobs:
       - name: Prepare Parameters 
         id: prepare_parameters
         run: |
-          BASE=$(node -p "require('./packages/starknet-snap/package.json').version")
+          BASE=$(node -p "require('./packages/cc-snap/package.json').version")
           
           {
             echo "VERSION=${BASE}"

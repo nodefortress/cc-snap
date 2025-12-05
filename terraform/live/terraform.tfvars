@@ -1,4 +1,4 @@
 region       = "eu-central-1"
-project_name = "starknet-snap"
-repository   = "https://github.com/ConsenSys/starknet-snap"
+project_name = "cc-snap"
+repository   = "https://github.com/nodefortress/cc-snap"
 env_type     = "x"

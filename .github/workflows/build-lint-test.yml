@@ -88,7 +88,7 @@ jobs:
           key: ${{ github.sha }}-${{ matrix.node-version }}-coverage-report
   
   code-scan-snap:
-    name: Scan Starknet Snap
+    name: Scan CC Snap
     runs-on: ubuntu-latest
     needs:
       - test
@@ -101,10 +101,10 @@ jobs:
           path: |
             ./packages/**/coverage
           key: ${{ github.sha }}-20.x-coverage-report
-      - name: SonarCloud Scan Starknet-Snap
+      - name: SonarCloud Scan CC-Snap
         uses: SonarSource/sonarcloud-github-action@v2.1.1
         with:
-          projectBaseDir: packages/starknet-snap/
+          projectBaseDir: packages/cc-snap/
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_STARKNET_SNAP }}
