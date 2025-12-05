@@ -88,7 +88,6 @@ export class HomePageController {
     panelItems.push(text(translate('address')));
     panelItems.push(copyable(`${address}`));
     panelItems.push(row(translate('network'), text(`${network.name}`)));
-    panelItems.push(row(translate('balance'), text(`${balance} CC`)));
     panelItems.push(divider());
     panelItems.push(
       text(translate('visitCompanionDappHomePage', getDappUrl())),
