@@ -30,7 +30,7 @@ export const AssetListItemView = ({
         <DoubleIcons
           tokenName={asset.name}
           icon1={getAssetIcon(asset.symbol)}
-          icon2={getAssetIcon('')}
+          icon2={getAssetIcon('CC')}
         />
         <Column>
           <Label>{asset.name}</Label>

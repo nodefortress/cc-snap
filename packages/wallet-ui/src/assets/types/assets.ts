@@ -6,7 +6,7 @@ import usdcIcon from '../images/usdc-icon.svg';
 import usdtIcon from '../images/usdt-icon.svg';
 
 export const assetIcons: Record<string, string> = {
-  ETH: ethIcon,
+  CC: starknetIcon,
   DAI: daiIcon,
   AAVE: aaveIcon,
   USDC: usdcIcon,
@@ -15,5 +15,5 @@ export const assetIcons: Record<string, string> = {
 };
 
 export const getAssetIcon = (assetSymbol: string): string => {
-  return assetIcons[assetSymbol] || starknetIcon; // Use starknetIcon as fallback
+  return assetIcons[assetSymbol] || ''; // Use starknetIcon as fallback
 };

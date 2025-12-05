@@ -252,7 +252,7 @@ export function getSendTxnText(
   addDialogTxt(components, translate('signerAddress'), senderAddress);
   addDialogTxt(
     components,
-    translate('command'),
+    'Command',
     `[${JSON.stringify(command, null, 2)}]`,
   );
 
