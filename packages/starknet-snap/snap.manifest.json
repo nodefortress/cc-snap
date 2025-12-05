@@ -7,7 +7,7 @@
     "url": "https://github.com/ConsenSys/starknet-snap.git"
   },
   "source": {
-    "shasum": "EG5gk172pI4oBxi3L8Bqzd83WMfRVK7Xod0T463feUM=",
+    "shasum": "isOEAEUmiZRQafA+FEipgwK1MR3m99mowzv+nP5dilc=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",

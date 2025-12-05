@@ -93,7 +93,7 @@ export const useStarkNetSnap = () => {
       const { locale } = await invokeSnap<{
         locale: string;
       }>({
-        method: 'starkNet_getPreferences',
+        method: 'canton_getPreferences',
       });
       const messages = await import(`../assets/locales/${locale}.json`);
       dispatch(setLocale(locale));
@@ -108,14 +108,14 @@ export const useStarkNetSnap = () => {
 
   const getNetworks = async () => {
     return await invokeSnap<Network[]>({
-      method: 'starkNet_getStoredNetworks',
+      method: 'canton_getStoredNetworks',
       params: {},
     });
   };
 
   const getTokens = async (chainId: string) => {
     return await invokeSnap<Erc20Token[]>({
-      method: 'starkNet_getStoredErc20Tokens',
+      method: 'canton_getStoredErc20Tokens',
       params: {
         chainId,
       },
@@ -124,7 +124,7 @@ export const useStarkNetSnap = () => {
 
   const getAccounts = async (chainId: string) => {
     return await invokeSnap<Account[]>({
-      method: 'starkNet_listAccounts',
+      method: 'canton_listAccounts',
       params: {
         chainId,
       },
@@ -291,7 +291,7 @@ export const useStarkNetSnap = () => {
   async function getPrivateKeyFromAddress(address: string, chainId: string) {
     try {
       await invokeSnap<null>({
-        method: 'starkNet_displayPrivateKey',
+        method: 'canton_displayPrivateKey',
         params: {
           address: address,
           chainId,
@@ -326,7 +326,7 @@ export const useStarkNetSnap = () => {
     return await invokeSnap<{
       fee: string;
     }>({
-      method: 'starkNet_estimateFee',
+      method: 'canton_estimateFee',
       params: {
         address,
         invocations,
@@ -352,7 +352,7 @@ export const useStarkNetSnap = () => {
         disclosedContracts: any,
         preparedTx: any,
       }>({
-        method: 'starkNet_createTransfer',
+        method: 'canton_createTransfer',
         params: {
           address,
           recipient,
@@ -381,7 +381,7 @@ export const useStarkNetSnap = () => {
       const response = await invokeSnap<{
         offers: any[];
       }>({
-        method: 'starkNet_getOffers',
+        method: 'canton_getOffers',
         params: {
           address,
           chainId,
@@ -411,7 +411,7 @@ export const useStarkNetSnap = () => {
       const response = await invokeSnap<{
         transaction_hash: string;
       }>({
-        method: 'starkNet_executeTxn',
+        method: 'canton_executeTxn',
         params: {
           address,
           command,
@@ -439,7 +439,7 @@ export const useStarkNetSnap = () => {
       executionStatus?: string;
       finalityStatus?: string;
     }>({
-      method: 'starkNet_getTransactionStatus',
+      method: 'canton_getTransactionStatus',
       params: {
         transactionHash,
         chainId,
@@ -452,7 +452,7 @@ export const useStarkNetSnap = () => {
     contractFuncName: string,
   ) => {
     return await invokeSnap<Resp>({
-      method: 'starkNet_getValue',
+      method: 'canton_getValue',
       params: {
         contractAddress,
         contractFuncName,
@@ -470,7 +470,7 @@ export const useStarkNetSnap = () => {
       const response = await invokeSnap<{
         updateId: string;
       }>({
-        method: 'starkNet_deployAccount',
+        method: 'canton_deployAccount',
         params: {
           partyId,
           maxFee,
@@ -503,7 +503,7 @@ export const useStarkNetSnap = () => {
       const response = await invokeSnap<{
         transaction_hash: string;
       }>({
-        method: 'starkNet_upgradeAccContract',
+        method: 'canton_upgradeAccContract',
         params: {
           contractAddress,
           maxFee,
@@ -536,7 +536,7 @@ export const useStarkNetSnap = () => {
 
     try {
       // const data = await invokeSnap<Array<Transaction>>({
-      //   method: 'starkNet_getTransactions',
+      //   method: 'canton_getTransactions',
       //   params: {
       //     senderAddress,
       //     contractAddress,
@@ -584,7 +584,7 @@ export const useStarkNetSnap = () => {
     dispatch(enableLoadingWithMessage('Adding Token...'));
     try {
       await invokeSnap<null>({
-        method: 'starkNet_addErc20Token',
+        method: 'canton_addErc20Token',
         params: {
           tokenAddress,
           tokenName,
@@ -664,7 +664,7 @@ export const useStarkNetSnap = () => {
       const response = await invokeSnap<{
         balance: string;
       }>({
-        method: 'starkNet_getErc20TokenBalance',
+        method: 'canton_getErc20TokenBalance',
         params: {
           tokenAddress,
           userAddress,
@@ -693,7 +693,7 @@ export const useStarkNetSnap = () => {
         partyId: string;
         balances: any[];
       }>({
-        method: 'starkNet_getAllBalances',
+        method: 'canton_getAllBalances',
         params: {
           userAddress,
           chainId,
@@ -872,7 +872,7 @@ export const useStarkNetSnap = () => {
     dispatch(enableLoadingWithMessage('Switching Network...'));
     try {
       return await invokeSnap<boolean>({
-        method: 'starkNet_switchNetwork',
+        method: 'canton_switchNetwork',
         params: {
           chainId,
         },
@@ -885,13 +885,13 @@ export const useStarkNetSnap = () => {
 
   const getCurrentNetwork = async () => {
     return await invokeSnap<Network>({
-      method: 'starkNet_getCurrentNetwork',
+      method: 'canton_getCurrentNetwork',
     });
   };
 
   const getStarkName = async (userAddress: string, chainId: string) => {
     return await invokeSnap<string>({
-      method: 'starkNet_getStarkName',
+      method: 'canton_getStarkName',
       params: {
         userAddress,
         chainId,
@@ -901,7 +901,7 @@ export const useStarkNetSnap = () => {
 
   const getAddrFromStarkName = async (starkName: string, chainId: string) => {
     return await invokeSnap<string>({
-      method: 'starkNet_getAddrFromStarkName',
+      method: 'canton_getAddrFromStarkName',
       params: {
         starkName,
         chainId,
@@ -913,7 +913,7 @@ export const useStarkNetSnap = () => {
     dispatch(enableLoadingWithMessage('Adding new account...'));
     try {
       const account = await invokeSnap<Account>({
-        method: 'starkNet_addAccount',
+        method: 'canton_addAccount',
         params: {
           chainId,
           accountName,
@@ -939,7 +939,7 @@ export const useStarkNetSnap = () => {
 
   const getCurrentAccount = async (chainId: string) => {
     return await invokeSnap<Account>({
-      method: 'starkNet_getCurrentAccount',
+      method: 'canton_getCurrentAccount',
       params: {
         chainId,
       },
@@ -952,7 +952,7 @@ export const useStarkNetSnap = () => {
     visibility: boolean,
   ) => {
     return await invokeSnap<Account>({
-      method: 'starkNet_toggleAccountVisibility',
+      method: 'canton_toggleAccountVisibility',
       params: {
         chainId,
         address,
@@ -969,7 +969,7 @@ export const useStarkNetSnap = () => {
     try {
       dispatch(enableLoadingWithMessage('Changing Account Name...'));
       await invokeSnap<Account>({
-        method: 'starkNet_setAccountName',
+        method: 'canton_setAccountName',
         params: {
           chainId,
           address,
@@ -994,7 +994,7 @@ export const useStarkNetSnap = () => {
     );
     try {
       const account = await invokeSnap<Account>({
-        method: 'starkNet_switchAccount',
+        method: 'canton_switchAccount',
         params: {
           chainId,
           address,
