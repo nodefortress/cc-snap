@@ -18,3 +18,4 @@ export * from './list-accounts';
 export * from './switch-account';
 export * from './set-account-name';
 export * from './create-transfer';
+export * from './get-offers';

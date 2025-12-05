@@ -25,6 +25,7 @@ export enum RpcMethod {
   CreateAccount = 'starkNet_createAccount',
   DisplayPrivateKey = 'starkNet_displayPrivateKey',
   GetErc20TokenBalance = 'starkNet_getErc20TokenBalance',
+  GetAllBalances = 'starkNet_getAllBalances',
   GetTransactionStatus = 'starkNet_getTransactionStatus',
   EstimateFee = 'starkNet_estimateFee',
   VerifySignedMessage = 'starkNet_verifySignedMessage',
@@ -36,6 +37,7 @@ export enum RpcMethod {
   ReadContract = 'starkNet_getValue',
   GetStoredErc20Tokens = 'starkNet_getStoredErc20Tokens',
   Ping = 'ping',
+  GetOffers = 'starkNet_getOffers',
 }
 // RpcMethod that are allowed to be called by any origin
 const publicPermissions = [
@@ -57,11 +59,13 @@ const publicPermissions = [
   RpcMethod.GetCurrentAccount,
   RpcMethod.DisplayPrivateKey,
   RpcMethod.GetErc20TokenBalance,
+  RpcMethod.GetAllBalances,
   RpcMethod.GetTransactionStatus,
   RpcMethod.EstimateFee,
   RpcMethod.VerifySignedMessage,
   RpcMethod.Ping,
-  RpcMethod.CreateTransfer
+  RpcMethod.CreateTransfer,
+  RpcMethod.GetOffers,
 ];
 // RpcMethod that are restricted to be called by wallet UI origins
 const walletUIDappPermissions = publicPermissions.concat([

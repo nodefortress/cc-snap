@@ -1,21 +1,22 @@
 import { useAppSelector } from 'hooks/redux';
-import { FC, useEffect, useRef } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { useStarkNetSnap } from 'services';
-import { Transaction } from 'types';
+import { Transaction, TransferOffer } from 'types';
 import {
   defaultAccount,
   TRANSACTIONS_REFRESH_FREQUENCY,
 } from 'utils/constants';
 import { IListProps } from '../List/List.view';
-import { TransactionListItem } from './TransactionListItem';
+import { TransactionListItem, TransferOfferListItem } from './TransactionListItem';
 import { Wrapper } from './TransactionsList.style';
+import { Divider } from '@mui/material';
 
 interface Props {
   transactions: Transaction[];
 }
 
 export const TransactionsListView = ({ transactions }: Props) => {
-  const { getTransactions } = useStarkNetSnap();
+  const { getTransactions, getOffers, getTokens } = useStarkNetSnap();
   const networks = useAppSelector((state) => state.networks);
   const currentAccount = useAppSelector((state) => state.wallet.currentAccount);
   const erc20TokenBalanceSelected = useAppSelector(
@@ -24,12 +25,15 @@ export const TransactionsListView = ({ transactions }: Props) => {
   const walletTransactions = useAppSelector(
     (state) => state.wallet.transactions,
   );
+
+  const [transferOffers, setTransferOffers] = useState<any[]>([]);
+
   const timeoutHandle = useRef(setTimeout(() => {}));
   const chainId = networks.items[networks.activeNetwork]?.chainId;
 
   useEffect(() => {
     if (chainId && erc20TokenBalanceSelected.instrumentAdmin) {
-      clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
+      clearTimeout(timeoutHandle.current);
       timeoutHandle.current = setTimeout(
         () =>
           getTransactions(
@@ -54,7 +58,7 @@ export const TransactionsListView = ({ transactions }: Props) => {
         erc20TokenBalanceSelected.instrumentAdmin &&
         currentAccount.address !== defaultAccount.address
       ) {
-        clearTimeout(timeoutHandle.current); // cancel the timeout that was in-flight
+        clearTimeout(timeoutHandle.current);
         getTransactions(
           currentAccount.address,
           erc20TokenBalanceSelected.instrumentAdmin,
@@ -65,25 +69,80 @@ export const TransactionsListView = ({ transactions }: Props) => {
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       erc20TokenBalanceSelected.instrumentAdmin,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       erc20TokenBalanceSelected.chainId,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       currentAccount.address,
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       currentAccount.chainId,
       chainId,
     ],
   );
 
+  const OFFERS_REFRESH_FREQUENCY = 10_000; // 10 seconds
+
+  useEffect(() => {
+    if (!chainId || currentAccount.address === defaultAccount.address) {
+      setTransferOffers([]);
+      return;
+    }
+
+    let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const loadOffers = async () => {
+      try {
+        const offers = await getOffers(currentAccount.address, chainId);
+
+        if (!cancelled) {
+          const normalized =
+            Array.isArray(offers) ? offers : (offers?.offers ?? []);
+          setTransferOffers(normalized);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setTransferOffers([]);
+        }
+      }
+
+      if (!cancelled) {
+        timeoutId = setTimeout(loadOffers, OFFERS_REFRESH_FREQUENCY);
+      }
+    };
+
+    loadOffers();
+
+    return () => {
+      cancelled = true;
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chainId, currentAccount.address]);
+
+
+  const transactionsToRender =
+    transactions.length > 0 ? transactions : walletTransactions;
+
   return (
-    <Wrapper<FC<IListProps<Transaction>>>
-      data={transactions.length > 0 ? transactions : walletTransactions}
-      render={(transaction) => (
-        <TransactionListItem transaction={transaction} />
+    <>
+      {transferOffers && transferOffers.length > 0 && (
+        <Wrapper<FC<IListProps<TransferOffer>>>
+          data={transferOffers}
+          render={(offer) => <TransferOfferListItem offer={offer} />}
+          keyExtractor={(offer) => offer.contractId}
+          style={{ overflow: "visible" }}
+        />
       )}
-      keyExtractor={(transaction) => transaction.updateId}
-    />
+
+      <Divider />
+
+      <Wrapper<FC<IListProps<Transaction>>>
+        data={transactionsToRender}
+        render={(transaction) => (
+          <TransactionListItem transaction={transaction} />
+        )}
+        keyExtractor={(transaction) => transaction.updateId}
+      />
+    </>
   );
 };

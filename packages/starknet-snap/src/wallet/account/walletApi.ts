@@ -132,6 +132,21 @@ export abstract class WalletApi {
 
     return body;
   }
+  
+  /**
+   * Get all CIP-56 token balances.
+   *
+   * @param [partyId] - The party ID.
+   * @param [network] - The network.
+   * @returns A promise that resolves with the token balance.
+   */
+  static async getAllBalances(partyId: string, network): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/balances/${partyId}`);
+
+    const body = await req.json();
+
+    return body;
+  }
 
   /**
    * Get traffic estimate.
@@ -179,6 +194,22 @@ export abstract class WalletApi {
       },
       body: JSON.stringify({ partyId, recipient, amount, memo, instrumentAdmin, instrumentId }),
     });
+
+    const body = await req.json();
+
+    return body;
+  }
+
+  /**
+   * Get CIP-56 offers.
+   *
+   * @param [partyId] - The party ID.
+   * @returns A promise that resolves with the token balance.
+   */
+  static async getOffers(
+    partyId: string, 
+  ): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/offers/${partyId}`);
 
     const body = await req.json();
 

@@ -74,6 +74,10 @@ export type GetErc20TokenBalanceRequestParams = {
   userAddress: string;
 } & BaseRequestParams;
 
+export type GetAllBalancesRequestParams = {
+  userAddress: string;
+} & BaseRequestParams;
+
 export type GetTransactionStatusRequestParams = {
   transactionHash: string;
 } & BaseRequestParams;

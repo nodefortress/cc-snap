@@ -27,6 +27,7 @@ import {
 } from './types';
 import { getHumanReadableAmount, openExplorerTab } from 'utils/utils';
 import { useMultiLanguage } from 'services';
+import { ETH_TOKEN_ADDR } from 'utils/constants';
 
 interface Props {
   transaction: Transaction;
@@ -63,7 +64,7 @@ export const TransactionListItemView = ({ transaction }: Props) => {
     const fetchData = async () => {
       // Find the matching token
       const foundToken = erc20TokenBalances.find((token) =>
-        token.instrumentAdmin === tokenAddress
+        token.instrumentAdmin === ETH_TOKEN_ADDR
       );
       console.log('foundToken', foundToken);
       if (foundToken) {

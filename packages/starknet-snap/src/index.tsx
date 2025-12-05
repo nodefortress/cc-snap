@@ -18,6 +18,7 @@ import { createAccount } from './createAccount';
 import { extractPublicKey } from './extractPublicKey';
 import { getCurrentNetwork } from './getCurrentNetwork';
 import { getErc20TokenBalance } from './getErc20TokenBalance';
+import { getAllBalances } from './getAllBalances';
 import { getStarkName } from './getStarkName';
 import { getStoredErc20Tokens } from './getStoredErc20Tokens';
 import { getStoredNetworks } from './getStoredNetworks';
@@ -66,6 +67,7 @@ import {
   switchAccount,
   setAccountName,
   createTransfer,
+  getOffers,
 } from './rpcs';
 import { signDeployAccountTransaction } from './signDeployAccountTransaction';
 import type {
@@ -217,6 +219,11 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
           apiParams.requestParams as unknown as any,
         );
 
+      case RpcMethod.GetOffers:
+        return await getOffers.execute(
+          apiParams.requestParams as unknown as any,
+        );
+
       case RpcMethod.SignMessage:
         return await signMessage.execute(
           apiParams.requestParams as unknown as SignMessageParams,
@@ -246,6 +253,9 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
 
       case RpcMethod.GetErc20TokenBalance:
         return await getErc20TokenBalance(apiParams);
+
+      case RpcMethod.GetAllBalances:
+        return await getAllBalances(apiParams);
 
       case RpcMethod.GetTransactionStatus:
         return await getTransactionStatus.execute(

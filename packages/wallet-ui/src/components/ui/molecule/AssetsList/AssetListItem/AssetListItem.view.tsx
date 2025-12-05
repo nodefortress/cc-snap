@@ -23,6 +23,7 @@ export const AssetListItemView = ({
   selected,
   ...otherProps
 }: Props) => {
+  console.log('AssetListItemView asset', asset);
   return (
     <Wrapper selected={selected} {...otherProps}>
       <Left>

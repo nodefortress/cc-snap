@@ -100,6 +100,28 @@ export class MetaMaskSnap {
     })) as unknown as any;
   }
 
+  async getOffers({
+    address,
+    chainId
+  }: {
+    address: string;
+    chainId: string;
+  }): Promise<any> {
+    return (await this.#provider.request({
+      method: 'wallet_invokeSnap',
+      params: {
+        snapId: this.#snapId,
+        request: {
+          method: 'starkNet_getOffers',
+          params: await this.#getSnapParams({
+            address,
+            chainId,
+          }),
+        },
+      },
+    })) as unknown as any;
+  }
+
   async signTransaction({
     address,
     transactions,

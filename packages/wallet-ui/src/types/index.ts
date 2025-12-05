@@ -29,6 +29,39 @@ export type Transaction = {
   balanceChanges: any;
 };
 
+type TransferOfferInterfaceViewTransfer = {
+  sender: string;
+  receiver: string;
+  amount: string;
+  instrumentId: any;
+  requestedAt: string;
+  executeBefore: string;
+  inputHoldingCids: string[];
+  meta: object;
+}
+
+type TransferOfferInterfaceView = {
+  originalInstructionCid: string | null;
+  transfer: TransferOfferInterfaceViewTransfer;
+  status: object;
+  meta: object;
+}
+
+type TransferOfferAction = {
+  preparedTx: any;
+  instrument: any;
+  command: any;
+}
+
+export type TransferOffer = {
+  contractId: string;
+  activeContract: any;
+  interfaceViewValue: TransferOfferInterfaceView;
+  accept?: TransferOfferAction;
+  reject?: TransferOfferAction;
+  withdraw?: TransferOfferAction;
+}
+
 export type Account = {
   address: string;
   publicKey: string;

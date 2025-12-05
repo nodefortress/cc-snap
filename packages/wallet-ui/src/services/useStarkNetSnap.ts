@@ -259,15 +259,27 @@ export const useStarkNetSnap = () => {
 
   const initTokensAndBalances = async (chainId: string, address: string) => {
     const tokens = await getTokens(chainId);
+    const allBalances = await getAllBalances(address, chainId);
 
-    // Get all tokens balance, USD value, and format them into Erc20TokenBalance type
     const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
-      tokens.map(async (token) => {
-        const balance = await getTokenBalance(token.instrumentAdmin, address, chainId);
-        const usdPrice = await getAssetPriceUSD(token);
-        return await getTokenBalanceWithDetails(balance, token, usdPrice);
+      allBalances.balances.map(async (token) => {
+        const balance = {
+          balance: BigNumber.from(ethers.utils.parseUnits(token.balance, 10)),
+        }
+
+        const usdPrice = await getAssetPriceUSD(token.instrument);
+        return await getTokenBalanceWithDetails(balance, token.instrument, usdPrice);
       }),
     );
+
+    // Get all tokens balance, USD value, and format them into Erc20TokenBalance type
+    // const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
+    //   tokens.map(async (token) => {
+    //     const balance = await getTokenBalance(token.instrumentAdmin, address, chainId);
+    //     const usdPrice = await getAssetPriceUSD(token);
+    //     return await getTokenBalanceWithDetails(balance, token, usdPrice);
+    //   }),
+    // );
 
     dispatch(setErc20TokenBalances(tokensWithBalances));
 
@@ -360,6 +372,30 @@ export const useStarkNetSnap = () => {
     }
   }
 
+  async function getOffers(
+    address: string,
+    chainId: string,
+  ) {
+    // dispatch(enableLoadingWithMessage('Getting transfer offers...'));
+    try {
+      const response = await invokeSnap<{
+        offers: any[];
+      }>({
+        method: 'starkNet_getOffers',
+        params: {
+          address,
+          chainId,
+        },
+      });
+
+      return response;
+    } catch (error) {
+      throw error;
+    } finally {
+      // dispatch(disableLoading());
+    }
+  }
+
   async function sendTransaction(
     address: string,
     command: any,
@@ -380,7 +416,7 @@ export const useStarkNetSnap = () => {
           address,
           command,
           preparedTx,
-          disclosedContracts,
+          // disclosedContracts,
           chainId,
         },
       });
@@ -644,6 +680,33 @@ export const useStarkNetSnap = () => {
       console.error('error getting token balance', error);
       return {
         balance: BigNumber.from('0'),
+      };
+    }
+  };
+  
+  const getAllBalances = async (
+    userAddress: string,
+    chainId: string,
+  ) => {
+    try {
+      const response = await invokeSnap<{
+        partyId: string;
+        balances: any[];
+      }>({
+        method: 'starkNet_getAllBalances',
+        params: {
+          userAddress,
+          chainId,
+        },
+      });
+
+      console.log('getAllBalances() response', response);
+      return response;
+    } catch (error) {
+      console.error('error getting all balances', error);
+      return {
+        partyId: userAddress,
+        balances: []
       };
     }
   };
@@ -968,6 +1031,7 @@ export const useStarkNetSnap = () => {
     getPrivateKeyFromAddress,
     estimateFees,
     createTransfer,
+    getOffers,
     sendTransaction,
     upgradeAccount,
     deployAccount,

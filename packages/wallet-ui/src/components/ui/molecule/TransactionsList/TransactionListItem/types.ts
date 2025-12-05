@@ -73,6 +73,28 @@ export const getTxnType = (
   }
 };
 
+export const getNiceDate = (
+  date: Date,
+  language: string,
+): string => {
+  let localeDate;
+  switch (language) {
+    case 'fr':
+      localeDate = 'fr-FR';
+      break;
+    default:
+      localeDate = 'en-US';
+  }
+
+  return date.toLocaleString(localeDate, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
 export const getTxnDate = (
   transaction: Transaction,
   language: string,

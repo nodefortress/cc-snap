@@ -39,7 +39,7 @@ export const useEstimateFee = (feeToken: FeeToken = FeeToken.CC) => {
 
   const estimateFees = async (feeToken: FeeToken) => {
     // if the balance is 0, we don't need to estimate the fee
-    if (erc20TokenBalanceSelected.amount.lte(0)) {
+    if (!erc20TokenBalanceSelected.amount || erc20TokenBalanceSelected.amount.lte(0)) {
       return;
     }
 

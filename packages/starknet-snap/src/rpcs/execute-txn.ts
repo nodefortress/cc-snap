@@ -42,7 +42,7 @@ export const ExecuteTxnRequestStruct = assign(
     address: string(),
     command: any(),
     preparedTx: any(),
-    disclosedContracts: array(any()),
+    // disclosedContracts: array(any()),
   }),
   BaseRequestStruct,
 );
@@ -59,7 +59,7 @@ export type ExecuteTxnResponse = Infer<typeof ExecuteTxnResponseStruct>;
 export type ConfirmTransactionParams = {
   command: any;
   preparedTx: any;
-  disclosedContracts: any[];
+  // disclosedContracts: any[];
   address: string;
   maxFee: string;
   resourceBounds: ResourceBounds;
@@ -70,7 +70,7 @@ export type SendTransactionParams = {
   address: string;
   command: any;
   preparedTx: any;
-  disclosedContracts: any[];
+  // disclosedContracts: any[];
 };
 
 export type SaveDataToStateParams = {
@@ -125,13 +125,13 @@ export class ExecuteTxnRpc extends AccountRpcController<
     params: ExecuteTxnParams,
   ): Promise<ExecuteTxnResponse> {
     console.log('ExecuteTxnRpc handleRequest() called with params:', params);
-    const { address, command, preparedTx, disclosedContracts } = params;
+    const { address, command, preparedTx, /* disclosedContracts */ } = params;
 
     const txnHashForExecute = await this.sendTransaction({
       address,
       command,
       preparedTx,
-      disclosedContracts,
+      // disclosedContracts,
     });
 
     console.log('Transaction hash for execute:', txnHashForExecute);
@@ -226,7 +226,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
     address,
     command,
     preparedTx,
-    disclosedContracts,
+    // disclosedContracts,
   }: SendTransactionParams): Promise<string> {
     console.log('ExecuteTxnRpc sendTransaction()');
     const { privateKey } = this.account;
@@ -237,7 +237,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
         privateKey,
         command,
         preparedTx,
-        disclosedContracts
+        // disclosedContracts
       );
 
       if (!executeTxnResp?.updateId) {

@@ -276,7 +276,7 @@ export const executeTxn = async (
   privateKey: string,
   command: any,
   preparedTx: any,
-  disclosedContracts: any,
+  // disclosedContracts: any,
 ): Promise<any> => {
   console.log('utils executeTxn()');
 
