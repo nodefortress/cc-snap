@@ -1,4 +1,4 @@
 {
-  "packages/cc-snap": "4.1.0",
-  "packages/wallet-ui": "1.30.0"
+  "packages/cc-snap": "0.1.1",
+  "packages/wallet-ui": "0.1.0"
 }
