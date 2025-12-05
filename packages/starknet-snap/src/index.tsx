@@ -19,7 +19,7 @@ import { extractPublicKey } from './extractPublicKey';
 import { getCurrentNetwork } from './getCurrentNetwork';
 import { getErc20TokenBalance } from './getErc20TokenBalance';
 import { getAllBalances } from './getAllBalances';
-import { getStarkName } from './getStarkName';
+// import { getStarkName } from './getStarkName';
 import { getStoredErc20Tokens } from './getStoredErc20Tokens';
 import { getStoredNetworks } from './getStoredNetworks';
 import { getValue } from './getValue';
@@ -323,8 +323,8 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
           apiParams.requestParams as unknown as DeclareContractParams,
         );
 
-      case RpcMethod.GetStarkName:
-        return await getStarkName(apiParams);
+      // case RpcMethod.GetStarkName:
+      //   return await getStarkName(apiParams);
 
       case RpcMethod.GetDeploymentData:
         return await getDeploymentData.execute(

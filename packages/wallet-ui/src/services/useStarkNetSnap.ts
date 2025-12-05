@@ -889,15 +889,15 @@ export const useStarkNetSnap = () => {
     });
   };
 
-  const getStarkName = async (userAddress: string, chainId: string) => {
-    return await invokeSnap<string>({
-      method: 'canton_getStarkName',
-      params: {
-        userAddress,
-        chainId,
-      },
-    });
-  };
+  // const getStarkName = async (userAddress: string, chainId: string) => {
+  //   return await invokeSnap<string>({
+  //     method: 'canton_getStarkName',
+  //     params: {
+  //       userAddress,
+  //       chainId,
+  //     },
+  //   });
+  // };
 
   const getAddrFromStarkName = async (starkName: string, chainId: string) => {
     return await invokeSnap<string>({
@@ -1051,7 +1051,7 @@ export const useStarkNetSnap = () => {
     readContract,
     switchNetwork,
     getCurrentNetwork,
-    getStarkName,
+    // getStarkName,
     getAddrFromStarkName,
   };
 };

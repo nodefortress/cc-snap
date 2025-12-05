@@ -1384,13 +1384,13 @@ export const signDeclareTransaction = async (
   return stark.signatureToDecimalArray(signatures);
 };
 
-export const getStarkNameUtil = async (
-  network: Network,
-  userAddress: string,
-) => {
-  const provider = getProvider(network);
-  return Account.getStarkName(provider, userAddress);
-};
+// export const getStarkNameUtil = async (
+//   network: Network,
+//   userAddress: string,
+// ) => {
+//   const provider = getProvider(network);
+//   return Account.getStarkName(provider, userAddress);
+// };
 
 export const validateAccountRequireUpgradeOrDeploy = async (
   network: Network,

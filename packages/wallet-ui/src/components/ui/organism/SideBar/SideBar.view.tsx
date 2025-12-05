@@ -29,7 +29,7 @@ import {
 } from './SideBar.style';
 
 export const SideBarView = () => {
-  const { getStarkName } = useStarkNetSnap();
+  // const { getStarkName } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const currentNework = useCurrentNetwork();
   const { address, accountName } = useCurrentAccount();
@@ -56,18 +56,18 @@ export const SideBarView = () => {
     }
   }, [erc20TokenBalances]);
 
-  useEffect(() => {
-    if (address && address !== defaultAccount.address) {
-      getStarkName(address, chainId)
-        .then((name) => {
-          setStarkName(name);
-        })
-        .catch(() => {
-          setStarkName(undefined);
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [address, chainId]);
+  // useEffect(() => {
+  //   if (address && address !== defaultAccount.address) {
+  //     getStarkName(address, chainId)
+  //       .then((name) => {
+  //         setStarkName(name);
+  //       })
+  //       .catch(() => {
+  //         setStarkName(undefined);
+  //       });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [address, chainId]);
 
   return (
     <Wrapper>

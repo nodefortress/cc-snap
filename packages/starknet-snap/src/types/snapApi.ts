@@ -176,9 +176,9 @@ export type SignDeployAccountTransactionRequestParams = {
   SignRequestParams &
   BaseRequestParams;
 
-export type GetStarkNameRequestParam = {
-  userAddress: string;
-} & BaseRequestParams;
+// export type GetStarkNameRequestParam = {
+//   userAddress: string;
+// } & BaseRequestParams;
 
 export enum FeeToken {
   ETH = 'ETH',

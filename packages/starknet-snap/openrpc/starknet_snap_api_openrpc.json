@@ -8,7 +8,7 @@
   "servers": [],
   "methods": [
     {
-      "name": "starkNet_displayPrivateKey",
+      "name": "canton_displayPrivateKey",
       "summary": "Extract private key from deployed Starknet account and display in MetaMask",
       "paramStructure": "by-name",
       "params": [
@@ -43,7 +43,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_extractPublicKey",
+      "name": "canton_extractPublicKey",
       "summary": "Extract public key from a Starknet account address",
       "paramStructure": "by-name",
       "params": [
@@ -77,7 +77,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_createAccount",
+      "name": "canton_createAccount",
       "summary": "Deploys an account contract",
       "paramStructure": "by-name",
       "params": [
@@ -121,7 +121,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_recoverAccounts",
+      "name": "canton_recoverAccounts",
       "summary": "Recovers deployed user accounts from the seed phrase of MetaMask based on BIP-44",
       "paramStructure": "by-name",
       "params": [
@@ -176,7 +176,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getStoredUserAccounts",
+      "name": "canton_getStoredUserAccounts",
       "summary": "Gets a list of stored user accounts",
       "description": "Gets a list of stored user accounts that are either initialized or initializing",
       "paramStructure": "by-name",
@@ -202,7 +202,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_estimateFee",
+      "name": "canton_estimateFee",
       "summary": "Gets the estimated gas fee for calling a method on any contract",
       "paramStructure": "by-name",
       "params": [
@@ -263,7 +263,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_estimateAccountDeployFee",
+      "name": "canton_estimateAccountDeployFee",
       "summary": "Gets the estimated gas fee for deploying an account contract",
       "paramStructure": "by-name",
       "params": [
@@ -298,7 +298,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_sendTransaction",
+      "name": "canton_sendTransaction",
       "summary": "Sign and send a transaction",
       "paramStructure": "by-name",
       "params": [
@@ -368,7 +368,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_upgradeAccContract",
+      "name": "canton_upgradeAccContract",
       "summary": "Upgrade Account Contract",
       "paramStructure": "by-name",
       "params": [
@@ -411,7 +411,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getTransactionStatus",
+      "name": "canton_getTransactionStatus",
       "summary": "Gets the status of a transaction",
       "paramStructure": "by-name",
       "params": [
@@ -445,7 +445,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getTransactions",
+      "name": "canton_getTransactions",
       "summary": "Gets the transaction records from a sender address",
       "description": "Gets the transaction records from a sender address",
       "paramStructure": "by-name",
@@ -527,7 +527,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getValue",
+      "name": "canton_getValue",
       "summary": "Calls a VIEW method on any Contract",
       "paramStructure": "by-name",
       "params": [
@@ -579,7 +579,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getErc20TokenBalance",
+      "name": "canton_getErc20TokenBalance",
       "summary": "Gets the user's current balance of an ERC-20 Token",
       "paramStructure": "by-name",
       "params": [
@@ -622,7 +622,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_signMessage",
+      "name": "canton_signMessage",
       "summary": "Signs a typed data message",
       "paramStructure": "by-name",
       "params": [
@@ -665,7 +665,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_verifyMessage",
+      "name": "canton_verifyMessage",
       "summary": "Verifies a signed typed data message",
       "paramStructure": "by-name",
       "params": [
@@ -717,7 +717,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_addErc20Token",
+      "name": "canton_addErc20Token",
       "summary": "Adds an ERC-20 Token to the token list in snap’s state",
       "paramStructure": "by-name",
       "params": [
@@ -779,7 +779,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getStoredErc20Tokens",
+      "name": "canton_getStoredErc20Tokens",
       "summary": "Gets a list of stored Erc20 Tokens",
       "paramStructure": "by-name",
       "params": [
@@ -804,7 +804,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_addNetwork",
+      "name": "canton_addNetwork",
       "summary": "Adds a Starknet network to the network list in snap’s state",
       "description": "Currently disabled (by always returning error)",
       "paramStructure": "by-name",
@@ -875,7 +875,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getStoredNetworks",
+      "name": "canton_getStoredNetworks",
       "summary": "Gets a list of stored Starknet networks",
       "description": "Gets a list of stored Starknet networks",
       "paramStructure": "by-name",
@@ -891,7 +891,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_estimateFees",
+      "name": "canton_estimateFees",
       "summary": "Get multiple estimated gas fee",
       "paramStructure": "by-name",
       "params": [
@@ -943,7 +943,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_executeTxn",
+      "name": "canton_executeTxn",
       "summary": "Execute multiple txn",
       "paramStructure": "by-name",
       "params": [
@@ -1004,7 +1004,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_declareContract",
+      "name": "canton_declareContract",
       "summary": "Declare contract",
       "paramStructure": "by-name",
       "params": [
@@ -1056,7 +1056,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_signTransaction",
+      "name": "canton_signTransaction",
       "summary": "Sign transaction",
       "paramStructure": "by-name",
       "params": [
@@ -1120,7 +1120,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_signDeclareTransaction",
+      "name": "canton_signDeclareTransaction",
       "summary": "Sign Declare transaction",
       "paramStructure": "by-name",
       "params": [
@@ -1166,7 +1166,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_signDeployAccountTransaction",
+      "name": "canton_signDeployAccountTransaction",
       "summary": "Sign Deploy Account transaction",
       "paramStructure": "by-name",
       "params": [
@@ -1212,7 +1212,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getStarkName",
+      "name": "canton_getStarkName",
       "summary": "Get Stark name from a Starknet account address",
       "paramStructure": "by-name",
       "params": [
@@ -1246,7 +1246,7 @@
       "errors": []
     },
     {
-      "name": "starkNet_getAddrFromStarkName",
+      "name": "canton_getAddrFromStarkName",
       "summary": "Get address from a stark name",
       "paramStructure": "by-name",
       "params": [
@@ -1573,7 +1573,7 @@
           }
         }
       },
-      "STARKNET_NETWORK": {
+      "canton_NETWORK": {
         "type": "object",
         "properties": {
           "name": {
