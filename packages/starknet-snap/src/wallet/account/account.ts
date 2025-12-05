@@ -113,6 +113,7 @@ export function createPartyIdFromKey(
     | Uint8Array
     | { publicKey: Uint8Array | string },
 ): string {
+  console.log('createPartyIdFromKey', publicKey);
   let keyObj:
     | { publicKey: Uint8Array; format: number; scheme: number; keySpec: number; usage: number[] }
     | { publicKey: Uint8Array };
@@ -170,6 +171,7 @@ export class Account {
     addressSalt: string;
     jsonData?: AccountMetaData;
   }) {
+    console.log('Account constructor', props);
     this.privateKey = props.privateKey;
     this.publicKey = props.publicKey;
     this.chainId = props.chainId;

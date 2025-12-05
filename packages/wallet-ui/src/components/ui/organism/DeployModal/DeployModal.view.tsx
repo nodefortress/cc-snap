@@ -43,7 +43,7 @@ export const DeployModalView = ({ address }: Props) => {
       }
 
       if (resp) {
-        console.log('onDeploy() calling setTxnHash');
+        console.log('onDeploy() calling setTxnHash', resp);
         setStage(Stage.SUCCESS);
         // setTxnHash(resp.updateId);
       } else {

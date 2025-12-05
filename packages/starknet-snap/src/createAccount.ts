@@ -59,6 +59,7 @@ export async function createAccount(
   try {
     const { state, wallet, saveMutex, keyDeriver, requestParams } = params;
     const requestParamsObj = requestParams as CreateAccountRequestParams;
+    console.log('requestParamsObj', JSON.stringify(requestParamsObj));
     const addressIndex = getValidNumber(requestParamsObj.addressIndex, -1, 0);
     console.log('addressIndex', addressIndex);
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
@@ -73,7 +74,12 @@ export async function createAccount(
       addressIndex,
     );
 
+    console.log('createAccount() account', account);
+
     const keypair = nacl.sign.keyPair.fromSeed(account.privateKey);
+
+    console.log('createAccount() keypair', keypair);
+
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
     const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 

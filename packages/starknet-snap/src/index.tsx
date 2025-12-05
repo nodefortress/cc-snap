@@ -91,7 +91,8 @@ import {
   STARKNET_TESTNET_NETWORK,
 } from './utils/constants';
 import { UnknownError } from './utils/exceptions';
-import { getAddressKeyDeriver } from './utils/keyPair';
+// import { getEd25519Deriver } from './utils/keyPair';
+import { getEd25519Deriver } from './utils/snap'
 import { getTranslator, loadLocale } from './utils/locale';
 import { acquireLock } from './utils/lock';
 import { logger } from './utils/logger';
@@ -184,13 +185,13 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
       }
 
       case RpcMethod.CreateAccount:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await createAccount(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
 
       case RpcMethod.DeployAccount:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await createAccount(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
@@ -206,7 +207,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.ExtractPublicKey:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await extractPublicKey(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
@@ -222,7 +223,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.SignTransaction:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await signTransaction.execute(
           apiParams.requestParams as unknown as SignTransactionParams,
         );
@@ -233,7 +234,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.SignDeployAccountTransaction:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await signDeployAccountTransaction(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
@@ -291,7 +292,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.RecoverAccounts:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return await recoverAccounts(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
@@ -302,7 +303,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.UpgradeAccContract:
-        apiParams.keyDeriver = await getAddressKeyDeriver(snap);
+        apiParams.keyDeriver = await getEd25519Deriver();
         return upgradeAccContract(
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );

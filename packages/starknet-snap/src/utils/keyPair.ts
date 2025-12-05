@@ -23,39 +23,39 @@ export const signTransactionHash = (txHash, privateKey) => {
  *
  * @param wallet
  */
-export async function getAddressKeyDeriver(wallet) {
-  console.log('getAddressKeyDeriver()');
-  return async (account = 0, change = 0, addressIndex = 0) => {
-    const key = `${account}/${change}/${addressIndex}`;
+// export async function getAddressKeyDeriver(wallet) {
+//   console.log('getAddressKeyDeriver()');
+//   return async (account = 0, change = 0, addressIndex = 0) => {
+//     const key = `${account}/${change}/${addressIndex}`;
 
-    const path = [
-      "m", "44'", "6767'",
-      `${account}'`,
-      `${change}'`,
-      `${addressIndex}'`,
-    ];
+//     const path = [
+//       "m", "44'", "6767'",
+//       `${account}'`,
+//       `${change}'`,
+//       `${addressIndex}'`,
+//     ];
 
-    console.log('derivation path', path.join('/'));
+//     console.log('derivation path', path.join('/'));
 
-    const node = await wallet.request({
-      method: 'snap_getBip32Entropy',
-      params: { curve: 'ed25519', path },
-    });
+//     const node = await wallet.request({
+//       method: 'snap_getBip32Entropy',
+//       params: { curve: 'ed25519', path },
+//     });
 
-    const priv = hexToBytes(node.privateKey);      // 32 bytes
-    const pub  = await ed.getPublicKey(priv);      // 32 bytes
+//     const priv = hexToBytes(node.privateKey);      // 32 bytes
+//     const pub  = await ed.getPublicKey(priv);      // 32 bytes
 
-    const result = {
-      privateKey: priv,           // Uint8Array
-      publicKey: pub,             // Uint8Array
-      curve: 'ed25519',
-      path: { account, change, addressIndex },
-    };
+//     const result = {
+//       privateKey: priv,           // Uint8Array
+//       publicKey: pub,             // Uint8Array
+//       curve: 'ed25519',
+//       path: { account, change, addressIndex },
+//     };
 
-    console.log('getAddressKeyDeriver() result', result);
-    return result;
-  };
-}
+//     console.log('getAddressKeyDeriver() result', JSON.stringify(result, null, 2));
+//     return result;
+//   };
+// }
 
 /**
  *

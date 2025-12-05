@@ -925,7 +925,7 @@ export const getKeysFromAddressIndex = async (
 
   let addressIndex = index;
 
-  console.log('addressIndex', addressIndex);
+  console.log('getKeysFromAddressIndex() addressIndex', addressIndex);
   
   if (addressIndex === undefined || isNaN(addressIndex) || addressIndex < 0) {
     addressIndex = getNextAddressIndex(chainId, state, keyDeriver.path);
@@ -933,14 +933,14 @@ export const getKeysFromAddressIndex = async (
     logger.log(`getKeysFromAddressIndex: addressIndex found: ${addressIndex}`);
   }
 
-  console.log('addressIndex', addressIndex);
+  console.log('getKeysFromAddressIndex() addressIndex', addressIndex);
 
   const { privateKey, publicKey, derivationPath } = await getAddressKey(
     keyDeriver,
     addressIndex,
   );
 
-  console.log(publicKey);
+  console.log('getKeysFromAddressIndex() publicKey', publicKey);
   return {
     privateKey: privateKey,
     publicKey: publicKey,
