@@ -11,7 +11,7 @@ export abstract class WalletApi {
     const req = await fetch(`${Config.walletApiBase}/party/${partyId}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -31,7 +31,7 @@ export abstract class WalletApi {
     const req = await fetch(`${Config.walletApiBase}/party/${partyId}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -58,7 +58,7 @@ export abstract class WalletApi {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -146,7 +146,7 @@ export abstract class WalletApi {
     const req = await fetch(`${Config.walletApiBase}/token/balance/${instrumentadmin}/${partyId}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -168,7 +168,7 @@ export abstract class WalletApi {
     const req = await fetch(`${Config.walletApiBase}/token/balances/${partyId}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -223,7 +223,7 @@ export abstract class WalletApi {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
@@ -248,7 +248,7 @@ export abstract class WalletApi {
     const req = await fetch(`${Config.walletApiBase}/token/offers/${partyId}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-nonce': nonce.timestamp,
+        'x-nonce-timestamp': nonce.timestamp,
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },

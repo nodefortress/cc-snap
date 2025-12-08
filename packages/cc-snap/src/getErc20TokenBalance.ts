@@ -41,10 +41,6 @@ export async function getErc20TokenBalance(params: ApiParams) {
     const accountService = createAccountService(network);
     const account = await accountService.deriveAccountByAddress(userAddress);
 
-    // const nonce = getNonce(publicKey, privateKey);
-    console.log('getErc20TokenBalance() state:', state);
-    console.log('getErc20TokenBalance() state:', JSON.stringify(state, null, 2));
-
     const nonce = getNonce(
       account.publicKey,
       account.privateKey
