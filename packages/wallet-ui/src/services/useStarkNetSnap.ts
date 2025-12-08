@@ -235,7 +235,12 @@ export const useStarkNetSnap = () => {
   };
 
   const setAccount = async (chainId: string, currentAccount: Account) => {
-    const { upgradeRequired, isDeployed } = currentAccount;
+    const { upgradeRequired, isDeployed, transferPreapproved, mergeDelegationCreated } = currentAccount;
+
+    console.log('setAccount()', currentAccount);
+    console.log('setAccount() isDeployed', isDeployed);
+    console.log('setAccount()transferPreapproved', transferPreapproved);
+    console.log('setAccount() mergeDelegationCreated', mergeDelegationCreated);
 
     dispatch(setCurrentAccount(currentAccount));
 
@@ -249,7 +254,7 @@ export const useStarkNetSnap = () => {
     // but it should only visible when the account is not deployed
     // dispatch(setInfoModalVisible(true));
     dispatch(setUpgradeModalVisible(upgradeRequired));
-    dispatch(setDeployModalVisible(isDeployed === false));
+    dispatch(setDeployModalVisible(isDeployed === false || transferPreapproved === false || mergeDelegationCreated === false));
     // dispatch(setDeployModalVisible(true));
   };
 
@@ -464,6 +469,7 @@ export const useStarkNetSnap = () => {
     partyId: string,
     maxFee: string,
     chainId: string,
+    addressIndex: number,
   ) => {
     dispatch(enableLoadingWithMessage('Deploying account...'));
     try {
@@ -476,6 +482,7 @@ export const useStarkNetSnap = () => {
           maxFee,
           chainId,
           deploy: true,
+          addressIndex
         },
       });
 

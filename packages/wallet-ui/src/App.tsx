@@ -45,6 +45,7 @@ function App() {
   const { hasMetamask } = useHasMetamask();
   const chainId = networks.items?.[networks.activeNetwork]?.chainId;
   const address = currentAccount.address;
+  const addressIndex = currentAccount.addressIndex;
 
   useEffect(() => {
     if (!provider) {
@@ -110,7 +111,7 @@ function App() {
           isOpen={isModalEligibleToShow && deployModalVisible}
           showClose={false}
         >
-          <DeployModal address={address} />
+          <DeployModal address={address} addressIndex={addressIndex} />
         </PopIn>
         <Home />
         <PopIn isOpen={loading}>

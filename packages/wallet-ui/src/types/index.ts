@@ -68,6 +68,8 @@ export type Account = {
   upgradeRequired: boolean;
   deployRequired: boolean;
   isDeployed: boolean;
+  transferPreapproved?: boolean;
+  mergeDelegationCreated?: boolean;
   chainId: string;
   addressIndex: number;
   accountName: string;

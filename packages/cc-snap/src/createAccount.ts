@@ -22,7 +22,9 @@ import { signTransactionHash, getNonce } from './utils/keyPair';
 async function preapproveTransfers(partyId: string, publicKey: string, privateKey: string) {
   console.log('createAccount() preapproving transfers', partyId);
 
-  const preparedPreapproveCommand = await WalletApi.preapproveTransfers(partyId);
+  const nonce = getNonce(publicKey, privateKey);
+
+  const preparedPreapproveCommand = await WalletApi.preapproveTransfers(partyId, nonce);
 
   console.log('createAccount() preparedPreapproveCommand', preparedPreapproveCommand);
 
@@ -39,6 +41,32 @@ async function preapproveTransfers(partyId: string, publicKey: string, privateKe
   );
 
   return preapproveResp;
+}
+
+async function createMergeDelegation(partyId: string, publicKey: string, privateKey: string) {
+  console.log('createMergeDelegation() preapproving transfers', partyId);
+
+  const nonce = getNonce(publicKey, privateKey);
+
+  const preparedDelegationCommand = await WalletApi.createMergeDelegation(partyId, nonce);
+
+  console.log('createMergeDelegation() preparedDelegationCommand', preparedDelegationCommand);
+
+  const signedMergeDelegationHash = signTransactionHash(
+    preparedDelegationCommand.preparedTransactionHash,
+    privateKey
+  );
+
+  const response = await WalletApi.submitTransaction(
+    partyId,
+    publicKey,
+    preparedDelegationCommand,
+    signedMergeDelegationHash
+  );
+
+  console.log('createMergeDelegation() response', response);
+
+  return response;
 }
 
 /**
@@ -119,32 +147,45 @@ export async function createAccount(
     while (!transferPreapproved) {
       preapproveResp = await preapproveTransfers(requestParams.partyId, publicKey, privateKey);
 
-      await new Promise((resolve) => setTimeout(resolve, 10e3)); // just wait for 5 seconds
+      await new Promise((resolve) => setTimeout(resolve, 5e3)); // just wait for 5 seconds
 
       const nonce = getNonce(publicKey, privateKey);
 
       updatedParty = await WalletApi.getParty(requestParams.partyId, nonce);
 
-      if (updatedParty.transferPreapproved) {
-        const userAccount: AccContract = {
-          addressSalt: publicKey,
-          publicKey,
-          address: requestParams.partyId,
-          addressIndex: account.addressIndex,
-          derivationPath: account.derivationPath,
-          deployTxnHash: preapproveResp.updateId,
-          chainId: network.chainId,
-          upgradeRequired: false,
-          deployRequired: false,
-          isDeployed: true
-        };
+      response = preapproveResp;
 
-        await upsertAccount(userAccount, wallet, saveMutex);
+      transferPreapproved = updatedParty.transferPreapproved;
+    }
 
-        response = preapproveResp;
+    let mergeDelegationCreated = party.mergeDelegationCreated;
+    let mergeDelegationResponse;
 
-        transferPreapproved = true;
-      }
+    while (!mergeDelegationCreated) {
+      mergeDelegationResponse = await createMergeDelegation(requestParams.partyId, publicKey, privateKey);
+      response = mergeDelegationResponse;
+
+      const nonce = getNonce(publicKey, privateKey);
+      updatedParty = await WalletApi.getParty(requestParams.partyId, nonce);
+
+      mergeDelegationCreated = updatedParty.mergeDelegationCreated;
+    }
+
+    if (transferPreapproved && mergeDelegationCreated) {
+      const userAccount: AccContract = {
+        addressSalt: publicKey,
+        publicKey,
+        address: requestParams.partyId,
+        addressIndex: account.addressIndex,
+        derivationPath: account.derivationPath,
+        deployTxnHash: preapproveResp.updateId,
+        chainId: network.chainId,
+        upgradeRequired: false,
+        deployRequired: false,
+        isDeployed: true
+      };
+
+      await upsertAccount(userAccount, wallet, saveMutex);
     }
 
     return response;

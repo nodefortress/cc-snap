@@ -24,7 +24,7 @@ import { getMinAmountToSpend } from 'utils/utils';
  */
 export const useEstimateFee = (feeToken: FeeToken = FeeToken.CC) => {
   const chainId = useCurrentNetwork()?.chainId;
-  const { isDeployed, address } = useCurrentAccount();
+  const { address } = useCurrentAccount();
   const { estimateFees: estimateFeesApi } = useStarkNetSnap();
   const cacheKey = `${address}-${feeToken}-${chainId}`;
   const { expired, cacheData, saveCache, deleteCache } =

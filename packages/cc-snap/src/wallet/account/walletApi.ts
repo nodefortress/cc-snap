@@ -22,10 +22,10 @@ export abstract class WalletApi {
   }
 
   /**
-   * Determines whether the account contract is deployed.
+   * Determines whether the account is deployed.
    *
    * @param [partyId] - The party ID to check.
-   * @returns A promise that resolves true if the contract is deployed, false otherwise.
+   * @returns A promise that resolves true if the account is deployed, false otherwise.
    */
   static async isDeployed(partyId: string, nonce): Promise<boolean> {
     const req = await fetch(`${Config.walletApiBase}/party/${partyId}`, {
@@ -97,11 +97,37 @@ export abstract class WalletApi {
    * @param [partyId] - The party ID.
    * @returns A promise that resolves when the preparation is done.
    */
-  static async preapproveTransfers(partyId: string): Promise<any> {
+  static async preapproveTransfers(partyId: string, nonce): Promise<any> {
     const req = await fetch(`${Config.walletApiBase}/party/preapprove-transfers`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-nonce-timestamp': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+      body: JSON.stringify({ partyId }),
+    });
+
+    const body = await req.json();
+
+    return body;
+  }
+
+  /**
+   * Prepare merge delegation command.
+   *
+   * @param [partyId] - The party ID.
+   * @returns A promise that resolves when the preparation is done.
+   */
+  static async createMergeDelegation(partyId: string, nonce): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/create-merge-delegation`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce-timestamp': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
       },
       body: JSON.stringify({ partyId }),
     });

@@ -212,9 +212,9 @@ export class Account {
     console.log('serialize()');
     const nonce = getNonce(this.publicKey, this.privateKey);
     
-    const isDeployed = await WalletApi.isDeployed(this.address, nonce);
+    const party = await WalletApi.getParty(this.address, nonce);
 
-    console.log('serialize() isDeployed', isDeployed);
+    console.log('serialize() isDeployed', party.isDeployed);
 
     return {
       addressSalt: this.publicKey,
@@ -222,7 +222,9 @@ export class Account {
       address: this.address,
       addressIndex: this.hdIndex,
       chainId: this.chainId,
-      isDeployed: isDeployed,
+      isDeployed: party.isDeployed,
+      transferPreapproved: party.transferPreapproved,
+      mergeDelegationCreated: party.mergeDelegationCreated,
       deployRequired: true,
       upgradeRequired: false,
       accountName: this.metadata.accountName,

@@ -69,6 +69,8 @@ export type AccContract = {
   deployTxnHash?: string; // in hex
   chainId: string; // in hex
   isDeployed?: boolean;
+  transferPreapproved?: boolean;
+  mergeDelegationCreated?: boolean;
   upgradeRequired?: boolean;
   deployRequired?: boolean;
 } & AccountMetaData;

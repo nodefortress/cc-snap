@@ -11,6 +11,7 @@ import { AccountAddressView } from 'components/ui/molecule/AccountAddress/Accoun
 
 interface Props {
   address: string;
+  addressIndex: number;
 }
 
 enum Stage {
@@ -20,7 +21,7 @@ enum Stage {
   FAIL = 3,
 }
 
-export const DeployModalView = ({ address }: Props) => {
+export const DeployModalView = ({ address, addressIndex }: Props) => {
   const dispatch = useAppDispatch();
   const { deployAccount } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
@@ -33,7 +34,7 @@ export const DeployModalView = ({ address }: Props) => {
 
   const onDeploy = async () => {
     try {
-      const resp = await deployAccount(address, '0', chainId);
+      const resp = await deployAccount(address, '0', chainId, addressIndex);
 
       console.log('onDeploy() resp', resp);
 

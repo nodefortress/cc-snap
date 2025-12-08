@@ -8,7 +8,7 @@ export default {
   component: DeployModalView,
 } as Meta;
 
-export const ContentOnly = () => <DeployModalView address="xxxxxx" />;
+export const ContentOnly = () => <DeployModalView address="xxxxxx" addressIndex={0} />;
 
 export const WithModal = () => {
   let [isOpen, setIsOpen] = useState(false);
@@ -16,7 +16,7 @@ export const WithModal = () => {
     <>
       <button onClick={() => setIsOpen(!isOpen)}>Open Modal</button>
       <PopIn isOpen={isOpen} setIsOpen={setIsOpen} showClose={false}>
-        <DeployModalView address="xxxxxx"></DeployModalView>
+        <DeployModalView address="xxxxxx" addressIndex={0}></DeployModalView>
       </PopIn>
     </>
   );
