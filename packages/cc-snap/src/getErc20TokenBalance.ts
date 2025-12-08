@@ -6,8 +6,9 @@ import { BlockIdentifierEnum } from './utils/constants';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
-// import { getBalance } from './utils/starknetUtils';
+import { createAccountService } from './utils/factory';
 import { WalletApi } from './wallet/account/walletApi';
+import { getNonce } from './utils/keyPair';
 
 /**
  *
@@ -37,10 +38,23 @@ export async function getErc20TokenBalance(params: ApiParams) {
       `getErc20Balance:\nerc20Address: ${erc20Address}\nuserAddress: ${userAddress}`,
     );
 
+    const accountService = createAccountService(network);
+    const account = await accountService.deriveAccountByAddress(userAddress);
+
+    // const nonce = getNonce(publicKey, privateKey);
+    console.log('getErc20TokenBalance() state:', state);
+    console.log('getErc20TokenBalance() state:', JSON.stringify(state, null, 2));
+
+    const nonce = getNonce(
+      account.publicKey,
+      account.privateKey
+    );
+
     const balanceLatest = await WalletApi.getBalance(
       userAddress,
       erc20Address,
       network,
+      nonce
     );
 
     const resp = {

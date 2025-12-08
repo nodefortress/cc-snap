@@ -4,6 +4,8 @@ import { object, string, assign, boolean, optional, enums, any } from 'superstru
 
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
+import { getNonce } from '../utils/keyPair';
+
 import { WalletApi } from '../wallet/account/walletApi';
 
 export const CreateTransferRequestStruct = object({
@@ -62,6 +64,11 @@ export class CreateTransferRpc extends AccountRpcController<
     
     const { address, recipient, amount, memo, instrumentAdmin, instrumentId } = params;
 
+    const nonce = getNonce(
+      this.account.publicKey,
+      this.account.privateKey
+    );
+
     const transfer = await WalletApi.createTransfer(
       address,
       recipient,
@@ -69,6 +76,7 @@ export class CreateTransferRpc extends AccountRpcController<
       memo || '',
       instrumentAdmin,
       instrumentId,
+      nonce
     );
 
     console.log('CreateTransferRpc handleRequest returning transfer...');

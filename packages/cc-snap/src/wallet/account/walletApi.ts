@@ -7,8 +7,15 @@ export abstract class WalletApi {
    * @param [partyId] - The party ID/
    * @returns A promise that resolves with the party information.
    */
-  static async getParty(partyId: string): Promise<any> {
-    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`);
+  static async getParty(partyId: string, nonce): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+    });
     const body = await req.json();
 
     return body;
@@ -20,8 +27,15 @@ export abstract class WalletApi {
    * @param [partyId] - The party ID to check.
    * @returns A promise that resolves true if the contract is deployed, false otherwise.
    */
-  static async isDeployed(partyId: string): Promise<boolean> {
-    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`);
+  static async isDeployed(partyId: string, nonce): Promise<boolean> {
+    const req = await fetch(`${Config.walletApiBase}/party/${partyId}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+    });
     const body = await req.json();
 
     console.log('body', body);
@@ -39,11 +53,14 @@ export abstract class WalletApi {
    * @param [publicKey] - The account public key.
    * @returns A promise that resolves when the preparation is done.
    */
-  static async prepareParty(publicKey: string): Promise<any> {
+  static async prepareParty(publicKey: string, nonce): Promise<any> {
     const req = await fetch(`${Config.walletApiBase}/party/prepare`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
       },
       body: JSON.stringify({ publicKey }),
     });
@@ -125,8 +142,15 @@ export abstract class WalletApi {
    * @param [network] - The network.
    * @returns A promise that resolves with the token balance.
    */
-  static async getBalance(partyId: string, instrumentadmin, network): Promise<any> {
-    const req = await fetch(`${Config.walletApiBase}/token/balance/${instrumentadmin}/${partyId}`);
+  static async getBalance(partyId: string, instrumentadmin, network, nonce): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/balance/${instrumentadmin}/${partyId}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+    });
 
     const body = await req.json();
 
@@ -140,8 +164,15 @@ export abstract class WalletApi {
    * @param [network] - The network.
    * @returns A promise that resolves with the token balance.
    */
-  static async getAllBalances(partyId: string, network): Promise<any> {
-    const req = await fetch(`${Config.walletApiBase}/token/balances/${partyId}`);
+  static async getAllBalances(partyId: string, network, nonce): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/token/balances/${partyId}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+    });
 
     const body = await req.json();
 
@@ -185,12 +216,16 @@ export abstract class WalletApi {
     amount: string, 
     memo: string, 
     instrumentAdmin: string, 
-    instrumentId: string
+    instrumentId: string,
+    nonce
   ): Promise<any> {
     const req = await fetch(`${Config.walletApiBase}/token/create-transfer`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
       },
       body: JSON.stringify({ partyId, recipient, amount, memo, instrumentAdmin, instrumentId }),
     });
@@ -207,9 +242,17 @@ export abstract class WalletApi {
    * @returns A promise that resolves with the token balance.
    */
   static async getOffers(
-    partyId: string, 
+    partyId: string,
+    nonce
   ): Promise<any> {
-    const req = await fetch(`${Config.walletApiBase}/token/offers/${partyId}`);
+    const req = await fetch(`${Config.walletApiBase}/token/offers/${partyId}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+    });
 
     const body = await req.json();
 

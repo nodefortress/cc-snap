@@ -17,7 +17,7 @@ import {
   getKeysFromAddressIndex,
 } from './utils/starknetUtils';
 import { WalletApi } from './wallet/account/walletApi';
-import { signTransactionHash } from './utils/keyPair';
+import { signTransactionHash, getNonce } from './utils/keyPair';
 
 async function preapproveTransfers(partyId: string, publicKey: string, privateKey: string) {
   console.log('createAccount() preapproving transfers', partyId);
@@ -87,10 +87,13 @@ export async function createAccount(
 
     console.log('createAccount() silentMode', silentMode);
 
-    const party = await WalletApi.getParty(requestParams.partyId);
+    const getPartyNonce = getNonce(publicKey, privateKey);
+
+    const party = await WalletApi.getParty(requestParams.partyId, getPartyNonce);
 
     if (!party.isDeployed) {
-      const preparedParty = await WalletApi.prepareParty(publicKey);
+      const preparePartyNonce = getNonce(publicKey, privateKey);
+      const preparedParty = await WalletApi.prepareParty(publicKey, preparePartyNonce);
 
       console.log('createAccount() preparedParty', preparedParty);
 
@@ -118,7 +121,9 @@ export async function createAccount(
 
       await new Promise((resolve) => setTimeout(resolve, 10e3)); // just wait for 5 seconds
 
-      updatedParty = await WalletApi.getParty(requestParams.partyId);
+      const nonce = getNonce(publicKey, privateKey);
+
+      updatedParty = await WalletApi.getParty(requestParams.partyId, nonce);
 
       if (updatedParty.transferPreapproved) {
         const userAccount: AccContract = {

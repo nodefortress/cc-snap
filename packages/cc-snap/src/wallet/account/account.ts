@@ -5,6 +5,7 @@ import { getDefaultAccountName } from '../../utils/account';
 import { Config } from '../../config';
 
 import { WalletApi } from './walletApi';
+import { getNonce } from '../../utils/keyPair';
 
 export const DefaultAccountMetaData: AccountMetaData = {
   accountName: getDefaultAccountName(0),
@@ -209,7 +210,9 @@ export class Account {
     //   this.accountContract.isDeployed(),
     // ]);
     console.log('serialize()');
-    const isDeployed = await WalletApi.isDeployed(this.address);
+    const nonce = getNonce(this.publicKey, this.privateKey);
+    
+    const isDeployed = await WalletApi.isDeployed(this.address, nonce);
 
     console.log('serialize() isDeployed', isDeployed);
 

@@ -5,6 +5,8 @@ import type {
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
+import { createAccountService } from './utils/factory';
+import { getNonce } from './utils/keyPair';
 import { WalletApi } from './wallet/account/walletApi';
 
 /**
@@ -32,10 +34,19 @@ export async function getAllBalances(params: ApiParams) {
     logger.log(
       `getAllBalances:\nuserAddress: ${userAddress}`,
     );
+    
+    const accountService = createAccountService(network);
+    const account = await accountService.deriveAccountByAddress(userAddress);
+
+    const nonce = getNonce(
+      account.publicKey,
+      account.privateKey
+    );
 
     const balanceLatest = await WalletApi.getAllBalances(
       userAddress,
       network,
+      nonce
     );
 
     logger.log(`getAllBalances:\nresp: ${toJson(balanceLatest)}`);

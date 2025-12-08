@@ -4,6 +4,8 @@ import { object, string, assign, boolean, optional, enums, any, array } from 'su
 
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
+import { getNonce } from '../utils/keyPair';
+
 import { WalletApi } from '../wallet/account/walletApi';
 
 export const GetOffersRequestStruct = object({
@@ -51,8 +53,14 @@ export class GetOffersRpc extends AccountRpcController<
     
     const { address } = params;
 
+    const nonce = getNonce(
+      this.account.publicKey,
+      this.account.privateKey
+    );
+
     const transfer = await WalletApi.getOffers(
       address,
+      nonce
     );
 
     console.log('GetOffersRpc handleRequest returning transfer...');

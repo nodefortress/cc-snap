@@ -19,6 +19,16 @@ export const signTransactionHash = (txHash, privateKey) => {
   return naclUtil.encodeBase64(nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey));
 };
 
+export const getNonce = (publicKey, privateKey) => {
+  const nonceTimestamp = Date.now().toString();
+
+  return {
+    timestamp: nonceTimestamp,
+    signature: signTransactionHash(naclUtil.encodeBase64(new TextEncoder().encode(nonceTimestamp)), privateKey),
+    publicKey,
+  }
+}
+
 /**
  *
  * @param wallet
