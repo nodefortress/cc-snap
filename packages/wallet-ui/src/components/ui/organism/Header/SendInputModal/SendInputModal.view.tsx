@@ -245,7 +245,7 @@ export const SendInputModalView = ({
           onClick={() => setSummaryModalOpen(true)}
           enabled={confirmEnabled()}
         >
-          {translate('confirm')}
+          {translate('continue')}
         </ButtonStyled>
       </Modal.Buttons>
     </Modal>

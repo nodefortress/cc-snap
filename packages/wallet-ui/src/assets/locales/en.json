@@ -357,6 +357,9 @@
     },
     "command": {
       "message": "Command"  
+    },
+    "continue": {
+      "message": "Continue"  
     }
   }
 }
