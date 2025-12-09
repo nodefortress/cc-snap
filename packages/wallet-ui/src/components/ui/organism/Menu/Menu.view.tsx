@@ -12,7 +12,7 @@ import {
   MenuItemText,
   NetworkMenuItem,
 } from './Menu.style';
-import logo from 'assets/images/starknet-logo.svg';
+
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { HTMLAttributes } from 'react';
 import { Menu } from '@headlessui/react';

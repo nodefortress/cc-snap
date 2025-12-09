@@ -1,7 +1,6 @@
 import { InputHTMLAttributes, useRef, useState, useEffect, ChangeEvent } from 'react';
 import { Label } from '../../atom/Label';
 import {
-  IconRight,
   Input,
   InputContainer,
   RowWrapper,

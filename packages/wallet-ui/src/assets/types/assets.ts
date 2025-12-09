@@ -1,4 +1,3 @@
-import ethIcon from '../images/eth-icon.svg';
 import starknetIcon from '../images/starknet-icon.svg';
 import daiIcon from '../images/dai-icon.svg';
 import aaveIcon from '../images/aave-icon.svg';

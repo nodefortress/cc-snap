@@ -2,15 +2,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAppSelector, useCurrentAccount, useCurrentNetwork } from 'hooks';
-import { useMultiLanguage, useStarkNetSnap } from 'services';
-import { RoundedIcon } from 'components/ui/atom/RoundedIcon';
+import { useMultiLanguage } from 'services';
 import { AssetsList } from 'components/ui/molecule/AssetsList';
 import { PopIn } from 'components/ui/molecule/PopIn';
 import { PopperTooltip } from 'components/ui/molecule/PopperTooltip';
 import { openExplorerTab } from 'utils/utils';
-import { defaultAccount } from 'utils/constants';
 import { AccountDrawer } from '../AccountDrawer';
-// import { AddTokenModal } from '../AddTokenModal';
 import { AccountDetailsModal } from '../AccountDetailsModal';
 import { ConnectInfoModal } from '../ConnectInfoModal';
 import {
@@ -20,7 +17,6 @@ import {
   AccountImageStyled,
   AccountLabel,
   CopyIcon,
-  // AddTokenButton,
   DivList,
   InfoIcon,
   PopInStyled,
@@ -29,7 +25,6 @@ import {
 } from './SideBar.style';
 
 export const SideBarView = () => {
-  // const { getStarkName } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const currentNework = useCurrentNetwork();
   const { address, accountName } = useCurrentAccount();
@@ -37,10 +32,11 @@ export const SideBarView = () => {
     (state) => state.wallet.erc20TokenBalances,
   );
   const connected = useAppSelector((state) => state.wallet.connected);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [listOverflow, setListOverflow] = useState(false);
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [accountDetailsOpen, setAccountDetailsOpen] = useState(false);
-  // const [addTokenOpen, setAddTokenOpen] = useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [starkName, setStarkName] = useState<string | undefined>(undefined);
   const ref = useRef<HTMLDivElement>();
   const chainId = currentNework?.chainId;
@@ -55,19 +51,6 @@ export const SideBarView = () => {
       }
     }
   }, [erc20TokenBalances]);
-
-  // useEffect(() => {
-  //   if (address && address !== defaultAccount.address) {
-  //     getStarkName(address, chainId)
-  //       .then((name) => {
-  //         setStarkName(name);
-  //       })
-  //       .catch(() => {
-  //         setStarkName(undefined);
-  //       });
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [address, chainId]);
 
   return (
     <Wrapper>
@@ -128,21 +111,6 @@ export const SideBarView = () => {
       <DivList ref={ref as any}>
         <AssetsList />
       </DivList>
-      {/* <AddTokenButton
-        customIconLeft={
-          <RoundedIcon>
-            <FontAwesomeIcon icon={['fas', 'plus']} />
-          </RoundedIcon>
-        }
-        backgroundTransparent
-        shadowVisible={listOverflow}
-        onClick={() => setAddTokenOpen(true)}
-      >
-        {translate('addToken').toUpperCase()}
-      </AddTokenButton>
-      <PopIn isOpen={addTokenOpen} setIsOpen={setAddTokenOpen}>
-        <AddTokenModal closeModal={() => setAddTokenOpen(false)} />
-      </PopIn> */}
     </Wrapper>
   );
 };

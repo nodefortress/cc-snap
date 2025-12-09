@@ -1,11 +1,9 @@
 import { BigNumber, ethers } from 'ethers';
 import Toastr from 'toastr2';
 import {
-  Call,
   constants,
   Invocations,
   TransactionType,
-  UniversalDetails,
 } from 'starknet';
 
 import { ExplorerApi } from './explorer';
@@ -37,16 +35,12 @@ import { disableLoading, enableLoadingWithMessage } from 'slices/UISlice';
 import {
   Transaction,
   Account,
-  FeeToken,
-  FeeTokenUnit,
   Network,
   Erc20TokenBalance,
   Erc20Token,
 } from 'types';
 import {
-  hexToString,
   retry,
-  isGTEMinVersion,
   getTokenBalanceWithDetails,
   isUserDenyError,
   shortenAddress,
@@ -263,7 +257,6 @@ export const useStarkNetSnap = () => {
   };
 
   const initTokensAndBalances = async (chainId: string, address: string) => {
-    const tokens = await getTokens(chainId);
     const allBalances = await getAllBalances(address, chainId);
 
     const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
@@ -276,15 +269,6 @@ export const useStarkNetSnap = () => {
         return await getTokenBalanceWithDetails(balance, token.instrument, usdPrice);
       }),
     );
-
-    // Get all tokens balance, USD value, and format them into Erc20TokenBalance type
-    // const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
-    //   tokens.map(async (token) => {
-    //     const balance = await getTokenBalance(token.instrumentAdmin, address, chainId);
-    //     const usdPrice = await getAssetPriceUSD(token);
-    //     return await getTokenBalanceWithDetails(balance, token, usdPrice);
-    //   }),
-    // );
 
     dispatch(setErc20TokenBalances(tokensWithBalances));
 
@@ -643,8 +627,8 @@ export const useStarkNetSnap = () => {
     console.log('updateTokenBalance() erc20TokenBalances', erc20TokenBalances);
     const foundTokenWithBalance = erc20TokenBalances.find(
       (tokenBalance) =>
-        tokenBalance.instrumentAdmin == tokenAddress &&
-        tokenBalance.chainId == chainId,
+        tokenBalance.instrumentAdmin === tokenAddress &&
+        tokenBalance.chainId === chainId,
     );
     if (foundTokenWithBalance) {
       const tokenBalance = await getTokenBalance(

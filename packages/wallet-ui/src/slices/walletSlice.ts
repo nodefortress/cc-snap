@@ -2,7 +2,6 @@ import { createSlice } from '@reduxjs/toolkit';
 import { Account, Locale } from 'types';
 import { Erc20TokenBalance } from 'types';
 import { Transaction } from 'types';
-import { ethers } from 'ethers';
 import { defaultAccount } from 'utils/constants';
 import defaultLocale from '../assets/locales/en.json';
 import { constants } from 'starknet';
@@ -128,8 +127,8 @@ export const walletSlice = createSlice({
       if (state.erc20TokenBalanceSelected.chainId === payload.chainId) {
         const foundIndex = state.erc20TokenBalances.findIndex(
           (token) =>
-            token.instrumentAdmin == payload.instrumentAdmin &&
-            token.chainId == payload.chainId
+            token.instrumentAdmin === payload.instrumentAdmin &&
+            token.chainId === payload.chainId
         );
 
         console.log('foundIndex', foundIndex);

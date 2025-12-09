@@ -1,5 +1,4 @@
 import { Transaction } from 'types';
-import { ethers } from 'ethers';
 import { useEffect, useState } from 'react';
 import { useAppSelector } from 'hooks/redux';
 import { AssetQuantity } from 'components/ui/molecule/AssetQuantity';
@@ -17,35 +16,20 @@ import {
 } from './TransactionListItem.style';
 import {
   getIcon,
-  getTranslationNameForTxnType,
   getTxnDate,
   getTxnFailureReason,
   getTxnStatus,
   getTxnType,
   getTxnValues,
-  TxnType,
 } from './types';
-import { getHumanReadableAmount, openExplorerTab } from 'utils/utils';
-import { useMultiLanguage } from 'services';
+import { openExplorerTab } from 'utils/utils';
 import { ETH_TOKEN_ADDR } from 'utils/constants';
 
 interface Props {
   transaction: Transaction;
 }
 
-function shortenHash(str: string, start = 15, end = 15) {
-  if (str.length <= start + end + 3) {
-    // Too short to meaningfully shorten, just return as-is
-    return str;
-  }
-
-  const prefix = str.slice(0, start);
-  const suffix = str.slice(-end);
-  return `${prefix}...${suffix}`;
-}
-
 export const TransactionListItemView = ({ transaction }: Props) => {
-  const { translate } = useMultiLanguage();
   const erc20TokenBalances = useAppSelector(
     (state) => state.wallet.erc20TokenBalances,
   );
@@ -85,7 +69,6 @@ export const TransactionListItemView = ({ transaction }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const txnName = getTxnType(transaction, tokenAddress);
-  const txnNameTranslated = getTranslationNameForTxnType(txnName, translate);
   const txnDate = getTxnDate(transaction, locale);
   const txnStatus = getTxnStatus(transaction);
   const txnToFromLabel = '';

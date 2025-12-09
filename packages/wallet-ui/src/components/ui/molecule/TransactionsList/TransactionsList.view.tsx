@@ -16,7 +16,7 @@ interface Props {
 }
 
 export const TransactionsListView = ({ transactions }: Props) => {
-  const { getTransactions, getOffers, getTokens } = useStarkNetSnap();
+  const { getTransactions, getOffers } = useStarkNetSnap();
   const networks = useAppSelector((state) => state.networks);
   const currentAccount = useAppSelector((state) => state.wallet.currentAccount);
   const erc20TokenBalanceSelected = useAppSelector(

@@ -20,18 +20,15 @@ import {
   TotalAmount,
   USDAmount,
   EstimatedFeesTooltip,
-  IncludeDeploy,
   AlertTotalExceedsAmount,
   LoadingWrapper,
 } from './SendSummaryModal.style';
 import { Modal } from 'components/ui/atom/Modal';
-import { useAppDispatch, useAppSelector } from 'hooks/redux';
+import { useAppSelector } from 'hooks/redux';
 import { useEffect, useState } from 'react';
 import { useMultiLanguage, useStarkNetSnap } from 'services';
-import { ethers } from 'ethers';
 import Toastr from 'toastr2';
-import { ContractFuncName, FeeToken, FeeTokenUnit, FeeEstimate } from 'types';
-import { updateCurrentAccount } from 'slices/walletSlice';
+import { FeeToken, FeeEstimate } from 'types';
 import { useCurrentAccount } from 'hooks';
 
 interface Props {
@@ -57,7 +54,7 @@ export const SendSummaryModalView = ({
   gasFees,
   isEstimatingGas,
 }: Props) => {
-  const dispatch = useAppDispatch();
+  
   const { address: currentAddress } = useCurrentAccount();
   const erc20TokenBalances = useAppSelector(
     (state) => state.wallet.erc20TokenBalances,
@@ -140,11 +137,6 @@ export const SendSummaryModalView = ({
   }, [amount, erc20TokenBalanceSelected]);
 
   const handleConfirmClick = async () => {
-    const amountBN = ethers.utils.parseUnits(
-      amount,
-      erc20TokenBalanceSelected.decimals,
-    );
-
     console.log('erc20TokenBalanceSelected', erc20TokenBalanceSelected);
 
     console.log(currentAddress);

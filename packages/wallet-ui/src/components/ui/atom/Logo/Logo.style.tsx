@@ -1,6 +1,5 @@
 import styled, { type DefaultTheme } from 'styled-components';
 
-import starknetSrc from 'assets/images/starknet-logo.svg';
 import metamaskSrc from 'assets/images/metamask-fox-icon.svg';
 
 export type Size = {

@@ -24,6 +24,7 @@ export const UpgradeModelView = ({ address }: Props) => {
   const { upgradeAccount } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const [txnHash, setTxnHash] = useState('');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [stage, setStage] = useState(Stage.INIT);
   const networks = useAppSelector((state) => state.networks);
   const chainId = networks?.items[networks.activeNetwork]?.chainId;
@@ -48,20 +49,6 @@ export const UpgradeModelView = ({ address }: Props) => {
       toastr.error(translate('upgradeAccountFailed'));
     }
   };
-
-  // useEffect(() => {
-  //   if (txnHash) {
-  //     setStage(Stage.WAITING_FOR_TXN);
-  //     waitForAccountUpdate(txnHash, address, chainId)
-  //       .then((resp) => {
-  //         setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
-  //       })
-  //       .catch(() => {
-  //         setStage(Stage.FAIL);
-  //       });
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [txnHash, address, chainId]);
 
   useEffect(() => {
     if (stage === Stage.SUCCESS) {

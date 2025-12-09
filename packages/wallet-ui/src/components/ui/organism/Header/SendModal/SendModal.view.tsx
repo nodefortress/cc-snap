@@ -23,7 +23,7 @@ export const SendModalView = ({ closeModal }: Props) => {
     feeToken: defaultFeeToken,
     memo: '',
   });
-  const { loading, feeEstimates, flushFeeCache } = useEstimateFee(
+  const { loading, feeEstimates } = useEstimateFee(
     fields.feeToken,
   );
 

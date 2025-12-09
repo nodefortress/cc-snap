@@ -26,6 +26,7 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
   const { deployAccount } = useStarkNetSnap();
   const { translate } = useMultiLanguage();
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [txnHash, setTxnHash] = useState('');
   const [stage, setStage] = useState(Stage.INIT);
   const networks = useAppSelector((state) => state.networks);
@@ -46,7 +47,6 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
       if (resp) {
         console.log('onDeploy() calling setTxnHash', resp);
         setStage(Stage.SUCCESS);
-        // setTxnHash(resp.updateId);
       } else {
         console.log('onDeploy() no transaction hash found???');
         throw new Error('no transaction hash');
@@ -57,20 +57,6 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
       toastr.error(translate('deployAccountFailed'));
     }
   };
-
-  // useEffect(() => {
-  //   if (txnHash) {
-  //     setStage(Stage.WAITING_FOR_TXN);
-  //     waitForAccountCreation(txnHash, address, chainId)
-  //       .then((resp) => {
-  //         setStage(resp === true ? Stage.SUCCESS : Stage.FAIL);
-  //       })
-  //       .catch(() => {
-  //         setStage(Stage.FAIL);
-  //       });
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [txnHash, address, chainId]);
 
   useEffect(() => {
     if (stage === Stage.SUCCESS) {

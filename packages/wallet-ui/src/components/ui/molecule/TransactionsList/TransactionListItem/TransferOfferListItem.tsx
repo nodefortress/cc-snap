@@ -8,20 +8,12 @@ import {
   Label,
   Left,
   LeftIcon,
-  Middle,
   Right,
-  Status,
   Wrapper,
 } from './TransactionListItem.style';
 
 import {
   getIcon,
-  getTranslationNameForTxnType,
-  getTxnDate,
-  getTxnFailureReason,
-  getTxnStatus,
-  getTxnType,
-  getTxnValues,
   TxnType,
   getNiceDate,
 } from './types';

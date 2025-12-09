@@ -1,7 +1,6 @@
 import { TransactionType } from 'starknet';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { ContractFuncName, Transaction, TransactionStatus } from 'types';
-import { ethers } from 'ethers';
 
 export enum TxnType {
   Send = 'send',
@@ -121,19 +120,6 @@ export const getTxnDate = (
 
 export const getTxnStatus = (transaction: Transaction): string => {
   return 'Finalized';
-  let statusStr = [];
-  if (transaction.executionStatus) {
-    statusStr.push(formatStatus(transaction.executionStatus));
-  }
-  if (transaction.finalityStatus === transaction.executionStatus) {
-    return transaction.finalityStatus
-      ? formatStatus(transaction.finalityStatus)
-      : '';
-  }
-  if (transaction.finalityStatus) {
-    statusStr.push(formatStatus(transaction.finalityStatus));
-  }
-  return statusStr.join(' / ');
 };
 
 export const formatStatus = (status: string): string => {
