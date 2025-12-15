@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Manage Canton Network accounts and assets with MetaMask.",
   "proposedName": "CC Snap by Node Fortress",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "https://github.com/nodefortress/cc-snap.git"
   },
   "source": {
-    "shasum": "swOqQEt7mYKMBnY1RgZtqmKKkjoaVTY9oOn4+vU8o8M=",
+    "shasum": "BD2O8681neWSYBoVD86pB5l3O9PPxpQhWsQFuH66gWs=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
