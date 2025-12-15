@@ -5,6 +5,7 @@ import type {
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getErc20Tokens, getNetworkFromChainId } from './utils/snapUtils';
+import { PRELOADED_TOKENS } from './utils/constants';
 
 /**
  *
@@ -23,6 +24,19 @@ export async function getStoredErc20Tokens(params: ApiParams) {
     logger.log(`getStoredErc20Tokens: erc20Tokens:\n${toJson(erc20Tokens, 2)}`);
 
     return erc20Tokens;
+  } catch (error) {
+    logger.error(`Problem found:`, error);
+    throw error;
+  }
+}
+
+/**
+ *
+ * @param params
+ */
+export async function getDefaultTokens(params: ApiParams) {
+  try {
+    return PRELOADED_TOKENS;
   } catch (error) {
     logger.error(`Problem found:`, error);
     throw error;

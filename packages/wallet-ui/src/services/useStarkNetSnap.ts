@@ -256,25 +256,55 @@ export const useStarkNetSnap = () => {
     dispatch(setErc20TokenBalanceSelected(erc20TokenBalance));
   };
 
+  const instrumentKey = (x: Pick<Erc20Token, "chainId" | "instrumentAdmin" | "id">) =>
+    `${x.chainId}::${x.instrumentAdmin}::${x.id}`;
+
+  const toErc20Token = (x: any): Erc20Token => ({
+    id: x.id,
+    name: x.name ?? x.id,         // fallback
+    symbol: x.symbol ?? x.id,     // fallback
+    decimals: x.decimals ?? 10,   // fallback
+    instrumentAdmin: x.instrumentAdmin,
+    chainId: x.chainId,
+  });
+
   const initTokensAndBalances = async (chainId: string, address: string) => {
+    const tokensRaw = await getTokens(chainId);
     const allBalances = await getAllBalances(address, chainId);
 
-    const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
-      allBalances.balances.map(async (token) => {
-        const balance = {
-          balance: BigNumber.from(ethers.utils.parseUnits(token.balance, 10)),
-        }
+    // normalize base tokens
+    const tokens: Erc20Token[] = tokensRaw.map(toErc20Token);
 
-        const usdPrice = await getAssetPriceUSD(token.instrument);
-        return await getTokenBalanceWithDetails(balance, token.instrument, usdPrice);
+    // balance lookup by key
+    const balancesByKey = new Map<string, string>(
+      allBalances.balances.map((b: any) => [instrumentKey(toErc20Token(b.instrument)), b.balance]),
+    );
+
+    // merged instruments: tokens first, then append missing from balances
+    const merged: Erc20Token[] = [...tokens];
+    const seen = new Set(tokens.map(instrumentKey));
+
+    for (const b of allBalances.balances) {
+      const inst = toErc20Token(b.instrument);
+      const key = instrumentKey(inst);
+      if (!seen.has(key)) {
+        merged.push(inst);
+        seen.add(key);
+      }
+    }
+
+    const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
+      merged.map(async (token) => {
+        const balStr = balancesByKey.get(instrumentKey(token)) ?? "0";
+        const balance = { balance: ethers.utils.parseUnits(balStr, token.decimals) };
+
+        const usdPrice = await getAssetPriceUSD(token);
+        return getTokenBalanceWithDetails(balance, token, usdPrice);
       }),
     );
 
     dispatch(setErc20TokenBalances(tokensWithBalances));
-
-    if (tokensWithBalances.length > 0) {
-      setErc20TokenBalance(tokensWithBalances[0]);
-    }
+    if (tokensWithBalances.length > 0) setErc20TokenBalance(tokensWithBalances[0]);
   };
 
   async function getPrivateKeyFromAddress(address: string, chainId: string) {

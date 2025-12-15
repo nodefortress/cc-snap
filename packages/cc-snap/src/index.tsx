@@ -20,7 +20,7 @@ import { getCurrentNetwork } from './getCurrentNetwork';
 import { getErc20TokenBalance } from './getErc20TokenBalance';
 import { getAllBalances } from './getAllBalances';
 // import { getStarkName } from './getStarkName';
-import { getStoredErc20Tokens } from './getStoredErc20Tokens';
+import { getDefaultTokens } from './getStoredErc20Tokens';
 import { getStoredNetworks } from './getStoredNetworks';
 import { getValue } from './getValue';
 import { homePageController } from './on-home-page';
@@ -283,7 +283,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.GetStoredErc20Tokens:
-        return await getStoredErc20Tokens(apiParams);
+        return await getDefaultTokens(apiParams);
 
       case RpcMethod.SwitchNetwork:
         return await switchNetwork.execute(
