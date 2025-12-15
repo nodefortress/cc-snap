@@ -53,7 +53,7 @@ export abstract class WalletApi {
    * @param [publicKey] - The account public key.
    * @returns A promise that resolves when the preparation is done.
    */
-  static async prepareParty(publicKey: string, nonce): Promise<any> {
+  static async prepareParty(publicKey: string, inviteCode: string, nonce): Promise<any> {
     const req = await fetch(`${Config.walletApiBase}/party/prepare`, {
       method: 'POST',
       headers: {
@@ -62,7 +62,7 @@ export abstract class WalletApi {
         'x-nonce-signature': nonce.signature,
         'x-nonce-public-key': nonce.publicKey,
       },
-      body: JSON.stringify({ publicKey }),
+      body: JSON.stringify({ publicKey, inviteCode }),
     });
 
     const body = await req.json();
@@ -77,13 +77,13 @@ export abstract class WalletApi {
    * @param [preparedParty] - The prepared party response previously returned by the participant.
    * @returns A promise that resolves when the preparation is done.
    */
-  static async allocateParty(signedHash: string, preparedParty): Promise<any> {
+  static async allocateParty(signedHash: string, preparedParty, inviteCode: string): Promise<any> {
     const req = await fetch(`${Config.walletApiBase}/party/allocate`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ signedHash, preparedParty }),
+      body: JSON.stringify({ signedHash, preparedParty, inviteCode }),
     });
 
     const body = await req.json();

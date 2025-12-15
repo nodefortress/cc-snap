@@ -57,6 +57,7 @@ export type TransactionVersionParams = {
 export type CreateAccountRequestParams = {
   addressIndex?: string | number;
   deploy?: boolean;
+  inviteCode: string;
 } & BaseRequestParams;
 
 export type GetStoredUserAccountsRequestParams = BaseRequestParams;

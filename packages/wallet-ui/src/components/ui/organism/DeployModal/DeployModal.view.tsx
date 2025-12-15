@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ChangeEvent } from 'react';
 import { useMultiLanguage, useStarkNetSnap } from 'services';
 import { useAppSelector, useAppDispatch } from 'hooks/redux';
 import Toastr from 'toastr2';
@@ -8,6 +8,7 @@ import { setDeployModalVisible } from 'slices/modalSlice';
 import { openExplorerTab, shortenAddress } from 'utils/utils';
 import { Txnlink } from './DeployModal.style';
 import { AccountAddressView } from 'components/ui/molecule/AccountAddress/AccountAddress.view';
+import { InputWithLabel } from 'components/ui/molecule/InputWithLabel';
 
 interface Props {
   address: string;
@@ -29,13 +30,14 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [txnHash, setTxnHash] = useState('');
   const [stage, setStage] = useState(Stage.INIT);
+  const [inviteCode, setInviteCode] = useState('');
   const networks = useAppSelector((state) => state.networks);
   const chainId = networks?.items[networks.activeNetwork]?.chainId;
   const toastr = new Toastr();
 
   const onDeploy = async () => {
     try {
-      const resp = await deployAccount(address, '0', chainId, addressIndex);
+      const resp = await deployAccount(address, '0', chainId, addressIndex, inviteCode);
 
       console.log('onDeploy() resp', resp);
 
@@ -66,6 +68,10 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, dispatch]);
 
+  const onInviteCodeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setInviteCode(event.target.value);
+  };
+
   const renderComponent = () => {
     switch (stage) {
       case Stage.INIT:
@@ -75,6 +81,11 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
               <center>
                 <AccountAddressView address={address}></AccountAddressView>
               </center>
+              <InputWithLabel
+                label="Invite Code"
+                placeholder="Invite Code"
+                onChange={onInviteCodeChange}
+              />
               <br />
               {translate('deploymentNecessaryToProceedPart1')} <br />
               <br />

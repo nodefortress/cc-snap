@@ -454,6 +454,7 @@ export const useStarkNetSnap = () => {
     maxFee: string,
     chainId: string,
     addressIndex: number,
+    inviteCode: string,
   ) => {
     dispatch(enableLoadingWithMessage('Deploying account...'));
     try {
@@ -466,7 +467,8 @@ export const useStarkNetSnap = () => {
           maxFee,
           chainId,
           deploy: true,
-          addressIndex
+          addressIndex,
+          inviteCode,
         },
       });
 

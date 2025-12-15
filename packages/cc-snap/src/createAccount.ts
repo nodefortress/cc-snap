@@ -94,6 +94,8 @@ export async function createAccount(
     console.log('network', network);
     const deploy = Boolean(requestParamsObj.deploy);
     console.log('deploy', deploy);
+    const inviteCode = requestParamsObj.inviteCode;
+    console.log('inviteCode', inviteCode);
 
     const account = await getKeysFromAddressIndex(
       keyDeriver,
@@ -121,7 +123,7 @@ export async function createAccount(
 
     if (!party.isDeployed) {
       const preparePartyNonce = getNonce(publicKey, privateKey);
-      const preparedParty = await WalletApi.prepareParty(publicKey, preparePartyNonce);
+      const preparedParty = await WalletApi.prepareParty(publicKey, inviteCode, preparePartyNonce);
 
       console.log('createAccount() preparedParty', preparedParty);
 
@@ -129,7 +131,8 @@ export async function createAccount(
       
       const deployResp = await WalletApi.allocateParty(
         signedHash,
-        preparedParty
+        preparedParty,
+        inviteCode
       )
 
       console.log('createAccount() deployResp', deployResp);
