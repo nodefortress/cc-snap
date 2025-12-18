@@ -175,9 +175,11 @@ export const getTxnValues = (
   // }
   console.log('getTxnValues transaction', transaction);
   
-  txnValue = transaction.amuletTransferred || '0';
+  txnValue = '0';
 
-  if (transaction.balanceChanges.byParty[walletAddress] !== undefined) {
+  if (
+    transaction.balanceChanges !== null && 
+    transaction.balanceChanges.byParty[walletAddress] !== undefined) {
     txnValue = transaction.balanceChanges.byParty[walletAddress].unlockedBalanceChange;
   }
 
