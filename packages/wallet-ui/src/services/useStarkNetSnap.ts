@@ -29,6 +29,7 @@ import {
   updateAccount,
   updateCurrentAccount,
   setWalletConnection,
+  setTransferOffers,
 } from 'slices/walletSlice';
 import { setNetworksAndActiveNetwork } from 'slices/networkSlice';
 import { disableLoading, enableLoadingWithMessage } from 'slices/UISlice';
@@ -407,8 +408,14 @@ export const useStarkNetSnap = () => {
         },
       });
 
-      return response;
+      // Normalize offers array
+      const offers = Array.isArray(response)
+        ? response
+        : (response?.offers ?? []);
+      dispatch(setTransferOffers(offers));
+      return offers;
     } catch (error) {
+      dispatch(setTransferOffers([]));
       throw error;
     } finally {
       // dispatch(disableLoading());
@@ -439,6 +446,13 @@ export const useStarkNetSnap = () => {
           chainId,
         },
       });
+
+      // Reload balances
+      await initTokensAndBalances(chainId, address);
+      // Reload transactions
+      await getTransactions(address, address, 20, chainId, false);
+      // Reload offers
+      await getOffers(address, chainId);
 
       return response;
     } catch (error) {

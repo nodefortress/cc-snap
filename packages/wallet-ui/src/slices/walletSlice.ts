@@ -22,6 +22,7 @@ export interface WalletState {
   visibility: {
     [key: string]: Record<string, boolean>;
   };
+  transferOffers: any[];
 }
 
 const initialState: WalletState = {
@@ -41,6 +42,7 @@ const initialState: WalletState = {
     [constants.StarknetChainId.SN_MAIN]: {},
     [constants.StarknetChainId.SN_SEPOLIA]: {},
   },
+  transferOffers: [],
 };
 
 export const walletSlice = createSlice({
@@ -165,6 +167,9 @@ export const walletSlice = createSlice({
       state.accounts = [];
       state.currentAccount = defaultAccount;
     },
+    setTransferOffers: (state, { payload }) => {
+      state.transferOffers = payload;
+    },
     resetWallet: (state) => {
       return {
         ...initialState,
@@ -193,6 +198,7 @@ export const {
   setProvider,
   setTranslations,
   setLocale,
+  setTransferOffers,
 } = walletSlice.actions;
 
 export default walletSlice.reducer;

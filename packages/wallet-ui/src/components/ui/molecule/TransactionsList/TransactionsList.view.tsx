@@ -1,10 +1,11 @@
 import { useAppSelector } from 'hooks/redux';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, useEffect, useRef } from 'react';
 import { useStarkNetSnap } from 'services';
 import { Transaction, TransferOffer } from 'types';
 import {
   defaultAccount,
   TRANSACTIONS_REFRESH_FREQUENCY,
+  OFFERS_REFRESH_FREQUENCY
 } from 'utils/constants';
 import { IListProps } from '../List/List.view';
 import { TransactionListItem, TransferOfferListItem } from './TransactionListItem';
@@ -26,7 +27,9 @@ export const TransactionsListView = ({ transactions }: Props) => {
     (state) => state.wallet.transactions,
   );
 
-  const [transferOffers, setTransferOffers] = useState<any[]>([]);
+
+  // Use transferOffers from Redux state
+  const transferOffers = useAppSelector((state) => state.wallet.transferOffers);
 
   const timeoutHandle = useRef(setTimeout(() => {}));
   const chainId = networks.items[networks.activeNetwork]?.chainId;
@@ -77,11 +80,9 @@ export const TransactionsListView = ({ transactions }: Props) => {
     ],
   );
 
-  const OFFERS_REFRESH_FREQUENCY = 10_000; // 10 seconds
-
   useEffect(() => {
     if (!chainId || currentAccount.address === defaultAccount.address) {
-      setTransferOffers([]);
+      // No need to clear transferOffers, handled by Redux
       return;
     }
 
@@ -90,17 +91,9 @@ export const TransactionsListView = ({ transactions }: Props) => {
 
     const loadOffers = async () => {
       try {
-        const offers = await getOffers(currentAccount.address, chainId);
-
-        if (!cancelled) {
-          const normalized =
-            Array.isArray(offers) ? offers : (offers?.offers ?? []);
-          setTransferOffers(normalized);
-        }
+        await getOffers(currentAccount.address, chainId);
       } catch (e) {
-        if (!cancelled) {
-          setTransferOffers([]);
-        }
+        // Errors handled in getOffers
       }
 
       if (!cancelled) {
@@ -130,7 +123,7 @@ export const TransactionsListView = ({ transactions }: Props) => {
           data={transferOffers}
           render={(offer) => <TransferOfferListItem offer={offer} />}
           keyExtractor={(offer) => offer.contractId}
-          style={{ overflow: "visible" }}
+          style={{ overflow: "hidden scroll", maxHeight: 160, minHeight: 160 }}
         />
       )}
 
