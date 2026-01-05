@@ -14,6 +14,7 @@ export type SnapConfig = {
   defaultNetwork: Network;
   availableNetworks: Network[];
   walletApiBase: string;
+  partyHint: string;
   preloadTokens: Cip56Token[];
   rpcApiKey: string;
   explorer: {
@@ -54,6 +55,8 @@ export const Config: SnapConfig = {
   ],
 
   walletApiBase: process.env.WALLET_API_BASE ?? '',
+
+  partyHint: process.env.PARTY_HINT ?? 'nodefortress',
 
   transaction: {
     list: {

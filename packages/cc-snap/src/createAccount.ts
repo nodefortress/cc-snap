@@ -108,8 +108,6 @@ export async function createAccount(
 
     const keypair = nacl.sign.keyPair.fromSeed(account.privateKey);
 
-    console.log('createAccount() keypair', keypair);
-
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
     const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 

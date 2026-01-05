@@ -98,7 +98,7 @@ export class AccountService {
         state,
       );
 
-      console.log('deriveAccountByAddress accountFromState', accountFromState);
+      console.log('deriveAccountByAddress accountFromState');
 
       if (!accountFromState) {
         throw new AccountNotFoundError();
@@ -108,8 +108,6 @@ export class AccountService {
         accountFromState.addressIndex,
         accountFromState,
       );
-
-      console.log('deriveAccountByAddress account', account);
 
       this.ensureAccountAddressMatch(account, accountFromState.address);
 
@@ -173,8 +171,6 @@ export class AccountService {
 
       const accountJsonData = await account.serialize();
 
-      console.log('accountJsonData', accountJsonData);
-
       // While getting the current account,
       // if the account is not found in the state, add it to the state.
       // Otherwise, it is not necessary to update it to the state.
@@ -186,8 +182,6 @@ export class AccountService {
       }
 
       console.log('returning account...');
-
-      console.log(account);
 
       return account;
     });

@@ -44,7 +44,7 @@ export const CC_MAINNET: Cip56Token = {
   name: 'Canton Coin',
   symbol: 'CC',
   decimals: 10,
-  instrumentAdmin: 'DSO::1220be58c29e65de40bf273be1dc2b266d43a9a002ea5b18955aeef7aac881bb471a',
+  instrumentAdmin: 'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
   chainId: CANTON_MAINNET_NETWORK.chainId,
 };
 

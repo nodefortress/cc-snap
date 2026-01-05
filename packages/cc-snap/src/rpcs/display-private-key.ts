@@ -59,8 +59,6 @@ export class DisplayPrivateKeyRpc extends AccountRpcController<
       throw new UserRejectedOpError() as unknown as Error;
     }
 
-    console.log('DisplayPrivateKeyRpc() this.account', this.account);
-
     await renderDisplayPrivateKeyAlertUI(this.account.privateKey);
     return null;
   }

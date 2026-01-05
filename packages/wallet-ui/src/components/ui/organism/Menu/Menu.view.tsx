@@ -176,7 +176,7 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
               <Menu.Item>
                 {({ active }) => (
                   <a
-                      href="https://nodefortress.io/cc-snap"
+                      href="https://wallet.nodefortress.io/"
                       target="_blank"
                       rel="noreferrer"
                     >

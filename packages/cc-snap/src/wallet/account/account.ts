@@ -131,15 +131,7 @@ export function createPartyIdFromKey(
   const hashPurpose = 12; // PublicKeyFingerprint
   const hash = computeSha256CantonHash(hashPurpose, keyObj.publicKey);
 
-  let partyHint = 'snap';
-
-  console.log(Config.snapEnv.toString());
-
-  if (Config.snapEnv.toString() == 'dev') {
-    partyHint = 'nodefortress';
-  }
-
-  return partyHint + "::" + hash;
+  return Config.partyHint + "::" + hash;
 }
 
 

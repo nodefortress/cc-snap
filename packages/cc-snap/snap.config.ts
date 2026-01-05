@@ -17,7 +17,8 @@ const config: SnapConfig = {
     DIN_API_KEY: process.env.DIN_API_KEY ?? '',
     STARKSCAN_API_KEY: process.env.STARKSCAN_API_KEY ?? '',
     LOG_LEVEL: process.env.LOG_LEVEL ?? '0',
-    WALLET_API_BASE: process.env.WALLET_API_BASE ?? ''
+    WALLET_API_BASE: process.env.WALLET_API_BASE ?? '',
+    PARTY_HINT: process.env.PARTY_HINT ?? 'nodefortress',
     /* eslint-disable */
   },
   polyfills: true,

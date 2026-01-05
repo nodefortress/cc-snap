@@ -160,14 +160,14 @@ export const AccountListModalView = ({
           </div>
         </HiddenAccountBar>
       </Modal.Body>
-      <Button
+      {/* <Button
         onClick={() => onAddAccountClick()}
         iconLeft="plus"
         backgroundTransparent
         borderVisible
       >
         {translate('addAccount')}
-      </Button>
+      </Button> */}
     </Modal>
   );
 };

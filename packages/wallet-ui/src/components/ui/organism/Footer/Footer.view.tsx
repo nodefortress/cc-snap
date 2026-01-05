@@ -19,11 +19,11 @@ export const FooterView = () => {
         <MetamaskSnaps>MetaMask Snaps</MetamaskSnaps>
 
         <TandCWrapper>
-          <CopyText>&copy;{currentYr} Consensys</CopyText>
-          <TandCLink href="https://consensys.io/terms-of-use" target="_blank">
+          {/* <CopyText>&copy;{currentYr} NodeFortress</CopyText> */}
+          <TandCLink href="https://nodefortress.io/terms-of-use" target="_blank">
             {translate('termsOfUse')}
           </TandCLink>
-          <TandCLink href="https://consensys.io/privacy-policy" target="_blank">
+          <TandCLink href="https://nodefortress.io/privacy-policy" target="_blank">
             {translate('privacyPolicy')}
           </TandCLink>
         </TandCWrapper>

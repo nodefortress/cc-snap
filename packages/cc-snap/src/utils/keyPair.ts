@@ -134,11 +134,8 @@ export async function getAddressKey(
   addressIndex = 0,
 ) {
   console.log('getAddressKey() addressIndex', addressIndex);
-  console.log('getAddressKey() keyDeriver', keyDeriver);
 
   const { publicKey, privateKey } = await keyDeriver(addressIndex);
-
-  console.log('privateKey', privateKey);
 
   return {
     publicKey,
