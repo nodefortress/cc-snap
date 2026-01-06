@@ -38,7 +38,7 @@ export const openExplorerTab = (
 };
 
 export const isValidAddress = (toCheck: string) => {
-  return /^[a-z][a-z0-9-]*::1220[a-f0-9]{64}$/.test(toCheck);
+  return /^.+::1220[a-f0-9]{64}$/.test(toCheck);
 };
 
 export const addMissingPropertiesToToken = (

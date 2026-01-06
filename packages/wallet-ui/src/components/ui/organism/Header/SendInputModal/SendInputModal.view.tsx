@@ -114,7 +114,7 @@ export const SendInputModalView = ({
               erc20TokenBalanceSelected.decimals,
             );
             const userBalance = erc20TokenBalanceSelected.amount;
-            const fee = feeEstimates?.fee || ethers.BigNumber.from(1);
+            const fee = feeEstimates?.fee || ethers.BigNumber.from(2); // min default fee
             // Check if the selected fee token is the same as the token being sent
             // and if the input amount exceeds the user's balance after subtracting the fee
             // or if the input amount exceeds the user's total balance
