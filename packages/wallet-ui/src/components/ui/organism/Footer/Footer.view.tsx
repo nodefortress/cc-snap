@@ -20,10 +20,10 @@ export const FooterView = () => {
 
         <TandCWrapper>
           {/* <CopyText>&copy;{currentYr} NodeFortress</CopyText> */}
-          <TandCLink href="https://nodefortress.io/terms-of-use" target="_blank">
+          <TandCLink href="https://wallet.nodefortress.io/terms-of-use.html" target="_blank">
             {translate('termsOfUse')}
           </TandCLink>
-          <TandCLink href="https://nodefortress.io/privacy-policy" target="_blank">
+          <TandCLink href="https://wallet.nodefortress.io/privacy-policy.html" target="_blank">
             {translate('privacyPolicy')}
           </TandCLink>
         </TandCWrapper>
