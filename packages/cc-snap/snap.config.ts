@@ -1,5 +1,7 @@
 import type { SnapConfig } from '@metamask/snaps-cli';
 import { resolve } from 'path';
+import { merge } from '@metamask/snaps-cli';
+
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports,@typescript-eslint/no-var-requires
 require('dotenv').config();

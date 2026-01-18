@@ -1,6 +1,8 @@
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
+import { hashPreparedTransaction } from '@canton-network/core-tx-visualizer'
+
 import { signTransactionHash } from './keyPair';
 import { WalletApi } from '../wallet/account/walletApi';
 
@@ -279,6 +281,17 @@ export const executeTxn = async (
   // disclosedContracts: any,
 ): Promise<any> => {
   console.log('utils executeTxn()');
+
+  const recomputedHash = await hashPreparedTransaction(
+    preparedTx.preparedTransaction,
+    "base64"
+  );
+
+  if (recomputedHash === preparedTx.preparedTransactionHash) {
+    console.log('Recomputed hash matches prepared hash');
+  } else {
+    throw new Error('Recomputed hash does not match prepared hash')
+  }
 
   const dialogComponents = getSendTxnText(senderAddress, network, command, preparedTx);
 

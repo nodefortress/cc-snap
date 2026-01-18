@@ -21,11 +21,14 @@
     "prepare": "husky install"
   },
   "devDependencies": {
+    "@canton-network/wallet-sdk": "^0.20.0",
     "@commitlint/cli": "^17.0.3",
     "@commitlint/config-conventional": "^17.0.3",
     "@lavamoat/allow-scripts": "^3.0.0",
     "@lavamoat/preinstall-always-fail": "^2.0.0",
-    "husky": "^8.0.0"
+    "google-protobuf": "^4.0.1",
+    "husky": "^8.0.0",
+    "protobufjs": "^8.0.0"
   },
   "packageManager": "yarn@3.2.1",
   "engines": {

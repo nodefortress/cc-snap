@@ -42,6 +42,7 @@ import {
   ChainIdFilter,
 } from './transaction/filter';
 import { getDappUrl } from './url';
+import { formatPreparedTransaction } from './prepared-tx';
 
 /**
  *
@@ -250,10 +251,15 @@ export function getSendTxnText(
   const translate = getTranslator();
   const components = [];
   addDialogTxt(components, translate('signerAddress'), senderAddress);
+  // addDialogTxt(
+  //   components,
+  //   'Command',
+  //   `[${JSON.stringify(command, null, 2)}]`,
+  // );
   addDialogTxt(
     components,
-    'Command',
-    `[${JSON.stringify(command, null, 2)}]`,
+    'Prepared Transaction',
+    formatPreparedTransaction(preparedTx.preparedTransaction),
   );
 
   addDialogTxt(components, translate('network'), network.name);
