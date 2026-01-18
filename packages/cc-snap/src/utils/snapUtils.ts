@@ -259,7 +259,7 @@ export function getSendTxnText(
   addDialogTxt(
     components,
     'Prepared Transaction',
-    formatPreparedTransaction(preparedTx.preparedTransaction),
+    formatPreparedTransaction(preparedTx),
   );
 
   addDialogTxt(components, translate('network'), network.name);

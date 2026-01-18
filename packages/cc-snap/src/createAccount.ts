@@ -1,6 +1,16 @@
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
+import { 
+  decodeTopologyTransaction, 
+  decodePreparedTransaction, 
+  computeSha256CantonHash,
+  computeMultiHashForTopology,
+  hashPreparedTransaction,
+} from '@canton-network/core-tx-visualizer'
+
+import { heading, panel, DialogType } from '@metamask/snaps-sdk';
+
 import type {
   ApiParamsWithKeyDeriver,
   CreateAccountRequestParams,
@@ -12,6 +22,7 @@ import {
   getNetworkFromChainId,
   getValidNumber,
   upsertAccount,
+  getSendTxnText,
 } from './utils/snapUtils';
 import {
   getKeysFromAddressIndex,
@@ -19,31 +30,89 @@ import {
 import { WalletApi } from './wallet/account/walletApi';
 import { signTransactionHash, getNonce } from './utils/keyPair';
 
-async function preapproveTransfers(partyId: string, publicKey: string, privateKey: string) {
-  console.log('createAccount() preapproving transfers', partyId);
+async function computeTopologyTxHash(preparedTransactions) {
+  let normalized = [];
+  if (typeof preparedTransactions[0] === "string") {
+    normalized = preparedTransactions.map(
+      (tx) => Buffer.from(tx, "base64")
+    );
+  } else {
+    normalized = preparedTransactions;
+  }
+  const rawHashes = await Promise.all(
+    normalized.map((tx) => computeSha256CantonHash(11, tx))
+  );
+  const combinedHashes = await computeMultiHashForTopology(rawHashes);
+  const computedHash = await computeSha256CantonHash(55, combinedHashes);
+  return Buffer.from(computedHash).toString("base64");
+}
+
+async function preapproveTransfers(partyId: string, publicKey: string, privateKey: string, network: any) {
+  console.log('preapproveTransfers() preapproving transfers', partyId);
 
   const nonce = getNonce(publicKey, privateKey);
 
   const preparedPreapproveCommand = await WalletApi.preapproveTransfers(partyId, nonce);
 
-  console.log('createAccount() preparedPreapproveCommand', preparedPreapproveCommand);
+  console.log('preapproveTransfers() preparedPreapproveCommand', preparedPreapproveCommand);
 
-  const signedPreapproveHash = signTransactionHash(
-    preparedPreapproveCommand.preparedTransactionHash,
-    privateKey
+  const recomputedHash = await hashPreparedTransaction(
+    preparedPreapproveCommand.preparedTransaction,
+    "base64"
   );
 
-  const preapproveResp = await WalletApi.submitTransaction(
-    partyId,
-    publicKey,
-    preparedPreapproveCommand,
-    signedPreapproveHash
+  if (recomputedHash === preparedPreapproveCommand.preparedTransactionHash) {
+    console.log('Recomputed hash matches prepared hash');
+  } else {
+    throw new Error('Recomputed hash does not match prepared hash')
+  }
+
+  const decodedTx = decodePreparedTransaction(
+    preparedPreapproveCommand.preparedTransaction
   );
 
-  return preapproveResp;
+  console.log('preapproveTransfers() decodedTx', decodedTx);
+
+  const dialogComponents = getSendTxnText(
+    partyId, 
+    network, 
+    '', 
+    decodedTx
+  );
+  
+  const response = await snap.request({
+    method: 'snap_dialog',
+    params: {
+      type: DialogType.Confirmation,
+      content: panel([
+        heading('Do you want to sign this transaction ?'),
+        ...dialogComponents,
+      ]),
+    },
+  });
+
+  console.log('response', response);
+
+  if (response) {
+    const signedPreapproveHash = signTransactionHash(
+      preparedPreapproveCommand.preparedTransactionHash,
+      privateKey
+    );
+
+    const preapproveResp = await WalletApi.submitTransaction(
+      partyId,
+      publicKey,
+      preparedPreapproveCommand,
+      signedPreapproveHash
+    );
+
+    return preapproveResp;
+  } else {
+    throw new Error('User rejected the transaction');
+  }
 }
 
-async function createMergeDelegation(partyId: string, publicKey: string, privateKey: string) {
+async function createMergeDelegation(partyId: string, publicKey: string, privateKey: string, network: any) {
   console.log('createMergeDelegation() preapproving transfers', partyId);
 
   const nonce = getNonce(publicKey, privateKey);
@@ -52,21 +121,62 @@ async function createMergeDelegation(partyId: string, publicKey: string, private
 
   console.log('createMergeDelegation() preparedDelegationCommand', preparedDelegationCommand);
 
-  const signedMergeDelegationHash = signTransactionHash(
-    preparedDelegationCommand.preparedTransactionHash,
-    privateKey
+  const recomputedHash = await hashPreparedTransaction(
+    preparedDelegationCommand.preparedTransaction,
+    "base64"
   );
 
-  const response = await WalletApi.submitTransaction(
-    partyId,
-    publicKey,
-    preparedDelegationCommand,
-    signedMergeDelegationHash
+  if (recomputedHash === preparedDelegationCommand.preparedTransactionHash) {
+    console.log('Recomputed hash matches prepared hash');
+  } else {
+    throw new Error('Recomputed hash does not match prepared hash')
+  }
+
+  const decodedTx = decodePreparedTransaction(
+    preparedDelegationCommand.preparedTransaction
   );
 
-  console.log('createMergeDelegation() response', response);
+  console.log('createMergeDelegation() decodedTx', decodedTx);
 
-  return response;
+  const dialogComponents = getSendTxnText(
+    partyId, 
+    network, 
+    '', 
+    decodedTx
+  );
+  
+  const response = await snap.request({
+    method: 'snap_dialog',
+    params: {
+      type: DialogType.Confirmation,
+      content: panel([
+        heading('Do you want to sign this transaction ?'),
+        ...dialogComponents,
+      ]),
+    },
+  });
+
+  console.log('response', response);
+
+  if (response) {
+    const signedMergeDelegationHash = signTransactionHash(
+      preparedDelegationCommand.preparedTransactionHash,
+      privateKey
+    );
+
+    const response = await WalletApi.submitTransaction(
+      partyId,
+      publicKey,
+      preparedDelegationCommand,
+      signedMergeDelegationHash
+    );
+
+    console.log('createMergeDelegation() response', response);
+
+    return response;
+  } else {
+    throw new Error('User rejected the transaction');
+  }
 }
 
 /**
@@ -125,17 +235,57 @@ export async function createAccount(
 
       console.log('createAccount() preparedParty', preparedParty);
 
-      const signedHash = signTransactionHash(preparedParty.multiHash, privateKey);
+      const recomputedHash = await computeTopologyTxHash(
+        preparedParty.topologyTransactions,
+      );
+
+      if (recomputedHash === preparedParty.multiHash) {
+        console.log('Recomputed hash matches prepared hash');
+      } else {
+        throw new Error('Recomputed hash does not match prepared hash')
+      }
+
+      const decodedTx = decodeTopologyTransaction(
+        preparedParty.topologyTransactions[0]
+      );
+
+      console.log('createAccount() decodedTx', decodedTx);
+
+      const dialogComponents = getSendTxnText(
+        requestParams.partyId, 
+        network, 
+        '', 
+        decodedTx
+      );
       
-      const deployResp = await WalletApi.allocateParty(
-        signedHash,
-        preparedParty,
-        inviteCode
-      )
+      const response = await snap.request({
+        method: 'snap_dialog',
+        params: {
+          type: DialogType.Confirmation,
+          content: panel([
+            heading('Do you want to sign this transaction ?'),
+            ...dialogComponents,
+          ]),
+        },
+      });
+    
+      console.log('response', response);
+    
+      if (response) {
+        const signedHash = signTransactionHash(preparedParty.multiHash, privateKey);
+      
+        const deployResp = await WalletApi.allocateParty(
+          signedHash,
+          preparedParty,
+          inviteCode
+        )
 
-      console.log('createAccount() deployResp', deployResp);
+        console.log('createAccount() deployResp', deployResp);
 
-      logger.log(`createAccount:\ndeployResp: ${toJson(deployResp)}`);
+        logger.log(`createAccount:\ndeployResp: ${toJson(deployResp)}`);
+      } else {
+        throw new Error('User rejected the transaction');
+      }
     }
 
     let transferPreapproved = party.transferPreapproved;
@@ -146,7 +296,7 @@ export async function createAccount(
     }
 
     while (!transferPreapproved) {
-      preapproveResp = await preapproveTransfers(requestParams.partyId, publicKey, privateKey);
+      preapproveResp = await preapproveTransfers(requestParams.partyId, publicKey, privateKey, network);
 
       await new Promise((resolve) => setTimeout(resolve, 5e3)); // just wait for 5 seconds
 
@@ -163,7 +313,7 @@ export async function createAccount(
     let mergeDelegationResponse;
 
     while (!mergeDelegationCreated) {
-      mergeDelegationResponse = await createMergeDelegation(requestParams.partyId, publicKey, privateKey);
+      mergeDelegationResponse = await createMergeDelegation(requestParams.partyId, publicKey, privateKey, network);
       response = mergeDelegationResponse;
 
       const nonce = getNonce(publicKey, privateKey);

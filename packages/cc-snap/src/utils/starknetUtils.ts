@@ -1,7 +1,7 @@
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
-import { hashPreparedTransaction } from '@canton-network/core-tx-visualizer'
+import { hashPreparedTransaction, decodePreparedTransaction } from '@canton-network/core-tx-visualizer'
 
 import { signTransactionHash } from './keyPair';
 import { WalletApi } from '../wallet/account/walletApi';
@@ -293,7 +293,11 @@ export const executeTxn = async (
     throw new Error('Recomputed hash does not match prepared hash')
   }
 
-  const dialogComponents = getSendTxnText(senderAddress, network, command, preparedTx);
+  const decodedTx = decodePreparedTransaction(
+    preparedTx.preparedTransaction
+  );
+
+  const dialogComponents = getSendTxnText(senderAddress, network, '', decodedTx);
 
   const response = await snap.request({
     method: 'snap_dialog',

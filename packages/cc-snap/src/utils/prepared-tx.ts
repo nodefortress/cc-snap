@@ -1,8 +1,6 @@
 // This script reads and prints the JSON in a user-friendly, readable way.
 // It recursively formats nested structures and handles lists/maps generically.
 
-import interactive from '../proto/com/daml/ledger/api/v2/interactive/interactive_submission_service_pb.js';
-
 function deepClean(obj: any): any {
   if (Array.isArray(obj)) {
     return obj.map((item) => deepClean(item));
@@ -143,11 +141,6 @@ function printValueToLines(value: any, indent: number = 0, lines: string[] = [])
 export function formatPreparedTransaction(
     preparedTx: any,
 ): string {
-  const buffer = Buffer.from(preparedTx, 'base64');
-
-  // Decode the PreparedTransaction
-  const deserializedPreparedTransaction = interactive.PreparedTransaction.deserializeBinary(buffer).toObject();
-
-  const lines = printValueToLines(deserializedPreparedTransaction, 0, []);
+  const lines = printValueToLines(preparedTx, 0, []);
   return lines.join('\n');
 }
