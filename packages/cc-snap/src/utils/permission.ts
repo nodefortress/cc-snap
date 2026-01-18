@@ -87,10 +87,6 @@ const walletUIDappPermissionsSet = new Set(walletUIDappPermissions);
 
 const walletUIDappOrigins = [
   'http://localhost:3000',
-  'https://snaps.consensys.io',
-  'https://dev.snaps.consensys.io',
-  'https://staging.snaps.consensys.io',
-  'http://ccsnap.io.s3-website.us-east-2.amazonaws.com',
   'https://ccsnap.io',
   'https://www.ccsnap.io',
 ];
