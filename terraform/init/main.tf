@@ -76,24 +76,6 @@ resource "aws_kms_alias" "terraform_state" {
 }
 
 #############
-## Administrators Group
-#############
-
-data "aws_iam_policy" "aws_managed_administrator_access_policy" {
-  arn = "arn:aws:iam::aws:policy/AdministratorAccess"
-}
-
-resource "aws_iam_group" "administrators" {
-  name = "administrators"
-  path = "/groups/"
-}
-
-resource "aws_iam_group_policy_attachment" "administrators_policy_attachment" {
-  group      = aws_iam_group.administrators.name
-  policy_arn = data.aws_iam_policy.aws_managed_administrator_access_policy.arn
-}
-
-#############
 ## CI User
 #############
 
@@ -109,10 +91,77 @@ module "ci_user" {
   tags                          = module.tags.common
 }
 
-resource "aws_iam_user_group_membership" "ci_user_administrators_membership" {
-  user = module.ci_user.iam_user_name
+data "aws_iam_policy_document" "ci_terraform_state" {
+  statement {
+    sid     = "S3ListBucket"
+    effect  = "Allow"
+    actions = ["s3:ListBucket", "s3:GetBucketVersioning", "s3:GetBucketLocation"]
+    resources = [
+      aws_s3_bucket.terraform_state.arn
+    ]
+  }
 
-  groups = [
-    aws_iam_group.administrators.name,
-  ]
+  statement {
+    sid    = "S3StateObjects"
+    effect = "Allow"
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion",
+      "s3:PutObject",
+      "s3:DeleteObject",
+      "s3:AbortMultipartUpload",
+      "s3:ListBucketMultipartUploads",
+      "s3:ListMultipartUploadParts"
+    ]
+    resources = [
+      "${aws_s3_bucket.terraform_state.arn}/*"
+    ]
+  }
+
+  statement {
+    sid    = "DynamoDBLockTable"
+    effect = "Allow"
+    actions = [
+      "dynamodb:DescribeTable",
+      "dynamodb:GetItem",
+      "dynamodb:PutItem",
+      "dynamodb:DeleteItem",
+      "dynamodb:UpdateItem"
+    ]
+    resources = [
+      aws_dynamodb_table.terraform_locks.arn
+    ]
+  }
+
+  statement {
+    sid    = "KMSForS3State"
+    effect = "Allow"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:GenerateDataKey",
+      "kms:DescribeKey"
+    ]
+    resources = [
+      aws_kms_key.terraform_state.arn
+    ]
+
+    # Optional but recommended: ensure KMS is only used via S3 in this region
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["s3.${var.state_region}.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_policy" "ci_terraform_state" {
+  name   = "${var.project_name}-${var.env_type}-ci-terraform-state"
+  policy = data.aws_iam_policy_document.ci_terraform_state.json
+  tags   = module.tags.common
+}
+
+resource "aws_iam_user_policy_attachment" "ci_terraform_state" {
+  user       = module.ci_user.iam_user_name
+  policy_arn = aws_iam_policy.ci_terraform_state.arn
 }
