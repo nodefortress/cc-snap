@@ -20,7 +20,7 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'yarn'
       - name: Install Yarn dependencies
-        run: yarn --no-immutable
+        run: yarn --immutable
 
   build:
     name: Build
@@ -43,7 +43,7 @@ jobs:
           key: npm-tarballs-${{ github.run_id }}
           restore-keys: |
             npm-tarballs
-      - run: yarn --no-immutable
+      - run: yarn --immutable
       - run: yarn build
 
   lint:
@@ -58,7 +58,7 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           cache: 'yarn'
-      - run: yarn --no-immutable
+      - run: yarn --immutable
       - run: yarn lint
 
   test:
@@ -76,7 +76,7 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'yarn'
-      - run: yarn --no-immutable
+      - run: yarn --immutable
       - run: yarn build
       - run: yarn test
       - name: Cache Coverage Report
