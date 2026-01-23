@@ -67,8 +67,6 @@ export class GetCurrentAccountRpc extends ChainRpcController<
 
     const account = await accountService.getCurrentAccount();
 
-    console.log('GetCurrentAccountRpc() account', account);
-
     return account.serialize() as unknown as GetCurrentAccountResponse;
   }
 }

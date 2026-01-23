@@ -164,7 +164,6 @@ export class Account {
     addressSalt: string;
     jsonData?: AccountMetaData;
   }) {
-    console.log('Account constructor', props);
     this.privateKey = props.privateKey;
     this.publicKey = props.publicKey;
     this.chainId = props.chainId;

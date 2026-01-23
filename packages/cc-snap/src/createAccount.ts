@@ -214,8 +214,6 @@ export async function createAccount(
       addressIndex,
     );
 
-    console.log('createAccount() account', account);
-
     const keypair = nacl.sign.keyPair.fromSeed(account.privateKey);
 
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);

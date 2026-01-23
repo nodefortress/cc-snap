@@ -73,7 +73,7 @@ export class AccountService {
       jsonData,
     });
 
-    console.log('got Account:', account);
+    console.log('got Account!');
 
     return account;
   }

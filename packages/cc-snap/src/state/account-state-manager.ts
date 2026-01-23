@@ -141,7 +141,6 @@ export class AccountStateManager extends StateManager<AccContract> {
   async updateAccountByAddress(account: AccContract): Promise<void> {
     try {
       await this.update(async (state: SnapState) => {
-        console.log('updateAccountByAddress()', account);
         const { chainId, address } = account;
 
         const accountInState = await this.getAccount(
@@ -151,8 +150,6 @@ export class AccountStateManager extends StateManager<AccContract> {
           },
           state,
         );
-
-        console.log('updateAccountByAddress accountInState', accountInState);
 
         if (!accountInState) {
           throw new Error(`Account does not exists`);

@@ -348,8 +348,6 @@ export async function upsertAccount(
       userAccount.address,
       userAccount.chainId,
     );
-
-    console.log('upsertAccount() storedAccount', storedAccount);
     
     if (storedAccount === undefined) {
       if (!state.accContracts) {

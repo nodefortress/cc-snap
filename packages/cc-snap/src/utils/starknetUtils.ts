@@ -741,13 +741,9 @@ export const getNextAddressIndex = (
     (acc) => acc.derivationPath === derivationPath && acc.addressIndex >= 0,
   );
 
-  console.log('getNextAddressIndex() acccounts', accounts);
-
   const uninitializedAccount = accounts.find(
     (acc) => acc.isDeployed === false,
   );
-
-  console.log('getNextAddressIndex() uninitializedAccount', uninitializedAccount);
 
   logger.log(
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions

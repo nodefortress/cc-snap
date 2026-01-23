@@ -208,15 +208,11 @@ export const useStarkNetSnap = () => {
       dispatch(enableLoadingWithMessage('Getting network data ...'));
     }
 
-    console.log('account', account);
-
     let currentAccount = account;
     if (!currentAccount) {
       console.log('getting current account...');
       currentAccount = await getCurrentAccount(chainId);
     }
-
-    console.log('currentAccount', currentAccount)
 
     await setAccount(chainId, currentAccount);
 
@@ -232,7 +228,6 @@ export const useStarkNetSnap = () => {
   const setAccount = async (chainId: string, currentAccount: Account) => {
     const { upgradeRequired, isDeployed, transferPreapproved, mergeDelegationCreated } = currentAccount;
 
-    console.log('setAccount()', currentAccount);
     console.log('setAccount() isDeployed', isDeployed);
     console.log('setAccount()transferPreapproved', transferPreapproved);
     console.log('setAccount() mergeDelegationCreated', mergeDelegationCreated);
