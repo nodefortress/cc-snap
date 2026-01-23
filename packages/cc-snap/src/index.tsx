@@ -186,12 +186,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         return { locale };
       }
 
-      case RpcMethod.CreateAccount:
-        apiParams.keyDeriver = await getEd25519Deriver();
-        return await createAccount(
-          apiParams as unknown as ApiParamsWithKeyDeriver,
-        );
-
       case RpcMethod.DeployAccount:
         apiParams.keyDeriver = await getEd25519Deriver();
         return await createAccount(
@@ -322,9 +316,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         return await declareContract.execute(
           apiParams.requestParams as unknown as DeclareContractParams,
         );
-
-      // case RpcMethod.GetStarkName:
-      //   return await getStarkName(apiParams);
 
       case RpcMethod.GetDeploymentData:
         return await getDeploymentData.execute(
