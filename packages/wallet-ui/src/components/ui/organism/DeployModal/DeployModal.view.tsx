@@ -87,6 +87,8 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
                 onChange={onInviteCodeChange}
               />
               <br />
+              <small>The network is currently limiting the number of parties onboarded. <a target='_blank' href='https://wallet.nodefortress.io/'>Click here</a> for more information.</small>
+              <br />
               {translate('deploymentNecessaryToProceedPart1')} <br />
               <br />
               {translate('deploymentNecessaryToProceedPart2')} <br />
