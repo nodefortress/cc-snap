@@ -1,7 +1,10 @@
-import { constants } from 'starknet';
-
 import type { Cip56Token, Network } from './types/snapState';
-import { SnapEnv, CANTON_MAINNET_NETWORK, CC_MAINNET } from './utils/constants';
+import {
+  SnapEnv,
+  CANTON_MAINNET_NETWORK,
+  CC_MAINNET,
+  CANTON_CHAIN_ID,
+} from './utils/constants';
 import { LogLevel } from './utils/logger';
 
 export type SnapConfig = {
@@ -19,6 +22,11 @@ export type SnapConfig = {
   enableRPCV8: {
     [key: string]: boolean;
   };
+  dataClient: {
+    [key: string]: {
+      apiKey: string | undefined;
+    };
+  };
   transaction: {
     list: {
       txnsInLastNumOfDays: number;
@@ -29,6 +37,10 @@ export type SnapConfig = {
   };
 };
 
+export enum DataClient {
+  STARKSCAN = 'starkscan',
+}
+
 export const Config: SnapConfig = {
   // eslint-disable-next-line no-restricted-globals
   logLevel: process.env.LOG_LEVEL ?? LogLevel.OFF.valueOf().toString(),
@@ -37,7 +49,9 @@ export const Config: SnapConfig = {
 
   defaultNetwork: CANTON_MAINNET_NETWORK,
 
-  availableNetworks: [CANTON_MAINNET_NETWORK],
+  availableNetworks: [
+    CANTON_MAINNET_NETWORK,
+  ],
 
   walletApiBase: process.env.WALLET_API_BASE ?? '',
 
@@ -53,16 +67,25 @@ export const Config: SnapConfig = {
   rpcApiKey: process.env.DIN_API_KEY ?? '',
 
   explorer: {
-    [constants.StarknetChainId.SN_MAIN]:
+    [CANTON_CHAIN_ID]:
       // eslint-disable-next-line no-template-curly-in-string
       'https://ccexplorer.io/parties/${address}',
   },
 
   enableRPCV8: {
-    [constants.StarknetChainId.SN_MAIN]: true,
+    [CANTON_CHAIN_ID]: true,
   },
 
-  preloadTokens: [CC_MAINNET],
+  dataClient: {
+    [DataClient.STARKSCAN]: {
+      // eslint-disable-next-line no-restricted-globals
+      apiKey: process.env.STARKSCAN_API_KEY,
+    },
+  },
+
+  preloadTokens: [
+    CC_MAINNET,
+  ],
 
   account: {
     defaultAccountIndex: 0,
