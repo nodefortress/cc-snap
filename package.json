@@ -38,7 +38,9 @@
     "allowScripts": {
       "@lavamoat/preinstall-always-fail": false,
       "sharp": true,
-      "@commitlint/cli>@commitlint/load>ts-node>@swc/core": false
+      "@commitlint/cli>@commitlint/load>ts-node>@swc/core": false,
+      "@canton-network/wallet-sdk>@grpc/grpc-js>@grpc/proto-loader>protobufjs": false,
+      "protobufjs": false
     }
   },
   "dependencies": {
