@@ -1,12 +1,19 @@
 import type { Json } from '@metamask/snaps-sdk';
 import type { Infer } from 'superstruct';
-import { object, string, assign, boolean, optional, enums, any, array } from 'superstruct';
-
-import { AccountRpcController } from './abstract/account-rpc-controller';
+import {
+  object,
+  string,
+  assign,
+  boolean,
+  optional,
+  enums,
+  any,
+  array,
+} from 'superstruct';
 
 import { getNonce } from '../utils/keyPair';
-
 import { WalletApi } from '../wallet/account/walletApi';
+import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const GetOffersRequestStruct = object({
   chainId: string(),
@@ -38,7 +45,6 @@ export class GetOffersRpc extends AccountRpcController<
    * @param params - The parameters of the request.
    * @param params.address - The account address.
    * @param params.chainId - The chain id of the network.
-
    * @returns A promise that resolves to a GetOffersResponse object.
    */
   async execute(params: GetOffersParams): Promise<GetOffersResponse> {
@@ -50,18 +56,12 @@ export class GetOffersRpc extends AccountRpcController<
     params: GetOffersParams,
   ): Promise<GetOffersResponse> {
     console.log('GetOffersRpc handleRequest called with params:', params);
-    
+
     const { address } = params;
 
-    const nonce = getNonce(
-      this.account.publicKey,
-      this.account.privateKey
-    );
+    const nonce = getNonce(this.account.publicKey, this.account.privateKey);
 
-    const transfer = await WalletApi.getOffers(
-      address,
-      nonce
-    );
+    const transfer = await WalletApi.getOffers(address, nonce);
 
     console.log('GetOffersRpc handleRequest returning transfer...');
 

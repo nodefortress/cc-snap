@@ -1,4 +1,5 @@
-import { assign, object, string, Infer } from 'superstruct';
+import type { Infer } from 'superstruct';
+import { assign, object, string } from 'superstruct';
 
 import { BaseRequestStruct, AccountStruct, AddressStruct } from '../utils';
 import { createAccountService } from '../utils/factory';

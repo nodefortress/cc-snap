@@ -57,7 +57,7 @@ export class AccountService {
 
     const deriver = await getEd25519Deriver();
     const node = await deriver(hdIndex);
-    
+
     const keypair = nacl.sign.keyPair.fromSeed(node.privateKey);
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
     const privateKey = naclUtil.encodeBase64(keypair.secretKey);

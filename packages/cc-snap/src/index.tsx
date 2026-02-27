@@ -9,16 +9,15 @@ import type {
 } from '@metamask/snaps-sdk';
 import { MethodNotFoundError } from '@metamask/snaps-sdk';
 import { Box, Link, Text } from '@metamask/snaps-sdk/jsx';
-
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
 import { Config } from './config';
 import { createAccount } from './createAccount';
 import { extractPublicKey } from './extractPublicKey';
+import { getAllBalances } from './getAllBalances';
 import { getCurrentNetwork } from './getCurrentNetwork';
 import { getErc20TokenBalance } from './getErc20TokenBalance';
-import { getAllBalances } from './getAllBalances';
 // import { getStarkName } from './getStarkName';
 import { getDefaultTokens } from './getStoredErc20Tokens';
 import { getStoredNetworks } from './getStoredNetworks';
@@ -87,12 +86,12 @@ import {
 } from './utils/constants';
 import { UnknownError } from './utils/exceptions';
 // import { getEd25519Deriver } from './utils/keyPair';
-import { getEd25519Deriver } from './utils/snap'
 import { getTranslator, loadLocale } from './utils/locale';
 import { acquireLock } from './utils/lock';
 import { logger } from './utils/logger';
 import { RpcMethod, validateOrigin } from './utils/permission';
 import { toJson } from './utils/serializer';
+import { getEd25519Deriver } from './utils/snap';
 import {
   upsertErc20Token,
   upsertNetwork,
@@ -104,7 +103,9 @@ logger.logLevel = parseInt(Config.logLevel, 10);
 
 export const signTransactionHash = (txHash, privateKey) => {
   const decodedKey = naclUtil.decodeBase64(privateKey);
-  return naclUtil.encodeBase64(nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey));
+  return naclUtil.encodeBase64(
+    nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey),
+  );
 };
 
 export const onRpcRequest: OnRpcRequestHandler = async ({
@@ -140,8 +141,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
 
     // TODO: this can be remove, after state manager is implemented
     const saveMutex = acquireLock();
-
-    
 
     // pre-inserted the default networks and tokens
     await upsertNetwork(CANTON_MAINNET_NETWORK, snap, saveMutex, state);
@@ -249,7 +248,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
 
       case RpcMethod.EstimateFee:
         try {
-          let test = await estimateFee.execute(
+          const test = await estimateFee.execute(
             apiParams.requestParams as unknown as EstimateFeeParams,
           );
 

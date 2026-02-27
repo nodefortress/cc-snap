@@ -44,7 +44,8 @@ export const CC_MAINNET: Cip56Token = {
   name: 'Canton Coin',
   symbol: 'CC',
   decimals: 10,
-  instrumentAdmin: 'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
+  instrumentAdmin:
+    'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
   chainId: CANTON_MAINNET_NETWORK.chainId,
 };
 
@@ -56,13 +57,9 @@ export const CC_MAINNET: Cip56Token = {
 //   chainId: CANTON_MAINNET_NETWORK.chainId,
 // };
 
-export const PRELOADED_TOKENS = [
-  CC_MAINNET,
-];
+export const PRELOADED_TOKENS = [CC_MAINNET];
 
-export const PRELOADED_NETWORKS = [
-  CANTON_MAINNET_NETWORK,
-];
+export const PRELOADED_NETWORKS = [CANTON_MAINNET_NETWORK];
 
 export const PROXY_CONTRACT_HASH =
   '0x25ec026985a3bf9d0cc1fe17326b245dfdc3ff89b8fde106542a3ea56c5a918'; // for cairo 0 proxy contract
