@@ -18,8 +18,6 @@ import type {
   CallContractResponse,
   ProviderOptions,
   Invocations,
-  DeclareContractPayload,
-  DeclareContractResponse,
   Signature,
   Abi,
   UniversalDetails,
@@ -201,27 +199,6 @@ export const waitForTransaction = async (
     privateKey,
     cairoVersion,
   ).waitForTransaction(txnHash);
-};
-
-export const declareContract = async (
-  network: Network,
-  senderAddress: string,
-  privateKey: string | Uint8Array,
-  contractPayload: DeclareContractPayload,
-  invocationsDetails?: UniversalDetails,
-  cairoVersion?: CairoVersion,
-): Promise<DeclareContractResponse> => {
-  return getAccountInstance(
-    network,
-    senderAddress,
-    privateKey,
-    cairoVersion,
-    invocationsDetails?.version,
-  ).declare(contractPayload, {
-    ...invocationsDetails,
-    skipValidate: false,
-    blockIdentifier: BlockIdentifierEnum.Latest,
-  });
 };
 
 export const estimateFee = async (
@@ -1060,15 +1037,15 @@ export const isAccountDeployed = async (network: Network, address: string) => {
   }
 };
 
-// export const _validateAndParseAddressFn = _validateAndParseAddress;
-// export const validateAndParseAddress = (address: BigNumberish, length = 63) => {
-//   // getting rid of 0x and 0x0 prefixes
-//   const trimmedAddress = address.toString().replace(/^0x0?/u, '');
-//   if (trimmedAddress.length !== length) {
-//     throw new Error(`Address ${address} has an invalid length`);
-//   }
-//   return _validateAndParseAddressFn(address);
-// };
+export const _validateAndParseAddressFn = _validateAndParseAddress;
+export const validateAndParseAddress = (address: BigNumberish, length = 63) => {
+  // getting rid of 0x and 0x0 prefixes
+  const trimmedAddress = address.toString().replace(/^0x0?/u, '');
+  if (trimmedAddress.length !== length) {
+    throw new Error(`Address ${address} has an invalid length`);
+  }
+  return _validateAndParseAddressFn(address);
+};
 
 /**
  * Creates the payload required to deploy a new account on StarkNet.
@@ -1415,18 +1392,4 @@ export const validateAccountRequireUpgradeOrDeploy = async (
   } else if (await isDeployRequired(network, address, pubKey)) {
     throw new DeployRequiredError();
   }
-};
-
-export const getAddrFromStarkNameUtil = async (
-  network: Network,
-  starkName: string,
-) => {
-  const provider = getProvider(network);
-  return Account.getAddressFromStarkName(provider, starkName);
-};
-
-export const isValidStarkName = (starkName: string): boolean => {
-  return /^(?:[a-z0-9-]{1,48}(?:[a-z0-9-]{1,48}[a-z0-9-])?\.)*[a-z0-9-]{1,48}\.stark$/.test(
-    starkName,
-  );
 };

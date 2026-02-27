@@ -41,7 +41,6 @@ import {
   MAXIMUM_TOKEN_NAME_LENGTH,
   MAXIMUM_TOKEN_SYMBOL_LENGTH,
 } from './constants';
-import { isValidStarkName } from './starknetUtils';
 import { isValidAsciiStrField } from './string';
 
 export const TokenNameStruct = refine(
@@ -207,17 +206,6 @@ export const DeclareSignDetailsStruct = assign(
   }),
 );
 
-export const StarkNameStruct = refine(
-  string(),
-  'StarkNameStruct',
-  (value: string) => {
-    if (isValidStarkName(value)) {
-      return true;
-    }
-    return `The given stark name is invalid`;
-  },
-);
-
 export const AccountNameStruct = refine(
   string(),
   'AccountNameStruct',
@@ -291,13 +279,6 @@ export const CompiledContractStruct = define<CompiledContract>(
   },
 );
 
-export const DeclareContractPayloadStruct = object({
-  contract: CompiledContractStruct,
-  classHash: optional(string()),
-  casm: optional(CompiledSierraCasmStruct),
-  compiledClassHash: optional(string()),
-});
-
 export const DeployAccountContractStruct = object({
   classHash: nonempty(string()),
   constructorCalldata: optional(RawArgsStruct),
@@ -349,12 +330,6 @@ export const InvocationsStruct = define<Invocations>(
       let struct: Struct;
 
       switch (invocation.type) {
-        case TransactionType.DECLARE:
-          struct = DeclareContractPayloadStruct;
-          if (isArray) {
-            throw new Error('Declare payload does not accept mutiple items');
-          }
-          break;
         case TransactionType.DEPLOY:
           struct = UniversalDeployerContractPayloadStruct;
           break;
