@@ -65,7 +65,6 @@ export class SignDeclareTransactionRpc extends AccountRpcController<
    * @param params - The parameters of the request.
    * @param params.address - The address of the signer.
    * @param params.details - The declare transaction details to sign.
-   * @param [params.enableAuthorize] - Optional, a flag to enable or display the confirmation dialog to the user.
    * @param params.chainId - The chain id of the network.
    * @returns the signature of the message in string array.
    */

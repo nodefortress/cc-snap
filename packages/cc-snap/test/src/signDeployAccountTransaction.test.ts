@@ -113,30 +113,4 @@ describe('Test function: signDeployAccountTransaction', function () {
     expect(stub).to.have.been.callCount(0);
     expect(result).to.be.eql(false);
   });
-
-  it('should skip dialog if enableAuthorize is false', async function () {
-    await loadLocale();
-    sandbox.stub(utils, 'validateAccountRequireUpgradeOrDeploy').resolvesThis();
-    sandbox.stub(utils, 'signDeployAccountTransaction').resolves(signature3);
-    const paramsObject =
-      apiParams.requestParams as SignDeployAccountTransactionRequestParams;
-    paramsObject.enableAuthorize = false;
-    const result = await signDeployAccountTransaction(apiParams);
-    expect(walletStub.rpcStubs.snap_dialog).to.have.been.callCount(0);
-    expect(result).to.be.eql(signature3);
-    paramsObject.enableAuthorize = true;
-  });
-
-  it('should skip dialog if enableAuthorize is omit', async function () {
-    await loadLocale();
-    sandbox.stub(utils, 'validateAccountRequireUpgradeOrDeploy').resolvesThis();
-    sandbox.stub(utils, 'signDeployAccountTransaction').resolves(signature3);
-    const paramsObject =
-      apiParams.requestParams as SignDeployAccountTransactionRequestParams;
-    paramsObject.enableAuthorize = undefined;
-    const result = await signDeployAccountTransaction(apiParams);
-    expect(walletStub.rpcStubs.snap_dialog).to.have.been.callCount(0);
-    expect(result).to.be.eql(signature3);
-    paramsObject.enableAuthorize = true;
-  });
 });
