@@ -1,13 +1,9 @@
-import nacl from 'tweetnacl';
-import naclUtil from 'tweetnacl-util';
-
-import { hashPreparedTransaction, decodePreparedTransaction } from '@canton-network/core-tx-visualizer'
-
-import { signTransactionHash } from './keyPair';
-import { WalletApi } from '../wallet/account/walletApi';
-
-import { heading, panel, DialogType } from '@metamask/snaps-sdk';
+import {
+  hashPreparedTransaction,
+  decodePreparedTransaction,
+} from '@canton-network/core-tx-visualizer';
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
+import { heading, panel, DialogType } from '@metamask/snaps-sdk';
 import type {
   TypedData,
   Call,
@@ -48,6 +44,8 @@ import {
   stark,
   TransactionType as StarknetTransactionType,
 } from 'starknet';
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
 
 import {
   FeeTokenUnit,
@@ -69,6 +67,7 @@ import type {
   VoyagerTransactions,
   VoyagerTransactionItem,
 } from '../types/voyager';
+import { WalletApi } from '../wallet/account/walletApi';
 import {
   PROXY_CONTRACT_HASH,
   TRANSFER_SELECTOR_HEX,
@@ -84,7 +83,7 @@ import {
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { ConsolidateFees } from './fee';
 import { hexToString } from './formatter-utils';
-import { getAddressKey } from './keyPair';
+import { signTransactionHash, getAddressKey } from './keyPair';
 import { logger } from './logger';
 import { isEnableRPCV8, getRPCUrl } from './rpc-provider';
 import { toJson } from './serializer';
@@ -93,7 +92,7 @@ import {
   getAccounts,
   getTransactionsFromVoyagerUrl,
   getVoyagerCredentials,
-  getSendTxnText
+  getSendTxnText,
 } from './snapUtils';
 
 export const getData = async (
@@ -163,11 +162,7 @@ export const getAccountInstance = (
   console.log('getAccountInstance()');
   const provider = getProvider(network, blockIdentifier);
   console.log('getAccountInstance() provider', provider);
-  return new Account(
-    provider,
-    userAddress,
-    privateKey,
-  );
+  return new Account(provider, userAddress, privateKey);
 };
 
 export const callContract = async (
@@ -284,20 +279,23 @@ export const executeTxn = async (
 
   const recomputedHash = await hashPreparedTransaction(
     preparedTx.preparedTransaction,
-    "base64"
+    'base64',
   );
 
   if (recomputedHash === preparedTx.preparedTransactionHash) {
     console.log('Recomputed hash matches prepared hash');
   } else {
-    throw new Error('Recomputed hash does not match prepared hash')
+    throw new Error('Recomputed hash does not match prepared hash');
   }
 
-  const decodedTx = decodePreparedTransaction(
-    preparedTx.preparedTransaction
-  );
+  const decodedTx = decodePreparedTransaction(preparedTx.preparedTransaction);
 
-  const dialogComponents = getSendTxnText(senderAddress, network, '', decodedTx);
+  const dialogComponents = getSendTxnText(
+    senderAddress,
+    network,
+    '',
+    decodedTx,
+  );
 
   const response = await snap.request({
     method: 'snap_dialog',
@@ -314,9 +312,14 @@ export const executeTxn = async (
 
   if (response) {
     console.log(senderAddress);
-    const keypair = nacl.sign.keyPair.fromSecretKey(naclUtil.decodeBase64(privateKey));
+    const keypair = nacl.sign.keyPair.fromSecretKey(
+      naclUtil.decodeBase64(privateKey),
+    );
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
-    const signedHash = signTransactionHash(preparedTx.preparedTransactionHash, privateKey);
+    const signedHash = signTransactionHash(
+      preparedTx.preparedTransactionHash,
+      privateKey,
+    );
 
     console.log('signedHash', signedHash);
 
@@ -324,7 +327,7 @@ export const executeTxn = async (
       senderAddress,
       publicKey,
       preparedTx,
-      signedHash
+      signedHash,
     );
 
     console.log('executeTxResponse', executeTxResponse);
@@ -341,7 +344,7 @@ export const executeTxn = async (
   // );
 
   // console.log('executeTxn() acc', acc)
-  
+
   // return acc.execute(txnInvocation, {
   //   ...invocationsDetails,
   //   skipValidate: false,

@@ -1,22 +1,27 @@
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import { getBIP44AddressKeyDeriver } from '@metamask/key-tree';
+import * as ed from '@noble/ed25519';
 import { utils } from 'ethers';
 import { number, ec } from 'starknet_v4.22.0';
-import * as ed from '@noble/ed25519';
-
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
 const hexToBytes = (h) => {
-  if (h.startsWith('0x')) h = h.slice(2);
+  if (h.startsWith('0x')) {
+    h = h.slice(2);
+  }
   const out = new Uint8Array(h.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i*2, i*2+2), 16);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  }
   return out;
 };
 
 export const signTransactionHash = (txHash, privateKey) => {
   const decodedKey = naclUtil.decodeBase64(privateKey);
-  return naclUtil.encodeBase64(nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey));
+  return naclUtil.encodeBase64(
+    nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey),
+  );
 };
 
 export const getNonce = (publicKey, privateKey) => {
@@ -24,10 +29,13 @@ export const getNonce = (publicKey, privateKey) => {
 
   return {
     timestamp: nonceTimestamp,
-    signature: signTransactionHash(naclUtil.encodeBase64(new TextEncoder().encode(nonceTimestamp)), privateKey),
+    signature: signTransactionHash(
+      naclUtil.encodeBase64(new TextEncoder().encode(nonceTimestamp)),
+      privateKey,
+    ),
     publicKey,
-  }
-}
+  };
+};
 
 /**
  *
@@ -129,10 +137,7 @@ function hashKeyWithIndex(key: string, index: number) {
  * @param keyDeriver
  * @param addressIndex
  */
-export async function getAddressKey(
-  keyDeriver,
-  addressIndex = 0,
-) {
+export async function getAddressKey(keyDeriver, addressIndex = 0) {
   console.log('getAddressKey() addressIndex', addressIndex);
 
   const { publicKey, privateKey } = await keyDeriver(addressIndex);

@@ -26,6 +26,15 @@ module.exports = {
             allow: ['Text'],
           },
         ],
+        // Warn against using console methods directly - use logger instead
+        // console.log/info/debug/trace are stripped from production builds
+        // but it's better to use the logger utility for consistency
+        'no-console': [
+          'warn',
+          {
+            allow: ['error', 'warn'],
+          },
+        ],
       },
     },
     {
@@ -37,6 +46,8 @@ module.exports = {
           { allow: ['describe', 'expect', 'it'] },
         ],
         '@typescript-eslint/unbound-method': 'off',
+        // Allow console in tests
+        'no-console': 'off',
       },
     },
 

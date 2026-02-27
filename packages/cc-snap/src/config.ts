@@ -1,11 +1,7 @@
 import { constants } from 'starknet';
 
 import type { Cip56Token, Network } from './types/snapState';
-import {
-  SnapEnv,
-  CANTON_MAINNET_NETWORK,
-  CC_MAINNET,
-} from './utils/constants';
+import { SnapEnv, CANTON_MAINNET_NETWORK, CC_MAINNET } from './utils/constants';
 import { LogLevel } from './utils/logger';
 
 export type SnapConfig = {
@@ -50,9 +46,7 @@ export const Config: SnapConfig = {
 
   defaultNetwork: CANTON_MAINNET_NETWORK,
 
-  availableNetworks: [
-    CANTON_MAINNET_NETWORK,
-  ],
+  availableNetworks: [CANTON_MAINNET_NETWORK],
 
   walletApiBase: process.env.WALLET_API_BASE ?? '',
 
@@ -88,9 +82,7 @@ export const Config: SnapConfig = {
     },
   },
 
-  preloadTokens: [
-    CC_MAINNET,
-  ],
+  preloadTokens: [CC_MAINNET],
 
   account: {
     defaultAccountIndex: 0,
