@@ -2,7 +2,6 @@ import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import { getBIP44AddressKeyDeriver } from '@metamask/key-tree';
 import type { Component, DialogResult, Json } from '@metamask/snaps-sdk';
 import { DialogType, panel, type SnapsProvider } from '@metamask/snaps-sdk';
-import * as ed from '@noble/ed25519';
 
 declare const snap: SnapsProvider;
 
@@ -55,7 +54,7 @@ export async function getEd25519Deriver() {
     });
 
     const privBytes = hexToBytes(node.privateKey);
-    const pubBytes = await ed.getPublicKey(privBytes);
+    const pubBytes = hexToBytes(node.publicKey);
 
     return {
       privateKey: privBytes,          // Uint8Array
