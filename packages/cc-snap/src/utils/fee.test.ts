@@ -50,7 +50,7 @@ describe('ConsolidateFees', () => {
 
   it('consolidates fees', () => {
     const fees = generateEstimateFeesResponse(
-      constants.StarknetChainId.SN_MAIN,
+      CANTON_CHAIN_ID,
     );
     const consolidatedFeesObj = new ConsolidateFees(fees);
 

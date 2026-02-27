@@ -6,12 +6,13 @@ import {
   generateTestnetAccounts,
   mockState,
 } from './__tests__/helper';
+import { CANTON_CHAIN_ID } from '../utils/constants';
 import { AccountStateManager } from './account-state-manager';
 import { StateManagerError } from './state-manager';
 
 describe('AccountStateManager', () => {
   const testnetChainId = constants.StarknetChainId.SN_SEPOLIA;
-  const mainnetChainId = constants.StarknetChainId.SN_MAIN;
+  const mainnetChainId = CANTON_CHAIN_ID;
 
   const mockStateWithMainnetAccounts = async (
     accounts: StarknetAccount[] = [],

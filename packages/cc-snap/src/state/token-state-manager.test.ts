@@ -6,6 +6,7 @@ import {
   ETHER_SEPOLIA_TESTNET,
   STRK_MAINNET,
   STRK_SEPOLIA_TESTNET,
+  CANTON_CHAIN_ID,
 } from '../utils/constants';
 import { mockState } from './__tests__/helper';
 import { StateManagerError } from './state-manager';
@@ -180,7 +181,7 @@ describe('TokenStateManager', () => {
   describe('getEthToken', () => {
     it.each([
       {
-        chainId: constants.StarknetChainId.SN_MAIN,
+        chainId: CANTON_CHAIN_ID,
         token: ETHER_MAINNET,
       },
       {
@@ -233,7 +234,7 @@ describe('TokenStateManager', () => {
   describe('getStrkToken', () => {
     it.each([
       {
-        chainId: constants.StarknetChainId.SN_MAIN,
+        chainId: CANTON_CHAIN_ID,
         token: STRK_MAINNET,
       },
       {
