@@ -125,7 +125,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
     params: ExecuteTxnParams,
   ): Promise<ExecuteTxnResponse> {
     console.log('ExecuteTxnRpc handleRequest() called with params:', params);
-    const { address, command, preparedTx, /* disclosedContracts */ } = params;
+    const { address, command, preparedTx /* disclosedContracts */ } = params;
 
     const txnHashForExecute = await this.sendTransaction({
       address,
@@ -226,8 +226,8 @@ export class ExecuteTxnRpc extends AccountRpcController<
     address,
     command,
     preparedTx,
-    // disclosedContracts,
-  }: SendTransactionParams): Promise<string> {
+  }: // disclosedContracts,
+  SendTransactionParams): Promise<string> {
     console.log('ExecuteTxnRpc sendTransaction()');
     const { privateKey } = this.account;
     try {

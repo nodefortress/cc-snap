@@ -78,9 +78,7 @@ function normalizeEd25519PublicKey(pub: string | Uint8Array): Uint8Array {
   return hexToBytes(pub);
 }
 
-function signingPublicKeyFromEd25519(
-  publicKey: string | Uint8Array,
-): {
+function signingPublicKeyFromEd25519(publicKey: string | Uint8Array): {
   format: number;
   publicKey: Uint8Array;
   scheme: number;
@@ -109,14 +107,17 @@ function computeSha256CantonHash(purpose: number, bytes: Uint8Array): string {
 
 // publicKey: base64, hex, Uint8Array, or { publicKey: Uint8Array, ... }
 export function createPartyIdFromKey(
-  publicKey:
-    | string
-    | Uint8Array
-    | { publicKey: Uint8Array | string },
+  publicKey: string | Uint8Array | { publicKey: Uint8Array | string },
 ): string {
   console.log('createPartyIdFromKey', publicKey);
   let keyObj:
-    | { publicKey: Uint8Array; format: number; scheme: number; keySpec: number; usage: number[] }
+    | {
+        publicKey: Uint8Array;
+        format: number;
+        scheme: number;
+        keySpec: number;
+        usage: number[];
+      }
     | { publicKey: Uint8Array };
 
   if (typeof publicKey === 'string' || publicKey instanceof Uint8Array) {
@@ -131,9 +132,8 @@ export function createPartyIdFromKey(
   const hashPurpose = 12; // PublicKeyFingerprint
   const hash = computeSha256CantonHash(hashPurpose, keyObj.publicKey);
 
-  return Config.partyHint + "::" + hash;
+  return Config.partyHint + '::' + hash;
 }
-
 
 /**
  * Account object that holds the private key, public key, address, chain id,
@@ -202,7 +202,7 @@ export class Account {
     // ]);
     console.log('serialize()');
     const nonce = getNonce(this.publicKey, this.privateKey);
-    
+
     const party = await WalletApi.getParty(this.address, nonce);
 
     console.log('serialize() isDeployed', party.isDeployed);

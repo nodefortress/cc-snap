@@ -61,7 +61,7 @@ export class EstimateFeeRpc extends AccountRpcController<
     params: EstimateFeeParams,
   ): Promise<EstimateFeeResponse> {
     console.log('EstimateFeeRpc handleRequest called with params:', params);
-    
+
     const { address, invocations, details } = params;
 
     const estimate = await WalletApi.getTrafficEstimate(

@@ -1,6 +1,15 @@
 import type { Json } from '@metamask/snaps-sdk';
 import type { Infer } from 'superstruct';
-import { object, string, assign, boolean, optional, enums, any, array } from 'superstruct';
+import {
+  object,
+  string,
+  assign,
+  boolean,
+  optional,
+  enums,
+  any,
+  array,
+} from 'superstruct';
 
 import { AccountRpcController } from './abstract/account-rpc-controller';
 
@@ -50,18 +59,12 @@ export class GetOffersRpc extends AccountRpcController<
     params: GetOffersParams,
   ): Promise<GetOffersResponse> {
     console.log('GetOffersRpc handleRequest called with params:', params);
-    
+
     const { address } = params;
 
-    const nonce = getNonce(
-      this.account.publicKey,
-      this.account.privateKey
-    );
+    const nonce = getNonce(this.account.publicKey, this.account.privateKey);
 
-    const transfer = await WalletApi.getOffers(
-      address,
-      nonce
-    );
+    const transfer = await WalletApi.getOffers(address, nonce);
 
     console.log('GetOffersRpc handleRequest returning transfer...');
 

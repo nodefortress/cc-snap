@@ -41,16 +41,13 @@ export async function getErc20TokenBalance(params: ApiParams) {
     const accountService = createAccountService(network);
     const account = await accountService.deriveAccountByAddress(userAddress);
 
-    const nonce = getNonce(
-      account.publicKey,
-      account.privateKey
-    );
+    const nonce = getNonce(account.publicKey, account.privateKey);
 
     const balanceLatest = await WalletApi.getBalance(
       userAddress,
       erc20Address,
       network,
-      nonce
+      nonce,
     );
 
     const resp = {

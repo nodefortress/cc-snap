@@ -94,7 +94,7 @@ import {
 } from './utils/constants';
 import { UnknownError } from './utils/exceptions';
 // import { getEd25519Deriver } from './utils/keyPair';
-import { getEd25519Deriver } from './utils/snap'
+import { getEd25519Deriver } from './utils/snap';
 import { getTranslator, loadLocale } from './utils/locale';
 import { acquireLock } from './utils/lock';
 import { logger } from './utils/logger';
@@ -111,7 +111,9 @@ logger.logLevel = parseInt(Config.logLevel, 10);
 
 export const signTransactionHash = (txHash, privateKey) => {
   const decodedKey = naclUtil.decodeBase64(privateKey);
-  return naclUtil.encodeBase64(nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey));
+  return naclUtil.encodeBase64(
+    nacl.sign.detached(naclUtil.decodeBase64(txHash), decodedKey),
+  );
 };
 
 export const onRpcRequest: OnRpcRequestHandler = async ({
@@ -147,8 +149,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
 
     // TODO: this can be remove, after state manager is implemented
     const saveMutex = acquireLock();
-
-    
 
     // pre-inserted the default networks and tokens
     await upsertNetwork(CANTON_MAINNET_NETWORK, snap, saveMutex, state);

@@ -25,7 +25,10 @@ const hexToBytes = (h: string): Uint8Array => {
 };
 
 const bytesToHex = (bytes: Uint8Array): string =>
-  '0x' + Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  '0x' +
+  Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 
 /**
  * Drop-in replacement for getBip44Deriver, but using:
@@ -35,16 +38,14 @@ const bytesToHex = (bytes: Uint8Array): string =>
 export async function getEd25519Deriver() {
   console.log('[Canton Snap] getEd25519Deriver()');
   return async (hdIndex: number) => {
-    const path = [
-      'm',
-      "44'",
-      "6767'",
-      "0'",
-      "0'",
-      `${hdIndex}'`,
-    ];
+    const path = ['m', "44'", "6767'", "0'", "0'", `${hdIndex}'`];
 
-    console.log('[Canton Snap] Deriving key for index', hdIndex, 'path', path.join('/'));
+    console.log(
+      '[Canton Snap] Deriving key for index',
+      hdIndex,
+      'path',
+      path.join('/'),
+    );
 
     const node = await snap.request({
       method: 'snap_getBip32Entropy',
@@ -58,14 +59,13 @@ export async function getEd25519Deriver() {
     const pubBytes = await ed.getPublicKey(privBytes);
 
     return {
-      privateKey: privBytes,          // Uint8Array
-      publicKey: pubBytes,            // Uint8Array
+      privateKey: privBytes, // Uint8Array
+      publicKey: pubBytes, // Uint8Array
       path,
       curve: 'ed25519',
     };
   };
 }
-
 
 /**
  * Retrieves a BIP44AddressKeyDeriver object.

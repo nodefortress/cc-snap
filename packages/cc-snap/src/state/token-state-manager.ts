@@ -2,9 +2,7 @@ import { constants } from 'starknet';
 import { assert, min, nonempty, number, string } from 'superstruct';
 
 import type { Cip56Token, SnapState } from '../types/snapState';
-import {
-  CC_MAINNET,
-} from '../utils/constants';
+import { CC_MAINNET } from '../utils/constants';
 import type { IFilter } from './filter';
 import {
   InstrumentAdminFilter as BaseInstrumentAdminFilter,

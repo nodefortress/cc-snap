@@ -88,8 +88,18 @@ export abstract class SnapStateManager<State> {
       );
 
       try {
-        console.log(`SnapStateManager.withTransaction [${this.#transaction.id}]: executing callback`, callback);
-        console.log(`SnapStateManager.withTransaction [${this.#transaction.id}]: executing callback`, this.#transaction.current);
+        console.log(
+          `SnapStateManager.withTransaction [${
+            this.#transaction.id
+          }]: executing callback`,
+          callback,
+        );
+        console.log(
+          `SnapStateManager.withTransaction [${
+            this.#transaction.id
+          }]: executing callback`,
+          this.#transaction.current,
+        );
 
         const result = await callback(this.#transaction.current);
         await this.set(this.#transaction.current);

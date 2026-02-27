@@ -27,7 +27,11 @@ function deepClean(obj: any): any {
   return obj;
 }
 
-function printValueToLines(value: any, indent: number = 0, lines: string[] = []): string[] {
+function printValueToLines(
+  value: any,
+  indent: number = 0,
+  lines: string[] = [],
+): string[] {
   const pad = ' '.repeat(indent);
 
   value = deepClean(value);
@@ -52,14 +56,23 @@ function printValueToLines(value: any, indent: number = 0, lines: string[] = [])
     // Special handling for fieldsList arrays
     if (
       Array.isArray(value.fieldsList) &&
-      value.fieldsList.every((f) => f && f.label && Object.prototype.hasOwnProperty.call(f, 'value'))
+      value.fieldsList.every(
+        (f) => f && f.label && Object.prototype.hasOwnProperty.call(f, 'value'),
+      )
     ) {
       // Some fields (like `extraArgs`) are represented as a *field label* inside fieldsList,
       // so they won't be removed by key-based cleaning.
       value.fieldsList
-        .filter((field) => field && field.label !== 'extraArgs' && field.label !== 'lfVersion')
+        .filter(
+          (field) =>
+            field && field.label !== 'extraArgs' && field.label !== 'lfVersion',
+        )
         .forEach((field) => {
-          if (field && typeof field.value === 'object' && field.value !== null) {
+          if (
+            field &&
+            typeof field.value === 'object' &&
+            field.value !== null
+          ) {
             lines.push(pad + field.label + ':');
             printValueToLines(field.value, indent + 2, lines);
           } else {
@@ -138,9 +151,7 @@ function printValueToLines(value: any, indent: number = 0, lines: string[] = [])
   return lines;
 }
 
-export function formatPreparedTransaction(
-    preparedTx: any,
-): string {
+export function formatPreparedTransaction(preparedTx: any): string {
   const lines = printValueToLines(preparedTx, 0, []);
   return lines.join('\n');
 }
