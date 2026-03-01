@@ -1,5 +1,8 @@
 import { UnauthorizedError } from '@metamask/snaps-sdk';
 
+import { Config } from '../config';
+import { SnapEnv } from './constants';
+
 export enum RpcMethod {
   GetPreferences = 'canton_getPreferences',
   ExtractPublicKey = 'canton_extractPublicKey',
@@ -77,11 +80,12 @@ const walletUIDappPermissions = publicPermissions.concat([
 const publicPermissionsSet = new Set(publicPermissions);
 const walletUIDappPermissionsSet = new Set(walletUIDappPermissions);
 
-const walletUIDappOrigins = [
-  'http://localhost:3000',
-  'https://ccsnap.io',
-  'https://www.ccsnap.io',
-];
+const walletUIDappOrigins = ['https://ccsnap.io', 'https://www.ccsnap.io'];
+
+// Only allow localhost origin in non-production environments
+if (Config.snapEnv !== SnapEnv.Prod) {
+  walletUIDappOrigins.push('http://localhost:3000');
+}
 
 export const originPermissions = new Map<string, Set<string>>([]);
 for (const origin of walletUIDappOrigins) {

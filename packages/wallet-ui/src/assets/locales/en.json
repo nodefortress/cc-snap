@@ -356,10 +356,10 @@
       "message": "Memo (optional)"
     },
     "command": {
-      "message": "Command"  
+      "message": "Command"
     },
     "continue": {
-      "message": "Continue"  
+      "message": "Continue"
     }
   }
 }

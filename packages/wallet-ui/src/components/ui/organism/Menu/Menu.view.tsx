@@ -61,7 +61,11 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
     <Wrapper {...otherProps}>
       <Left>
         {/* <img src={logo} alt="logo" /> */}
-        <img width="50" src="https://nodefortress.io/assets/logo.svg" alt="logo" />
+        <img
+          width="50"
+          src="https://nodefortress.io/assets/logo.svg"
+          alt="logo"
+        />
       </Left>
       <Right>
         <Menu
@@ -176,32 +180,31 @@ export const MenuView = ({ connected, ...otherProps }: IProps) => {
               <Menu.Item>
                 {({ active }) => (
                   <a
-                      href="https://wallet.nodefortress.io/"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                  <div
-                    style={{
-                      padding: '8px 0px',
-                      background: active
-                        ? theme.palette.grey.grey4
-                        : theme.palette.grey.white,
-                      cursor: 'pointer',
-                    }}
+                    href="https://wallet.nodefortress.io/"
+                    target="_blank"
+                    rel="noreferrer"
                   >
-                    <FontAwesomeIcon
-                      icon="info-circle"
-                      color={theme.palette.grey.grey1}
+                    <div
                       style={{
-                        fontSize: '12px',
-                        lineHeight: '12px',
-                        padding: '0px 10px',
+                        padding: '8px 0px',
+                        background: active
+                          ? theme.palette.grey.grey4
+                          : theme.palette.grey.white,
+                        cursor: 'pointer',
                       }}
-                    />
-                    
+                    >
+                      <FontAwesomeIcon
+                        icon="info-circle"
+                        color={theme.palette.grey.grey1}
+                        style={{
+                          fontSize: '12px',
+                          lineHeight: '12px',
+                          padding: '0px 10px',
+                        }}
+                      />
+
                       <MenuItemText>{translate('aboutThisSnap')}</MenuItemText>
-                    
-                  </div>
+                    </div>
                   </a>
                 )}
               </Menu.Item>

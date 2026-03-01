@@ -39,7 +39,10 @@ export const useEstimateFee = (feeToken: FeeToken = FeeToken.CC) => {
 
   const estimateFees = async (feeToken: FeeToken) => {
     // if the balance is 0, we don't need to estimate the fee
-    if (!erc20TokenBalanceSelected.amount || erc20TokenBalanceSelected.amount.lte(0)) {
+    if (
+      !erc20TokenBalanceSelected.amount ||
+      erc20TokenBalanceSelected.amount.lte(0)
+    ) {
       return;
     }
 
@@ -49,11 +52,12 @@ export const useEstimateFee = (feeToken: FeeToken = FeeToken.CC) => {
     // - No cached data or
     // - Cache expired or
     // - Cache does not expired but the estimation result is include deployment fee and the account is deployed, as it means the estimation result is not valid anymore
-    if (!cacheData || expired ) {
+    if (!cacheData || expired) {
       setLoading(true);
       console.log('fetching new fee', feeToken);
       try {
-        const callData = address + ',' + getMinAmountToSpend().toString() + ',0';
+        const callData =
+          address + ',' + getMinAmountToSpend().toString() + ',0';
 
         console.log('estimateFees() callData', callData);
 

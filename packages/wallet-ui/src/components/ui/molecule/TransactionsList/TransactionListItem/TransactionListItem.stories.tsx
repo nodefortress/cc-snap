@@ -37,7 +37,7 @@ const transaction: Transaction = {
   version: 1,
   dataVersion: '2',
   amuletTransferred: '0',
-  balanceChanges: {}
+  balanceChanges: {},
 };
 
 export const FullWidth = () => (

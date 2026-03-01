@@ -12,9 +12,9 @@ import {
 import { WalletMock } from '../wallet.mock.test';
 import { Network, SnapState } from '../../src/types/snapState';
 import {
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
   STARKNET_TESTNET_NETWORK,
-  STARKNET_MAINNET_NETWORK,
+  STARKNET_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
 } from '../../src/utils/constants';
 import { SnapsProvider } from '@metamask/snaps-sdk';
 
@@ -22,9 +22,9 @@ describe('removeNetwork', () => {
   const setupStubs = (
     currentNetwork?: Network,
     defaultNetworks: Network[] = [
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
       STARKNET_TESTNET_NETWORK,
-      STARKNET_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
     ],
   ) => {
     const walletStub = new WalletMock();
@@ -49,8 +49,8 @@ describe('removeNetwork', () => {
     );
 
     expect(state.networks).to.be.eql([
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
-      STARKNET_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
     ]);
   });
 
@@ -64,8 +64,8 @@ describe('removeNetwork', () => {
     );
 
     expect(state.networks).to.be.eql([
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
-      STARKNET_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
     ]);
   });
 
@@ -81,16 +81,16 @@ describe('removeNetwork', () => {
     );
 
     expect(state.networks).to.be.eql([
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
-      STARKNET_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
     ]);
     expect(state.currentNetwork).to.be.eql(undefined);
   });
 
   it('does not set current network to undefined if current network is not equal to target network', async function () {
-    const { walletStub, state } = setupStubs(STARKNET_MAINNET_NETWORK);
+    const { walletStub, state } = setupStubs(CANTON_MAINNET_NETWORK);
 
-    expect(state.currentNetwork).to.be.eql(STARKNET_MAINNET_NETWORK);
+    expect(state.currentNetwork).to.be.eql(CANTON_MAINNET_NETWORK);
 
     await removeNetwork(
       STARKNET_TESTNET_NETWORK,
@@ -99,10 +99,10 @@ describe('removeNetwork', () => {
     );
 
     expect(state.networks).to.be.eql([
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
-      STARKNET_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
     ]);
-    expect(state.currentNetwork).to.be.eql(STARKNET_MAINNET_NETWORK);
+    expect(state.currentNetwork).to.be.eql(CANTON_MAINNET_NETWORK);
   });
 });
 
@@ -120,7 +120,7 @@ describe('getVoyagerUrl', () => {
   });
 
   it('returns Sepolia URL if chain id is Sepolia', () => {
-    expect(getVoyagerUrl(STARKNET_SEPOLIA_TESTNET_NETWORK.chainId)).to.be.equal(
+    expect(getVoyagerUrl(STARKNET_TESTNET_NETWORK.chainId)).to.be.equal(
       'https://sepolia-api.voyager.online/beta',
     );
   });

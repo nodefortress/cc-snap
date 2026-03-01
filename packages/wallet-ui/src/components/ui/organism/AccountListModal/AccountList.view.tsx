@@ -7,7 +7,6 @@ import {
   useAccountVisibility,
 } from 'hooks';
 import { Account } from 'types';
-import { Button } from 'components/ui/atom/Button';
 import { Scrollable } from 'components/ui/atom/Scrollable';
 import {
   HiddenAccountBar,
