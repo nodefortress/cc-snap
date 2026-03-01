@@ -130,7 +130,7 @@ export const walletSlice = createSlice({
         const foundIndex = state.erc20TokenBalances.findIndex(
           (token) =>
             token.instrumentAdmin === payload.instrumentAdmin &&
-            token.chainId === payload.chainId
+            token.chainId === payload.chainId,
         );
 
         console.log('foundIndex', foundIndex);

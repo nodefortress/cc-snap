@@ -54,7 +54,6 @@ export const SendSummaryModalView = ({
   gasFees,
   isEstimatingGas,
 }: Props) => {
-  
   const { address: currentAddress } = useCurrentAccount();
   const erc20TokenBalances = useAppSelector(
     (state) => state.wallet.erc20TokenBalances,
@@ -68,7 +67,8 @@ export const SendSummaryModalView = ({
   const [totalAmount, setTotalAmount] = useState('');
   const [totalAmountUSD, setTotalAmountUSD] = useState('');
   const [totalExceedsBalance, setTotalExceedsBalance] = useState(false);
-  const { sendTransaction, getTransactions, createTransfer } = useStarkNetSnap();
+  const { sendTransaction, getTransactions, createTransfer } =
+    useStarkNetSnap();
   const { translate } = useMultiLanguage();
   const ethToken = erc20TokenBalances[0];
   const feeToken =
@@ -100,7 +100,9 @@ export const SendSummaryModalView = ({
       const amountBN = Big(amount);
       // Combine the transaction amount and fee amount if they are the same token.
       // And verify if the combined amount is not exceeding the total balance.
-      if (erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin) {
+      if (
+        erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin
+      ) {
         const totalAmountBN = gasFeesBN.add(amountBN);
         totalToCheck = totalAmountBN;
         const totalAmount = totalAmountBN.toString();
@@ -158,8 +160,7 @@ export const SendSummaryModalView = ({
         erc20TokenBalanceSelected.id,
       );
       console.log('transfer created:', transfer);
-    }
-    catch (error) {
+    } catch (error) {
       console.error('Error creating transfer:', error);
       toastr.error(translate('errorSendingTransaction'));
       return;
@@ -201,7 +202,9 @@ export const SendSummaryModalView = ({
 
   const totalAmountDisplay = () => {
     if (erc20TokenBalances.length > 0) {
-      if (erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin) {
+      if (
+        erc20TokenBalanceSelected.instrumentAdmin === feeToken.instrumentAdmin
+      ) {
         return totalAmount + ` ${feeToken.symbol}`;
       } else {
         return (
@@ -300,9 +303,7 @@ export const SendSummaryModalView = ({
               Memo
             </PopperTooltip>
           </LeftSummary>
-          <RightSummary>
-            {memo ? memo : '—'}
-          </RightSummary>
+          <RightSummary>{memo ? memo : '—'}</RightSummary>
         </Summary>
       </Modal.Body>
       <Modal.Buttons>

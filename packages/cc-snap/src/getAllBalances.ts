@@ -1,12 +1,9 @@
-import type {
-  ApiParams,
-  GetAllBalancesRequestParams,
-} from './types/snapApi';
+import type { ApiParams, GetAllBalancesRequestParams } from './types/snapApi';
+import { createAccountService } from './utils/factory';
+import { getNonce } from './utils/keyPair';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
-import { createAccountService } from './utils/factory';
-import { getNonce } from './utils/keyPair';
 import { WalletApi } from './wallet/account/walletApi';
 
 /**
@@ -31,35 +28,30 @@ export async function getAllBalances(params: ApiParams) {
     const { userAddress } = requestParamsObj;
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
 
-    logger.log(
-      `getAllBalances:\nuserAddress: ${userAddress}`,
-    );
-    
+    logger.log(`getAllBalances:\nuserAddress: ${userAddress}`);
+
     const accountService = createAccountService(network);
     const account = await accountService.deriveAccountByAddress(userAddress);
 
-    const nonce = getNonce(
-      account.publicKey,
-      account.privateKey
-    );
+    const nonce = getNonce(account.publicKey, account.privateKey);
 
     const balanceLatest = await WalletApi.getAllBalances(
       userAddress,
       network,
-      nonce
+      nonce,
     );
 
     logger.log(`getAllBalances:\nresp: ${toJson(balanceLatest)}`);
 
     return {
-        partyId: balanceLatest.partyId,
-        balances: balanceLatest.balances.map((balance) => {
-          balance.instrument.chainId = requestParamsObj.chainId;
-          return {
-            instrument: balance.instrument,
-            balance: balance.balance.toString(),
-          }
-        }),
+      partyId: balanceLatest.partyId,
+      balances: balanceLatest.balances.map((balance) => {
+        balance.instrument.chainId = requestParamsObj.chainId;
+        return {
+          instrument: balance.instrument,
+          balance: balance.balance.toString(),
+        };
+      }),
     };
   } catch (error) {
     logger.error(`Problem found:`, error);

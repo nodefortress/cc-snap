@@ -12,11 +12,7 @@ import {
   Wrapper,
 } from './TransactionListItem.style';
 
-import {
-  getIcon,
-  TxnType,
-  getNiceDate,
-} from './types';
+import { getIcon, TxnType, getNiceDate } from './types';
 
 import Toastr from 'toastr2';
 
@@ -26,7 +22,10 @@ import { useStarkNetSnap, useMultiLanguage } from 'services';
 import { useCurrentAccount, useCurrentNetwork, useEstimateFee } from 'hooks';
 
 import { Button } from 'components/ui/atom/Button';
-import { Buttons, HeaderButton } from 'components/ui/organism/Header/Header.style';
+import {
+  Buttons,
+  HeaderButton,
+} from 'components/ui/organism/Header/Header.style';
 
 import { AssetQuantity } from 'components/ui/molecule/AssetQuantity';
 
@@ -86,7 +85,7 @@ export const TransferOfferListItem: FC<Props> = ({ offer }) => {
         toastr.error(translate('errorSendingTransaction'));
       });
   };
-  
+
   const rejectOffer = () => {
     console.log('rejectOffer', offer);
 
@@ -167,31 +166,31 @@ export const TransferOfferListItem: FC<Props> = ({ offer }) => {
             )}
             <Buttons>
               {offer.accept && (
-              <HeaderButton
-                onClick={acceptOffer}
-                backgroundTransparent
-                borderVisible
-              >
-                Accept
-              </HeaderButton>
+                <HeaderButton
+                  onClick={acceptOffer}
+                  backgroundTransparent
+                  borderVisible
+                >
+                  Accept
+                </HeaderButton>
               )}
               {offer.reject && (
-              <Button
-                onClick={rejectOffer}
-                backgroundTransparent
-                borderVisible
-              >
-                Reject
-              </Button>
+                <Button
+                  onClick={rejectOffer}
+                  backgroundTransparent
+                  borderVisible
+                >
+                  Reject
+                </Button>
               )}
               {offer.withdraw && (
-              <Button
-                onClick={withdrawOffer}
-                backgroundTransparent
-                borderVisible
-              >
-                Withdraw
-              </Button>
+                <Button
+                  onClick={withdrawOffer}
+                  backgroundTransparent
+                  borderVisible
+                >
+                  Withdraw
+                </Button>
               )}
             </Buttons>
           </Description>

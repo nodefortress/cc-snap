@@ -2,10 +2,10 @@ import type {
   ApiParams,
   GetStoredErc20TokensRequestParams,
 } from './types/snapApi';
+import { PRELOADED_TOKENS } from './utils/constants';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getErc20Tokens, getNetworkFromChainId } from './utils/snapUtils';
-import { PRELOADED_TOKENS } from './utils/constants';
 
 /**
  *
@@ -19,7 +19,7 @@ export async function getStoredErc20Tokens(params: ApiParams) {
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
 
     console.log('getStoredErc20Tokens: network:', network);
-    
+
     const erc20Tokens = getErc20Tokens(state, network.chainId);
     logger.log(`getStoredErc20Tokens: erc20Tokens:\n${toJson(erc20Tokens, 2)}`);
 

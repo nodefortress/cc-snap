@@ -17,7 +17,8 @@ const asset = {
   symbol: 'CC',
   usdPrice: 1000,
   id: 'Amulet',
-  instrumentAdmin: 'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
+  instrumentAdmin:
+    'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
 };
 
 export const Default = () => (
