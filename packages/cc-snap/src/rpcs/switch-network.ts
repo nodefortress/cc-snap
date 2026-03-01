@@ -35,7 +35,7 @@ export class SwitchNetworkRpc extends RpcController<
    * It will show a confirmation dialog to the user before switching a network.
    *
    * @param params - The parameters of the request.
-   * @param [params.enableAuthorize] - Optional, a flag to enable or display the confirmation dialog to the user.
+   * @param [params.enableAuthorize] - Deprecated. Confirmation dialog is always shown for security.
    * @param params.chainId - The chain id of the network to switch.
    * @returns the response of the switching a network in boolean.
    * @throws {UserRejectedRequestError} If the user rejects the request.
@@ -48,7 +48,7 @@ export class SwitchNetworkRpc extends RpcController<
   protected async handleRequest(
     params: SwitchNetworkParams,
   ): Promise<SwitchNetworkResponse> {
-    const { enableAuthorize, chainId } = params;
+    const { chainId } = params;
     const networkStateMgr = new NetworkStateManager();
 
     // Using transactional state interaction to ensure that the state is updated atomically
@@ -73,10 +73,8 @@ export class SwitchNetworkRpc extends RpcController<
         throw new InvalidNetworkError() as unknown as Error;
       }
 
+      // Confirmation dialog is always shown for security reasons
       if (
-        // Get Starknet expected show the confirm dialog, while the companion doesnt needed,
-        // therefore, `enableAuthorize` is to enable/disable the confirmation
-        enableAuthorize &&
         !(await renderSwitchNetworkUI({
           name: network.name,
           chainId: network.chainId,

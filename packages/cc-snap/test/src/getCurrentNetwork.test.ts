@@ -4,8 +4,8 @@ import sinonChai from 'sinon-chai';
 import { WalletMock } from '../wallet.mock.test';
 import { SnapState } from '../../src/types/snapState';
 import {
-  STARKNET_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
+  STARKNET_TESTNET_NETWORK,
 } from '../../src/utils/constants';
 import { getCurrentNetwork } from '../../src/getCurrentNetwork';
 import { Mutex } from 'async-mutex';
@@ -19,9 +19,9 @@ describe('Test function: getStoredNetworks', function () {
   const state: SnapState = {
     accContracts: [],
     erc20Tokens: [],
-    networks: [STARKNET_MAINNET_NETWORK, STARKNET_SEPOLIA_TESTNET_NETWORK],
+    networks: [CANTON_MAINNET_NETWORK, STARKNET_TESTNET_NETWORK],
     transactions: [],
-    currentNetwork: STARKNET_MAINNET_NETWORK,
+    currentNetwork: CANTON_MAINNET_NETWORK,
   };
   const apiParams: ApiParams = {
     state,
@@ -44,13 +44,13 @@ describe('Test function: getStoredNetworks', function () {
   it('should get the current network correctly', async function () {
     const result = await getCurrentNetwork(apiParams);
     expect(stateStub).not.to.have.been.called;
-    expect(result).to.be.eql(STARKNET_MAINNET_NETWORK);
+    expect(result).to.be.eql(CANTON_MAINNET_NETWORK);
   });
 
-  it('should get STARKNET_MAINNET_NETWORK if current network is undefined', async function () {
+  it('should get CANTON_MAINNET_NETWORK if current network is undefined', async function () {
     state.currentNetwork = undefined;
     const result = await getCurrentNetwork(apiParams);
     expect(stateStub).not.to.have.been.called;
-    expect(result).to.be.eql(STARKNET_MAINNET_NETWORK);
+    expect(result).to.be.eql(CANTON_MAINNET_NETWORK);
   });
 });
