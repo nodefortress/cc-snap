@@ -4,13 +4,15 @@ import { Account, FeeToken } from 'types';
 // TODO: Importing directly from constants when upgrading to starknet.js v6
 export const SEPOLIA_CHAINID = '0x534e5f5345504f4c4941';
 
-export const ETH_TOKEN_ADDR = 'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc';
+export const ETH_TOKEN_ADDR =
+  'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc';
 
 export const TOKENS: any = {
   [constants.StarknetChainId.SN_MAIN]: {
-    'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc': {
-      coingeckoId: 'canton-network',
-    },
+    'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc':
+      {
+        coingeckoId: 'canton-network',
+      },
     '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d': {
       coingeckoId: 'starknet',
     },

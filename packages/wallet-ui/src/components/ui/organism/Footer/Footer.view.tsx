@@ -5,11 +5,9 @@ import {
   Wrapper,
   TandCWrapper,
   TandCLink,
-  CopyText,
 } from './Footer.style';
 
 export const FooterView = () => {
-  const currentYr = new Date().getFullYear();
   const { translate } = useMultiLanguage();
 
   return (
@@ -20,10 +18,16 @@ export const FooterView = () => {
 
         <TandCWrapper>
           {/* <CopyText>&copy;{currentYr} NodeFortress</CopyText> */}
-          <TandCLink href="https://wallet.nodefortress.io/terms-of-use.html" target="_blank">
+          <TandCLink
+            href="https://wallet.nodefortress.io/terms-of-use.html"
+            target="_blank"
+          >
             {translate('termsOfUse')}
           </TandCLink>
-          <TandCLink href="https://wallet.nodefortress.io/privacy-policy.html" target="_blank">
+          <TandCLink
+            href="https://wallet.nodefortress.io/privacy-policy.html"
+            target="_blank"
+          >
             {translate('privacyPolicy')}
           </TandCLink>
         </TandCWrapper>

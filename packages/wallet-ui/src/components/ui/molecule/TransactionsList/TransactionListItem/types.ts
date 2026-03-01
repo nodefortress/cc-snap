@@ -72,10 +72,7 @@ export const getTxnType = (
   }
 };
 
-export const getNiceDate = (
-  date: Date,
-  language: string,
-): string => {
+export const getNiceDate = (date: Date, language: string): string => {
   let localeDate;
   switch (language) {
     case 'fr':
@@ -150,7 +147,7 @@ export const getTxnValues = (
   decimals: number = 18,
   toUsdRate: number = 0,
   tokenAddress: string,
-  walletAddress: string
+  walletAddress: string,
 ) => {
   let txnValue = '0';
   let txnUsdValue = '0';
@@ -158,29 +155,31 @@ export const getTxnValues = (
   //   transaction.accountCalls &&
   //   transaction.accountCalls[tokenAddress] !== undefined
   // ) {
-    // txnValue = ethers.utils.formatUnits(
-    //   // A transaction can have multiple contract calls with the same tokenAddress.
-    //   // Hence, it is necessary to sum the amount of all contract calls with the same tokenAddress.
-    //   transaction.accountCalls[tokenAddress].reduce((acc, call) => {
-    //     // When the contract function is `transfer`,
-    //     // there is a amount representing the transfer value of that contract call.
-    //     if (call.contractFuncName === ContractFuncName.Transfer) {
-    //       const value = BigInt(call.amount || '0');
-    //       acc += value;
-    //     }
-    //     return acc;
-    //   }, BigInt(0)),
-    //   decimals,
-    // );
+  // txnValue = ethers.utils.formatUnits(
+  //   // A transaction can have multiple contract calls with the same tokenAddress.
+  //   // Hence, it is necessary to sum the amount of all contract calls with the same tokenAddress.
+  //   transaction.accountCalls[tokenAddress].reduce((acc, call) => {
+  //     // When the contract function is `transfer`,
+  //     // there is a amount representing the transfer value of that contract call.
+  //     if (call.contractFuncName === ContractFuncName.Transfer) {
+  //       const value = BigInt(call.amount || '0');
+  //       acc += value;
+  //     }
+  //     return acc;
+  //   }, BigInt(0)),
+  //   decimals,
+  // );
   // }
   console.log('getTxnValues transaction', transaction);
-  
+
   txnValue = '0';
 
   if (
-    transaction.balanceChanges !== null && 
-    transaction.balanceChanges.byParty[walletAddress] !== undefined) {
-    txnValue = transaction.balanceChanges.byParty[walletAddress].unlockedBalanceChange;
+    transaction.balanceChanges !== null &&
+    transaction.balanceChanges.byParty[walletAddress] !== undefined
+  ) {
+    txnValue =
+      transaction.balanceChanges.byParty[walletAddress].unlockedBalanceChange;
   }
 
   console.log('txnValue', txnValue);

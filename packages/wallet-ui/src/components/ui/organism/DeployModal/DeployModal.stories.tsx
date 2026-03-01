@@ -8,7 +8,9 @@ export default {
   component: DeployModalView,
 } as Meta;
 
-export const ContentOnly = () => <DeployModalView address="xxxxxx" addressIndex={0} />;
+export const ContentOnly = () => (
+  <DeployModalView address="xxxxxx" addressIndex={0} />
+);
 
 export const WithModal = () => {
   let [isOpen, setIsOpen] = useState(false);
