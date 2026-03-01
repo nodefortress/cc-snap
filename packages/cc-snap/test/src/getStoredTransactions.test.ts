@@ -4,8 +4,8 @@ import sinonChai from 'sinon-chai';
 import { WalletMock } from '../wallet.mock.test';
 import { SnapState, VoyagerTransactionType } from '../../src/types/snapState';
 import {
-  STARKNET_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
+  STARKNET_TESTNET_NETWORK,
 } from '../../src/utils/constants';
 import { getStoredTransactions } from '../../src/getStoredTransactions';
 import {
@@ -32,8 +32,8 @@ describe('Test function: getStoredTransactions', function () {
     accContracts: [],
     erc20Tokens: [],
     networks: [
-      STARKNET_MAINNET_NETWORK,
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
       invalidNetwork,
     ],
     transactions: [txn1, txn2, txn3, createAccountProxyTxn, initAccountTxn],
@@ -56,7 +56,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of SN_SEPOLIA correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
     const result = await getStoredTransactions(apiParams);
@@ -77,7 +77,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of mainnet from a specific sender correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
       senderAddress:
         '0x6f60fca373d9e1e8ea878e5d5add68ef7cb52b5d1f0a8e825e72fcf9811e139',
     };
@@ -90,7 +90,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of mainnet from another specific sender correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
       senderAddress:
         '0x7ec3edbb88ce9d4d1ed62ccee34cf46a405bd15be0409ac9a23ffc1f36e190c',
     };
@@ -103,7 +103,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of mainnet of a specific contract correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
       contractAddress:
         '0x06a09ccb1caaecf3d9683efe335a667b2169a409d19c589ba1eb771cd210af75',
     };
@@ -116,7 +116,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of mainnet of a specific contract and time range correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
       contractAddress:
         '0x06a09ccb1caaecf3d9683efe335a667b2169a409d19c589ba1eb771cd210af75',
       txnsInLastNumOfDays: 2,
@@ -130,7 +130,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored transactions of mainnet of a specific contract, sender address, and time range correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
       contractAddress:
         '0x06a09ccb1caaecf3d9683efe335a667b2169a409d19c589ba1eb771cd210af75',
       senderAddress:
@@ -146,7 +146,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should not get any stored transactions of SN_SEPOLIA of an unfound sender address correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
       contractAddress:
         '0x07394cbe418daa16e42b87ba67372d4ab4a5df0b05c6e554d158458ce245bc10',
       senderAddress:
@@ -161,7 +161,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored DEPLOY transactions of SN_SEPOLIA correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
       txnType: VoyagerTransactionType.DEPLOY,
     };
     apiParams.requestParams = requestObject;
@@ -173,7 +173,7 @@ describe('Test function: getStoredTransactions', function () {
 
   it('should get the stored INVOKE transactions of SN_SEPOLIA correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
       txnType: VoyagerTransactionType.INVOKE,
     };
     apiParams.requestParams = requestObject;
@@ -186,7 +186,7 @@ describe('Test function: getStoredTransactions', function () {
   it('should throw error if getTransactions failed', async function () {
     sandbox.stub(snapUtils, 'getTransactions').throws(new Error());
     const requestObject: GetStoredTransactionsRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
       txnType: VoyagerTransactionType.INVOKE,
     };
     apiParams.requestParams = requestObject;

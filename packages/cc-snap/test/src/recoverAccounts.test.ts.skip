@@ -6,8 +6,8 @@ import * as utils from '../../src/utils/starknetUtils';
 import * as snapUtils from '../../src/utils/snapUtils';
 import { SnapState } from '../../src/types/snapState';
 import {
-  STARKNET_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
+  STARKNET_TESTNET_NETWORK,
 } from '../../src/utils/constants';
 import {
   createAccountProxyTxn,
@@ -37,8 +37,8 @@ describe('Test function: recoverAccounts', function () {
     accContracts: [],
     erc20Tokens: [],
     networks: [
-      STARKNET_MAINNET_NETWORK,
-      STARKNET_SEPOLIA_TESTNET_NETWORK,
+      CANTON_MAINNET_NETWORK,
+      STARKNET_TESTNET_NETWORK,
       INVALID_NETWORK,
     ],
     transactions: [],
@@ -66,8 +66,8 @@ describe('Test function: recoverAccounts', function () {
       accContracts: [],
       erc20Tokens: [],
       networks: [
-        STARKNET_SEPOLIA_TESTNET_NETWORK,
-        STARKNET_MAINNET_NETWORK,
+        STARKNET_TESTNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
         INVALID_NETWORK,
       ],
       transactions: [],
@@ -105,7 +105,7 @@ describe('Test function: recoverAccounts', function () {
       startScanIndex: 0,
       maxScanned,
       maxMissed,
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
 
@@ -205,7 +205,7 @@ describe('Test function: recoverAccounts', function () {
       startScanIndex: 0,
       maxScanned,
       maxMissed,
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
 
@@ -255,7 +255,7 @@ describe('Test function: recoverAccounts', function () {
       startScanIndex: 0,
       maxScanned,
       maxMissed,
-      chainId: STARKNET_MAINNET_NETWORK.chainId,
+      chainId: CANTON_MAINNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
 
