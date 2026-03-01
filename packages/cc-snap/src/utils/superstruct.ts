@@ -187,24 +187,6 @@ export const V3TransactionDetailStruct = object({
   feeDataAvailabilityMode: optional(EDataModeStruct),
 });
 
-// The declare transaction details struct does not using union to have more relax validation as starknet.js
-export const DeclareSignDetailsStruct = assign(
-  object({
-    nonce: optional(NumberStringStruct),
-    maxFee: optional(NumberStringStruct),
-  }),
-  V3TransactionDetailStruct,
-  // Only restrict some required parameters for the declare transaction
-  object({
-    // TODO: classHash should be a hex string
-    classHash: nonempty(string()),
-    // TODO: compiledClassHash should be a hex string
-    compiledClassHash: optional(string()),
-    senderAddress: AddressStruct,
-    chainId: ChainIdStruct,
-    version: TxVersionStruct,
-  }),
-);
 
 export const AccountNameStruct = refine(
   string(),
