@@ -59,7 +59,7 @@ export class SignMessageRpc extends AccountRpcController<
    * @param params - The parameters of the request.
    * @param params.address - The address of the signer.
    * @param params.typedDataMessage - The Starknet type data message to sign.
-   * @param [params.enableAuthorize] - Optional, a flag to enable or display the confirmation dialog to the user.
+   * @param [params.enableAuthorize] - Deprecated. Confirmation dialog is always shown for security.
    * @param params.chainId - The chain id of the network.
    * @returns the signature of the message in string array.
    */
@@ -70,11 +70,9 @@ export class SignMessageRpc extends AccountRpcController<
   protected async handleRequest(
     params: SignMessageParams,
   ): Promise<SignMessageResponse> {
-    const { enableAuthorize, typedDataMessage, address } = params;
+    const { typedDataMessage, address } = params;
+    // Confirmation dialog is always shown for security reasons
     if (
-      // Get Starknet expected not to show the confirm dialog, therefore, `enableAuthorize` will set to false to bypass the confirmation
-      // TODO: enableAuthorize should set default to true
-      enableAuthorize &&
       !(await renderSignMessageUI({
         address,
         typedDataMessage,

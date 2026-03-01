@@ -1,16 +1,9 @@
-import nacl from 'tweetnacl';
-import naclUtil from 'tweetnacl-util';
-
 import {
   hashPreparedTransaction,
   decodePreparedTransaction,
 } from '@canton-network/core-tx-visualizer';
-
-import { signTransactionHash } from './keyPair';
-import { WalletApi } from '../wallet/account/walletApi';
-
-import { heading, panel, DialogType } from '@metamask/snaps-sdk';
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
+import { heading, panel, DialogType } from '@metamask/snaps-sdk';
 import type {
   TypedData,
   Call,
@@ -51,6 +44,8 @@ import {
   stark,
   TransactionType as StarknetTransactionType,
 } from 'starknet';
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
 
 import {
   FeeTokenUnit,
@@ -72,6 +67,7 @@ import type {
   VoyagerTransactions,
   VoyagerTransactionItem,
 } from '../types/voyager';
+import { WalletApi } from '../wallet/account/walletApi';
 import {
   PROXY_CONTRACT_HASH,
   TRANSFER_SELECTOR_HEX,
@@ -87,7 +83,7 @@ import {
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { ConsolidateFees } from './fee';
 import { hexToString } from './formatter-utils';
-import { getAddressKey } from './keyPair';
+import { signTransactionHash, getAddressKey } from './keyPair';
 import { logger } from './logger';
 import { isEnableRPCV8, getRPCUrl } from './rpc-provider';
 import { toJson } from './serializer';
@@ -748,7 +744,9 @@ export const getNextAddressIndex = (
     (acc) => acc.derivationPath === derivationPath && acc.addressIndex >= 0,
   );
 
-  const uninitializedAccount = accounts.find((acc) => acc.isDeployed === false);
+  const uninitializedAccount = accounts.find(
+    (acc) => acc.isDeployed === false,
+  );
 
   logger.log(
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
@@ -944,7 +942,7 @@ export const getKeysFromAddressIndex = async (
   let addressIndex = index;
 
   console.log('getKeysFromAddressIndex() addressIndex', addressIndex);
-
+  
   if (addressIndex === undefined || isNaN(addressIndex) || addressIndex < 0) {
     addressIndex = getNextAddressIndex(chainId, state, keyDeriver.path);
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions

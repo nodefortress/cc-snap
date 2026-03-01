@@ -1,9 +1,9 @@
 import type { ApiParams, GetAllBalancesRequestParams } from './types/snapApi';
+import { createAccountService } from './utils/factory';
+import { getNonce } from './utils/keyPair';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
-import { createAccountService } from './utils/factory';
-import { getNonce } from './utils/keyPair';
 import { WalletApi } from './wallet/account/walletApi';
 
 /**

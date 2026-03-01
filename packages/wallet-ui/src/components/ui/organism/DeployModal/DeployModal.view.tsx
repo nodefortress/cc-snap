@@ -37,7 +37,13 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
 
   const onDeploy = async () => {
     try {
-      const resp = await deployAccount(address, '0', chainId, addressIndex, inviteCode);
+      const resp = await deployAccount(
+        address,
+        '0',
+        chainId,
+        addressIndex,
+        inviteCode,
+      );
 
       console.log('onDeploy() resp', resp);
 
@@ -87,8 +93,20 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
                 onChange={onInviteCodeChange}
               />
               <br />
-              <small>An invite code is necessary while the network is  limiting the number of parties onboarded. <a target='_blank' href='https://wallet.nodefortress.io/'>Click here</a> for more information.</small>
-              <br /><br />
+              <small>
+                An invite code is necessary while the network is limiting the
+                number of parties onboarded.{' '}
+                <a
+                  target="_blank"
+                  rel="noreferrer"
+                  href="https://wallet.nodefortress.io/"
+                >
+                  Click here
+                </a>{' '}
+                for more information.
+              </small>
+              <br />
+              <br />
               <br />
               {translate('deploymentNecessaryToProceedPart1')} <br />
               <br />

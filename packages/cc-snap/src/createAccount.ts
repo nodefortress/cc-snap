@@ -1,6 +1,3 @@
-import nacl from 'tweetnacl';
-import naclUtil from 'tweetnacl-util';
-
 import {
   decodeTopologyTransaction,
   decodePreparedTransaction,
@@ -8,14 +5,16 @@ import {
   computeMultiHashForTopology,
   hashPreparedTransaction,
 } from '@canton-network/core-tx-visualizer';
-
 import { heading, panel, DialogType } from '@metamask/snaps-sdk';
+import nacl from 'tweetnacl';
+import naclUtil from 'tweetnacl-util';
 
 import type {
   ApiParamsWithKeyDeriver,
   CreateAccountRequestParams,
 } from './types/snapApi';
 import type { AccContract } from './types/snapState';
+import { signTransactionHash, getNonce } from './utils/keyPair';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import {
@@ -26,8 +25,11 @@ import {
 } from './utils/snapUtils';
 import { getKeysFromAddressIndex } from './utils/starknetUtils';
 import { WalletApi } from './wallet/account/walletApi';
-import { signTransactionHash, getNonce } from './utils/keyPair';
 
+/**
+ *
+ * @param preparedTransactions
+ */
 async function computeTopologyTxHash(preparedTransactions) {
   let normalized = [];
   if (typeof preparedTransactions[0] === 'string') {
@@ -36,13 +38,20 @@ async function computeTopologyTxHash(preparedTransactions) {
     normalized = preparedTransactions;
   }
   const rawHashes = await Promise.all(
-    normalized.map((tx) => computeSha256CantonHash(11, tx)),
+    normalized.map(async (tx) => computeSha256CantonHash(11, tx)),
   );
   const combinedHashes = await computeMultiHashForTopology(rawHashes);
   const computedHash = await computeSha256CantonHash(55, combinedHashes);
   return Buffer.from(computedHash).toString('base64');
 }
 
+/**
+ *
+ * @param partyId
+ * @param publicKey
+ * @param privateKey
+ * @param network
+ */
 async function preapproveTransfers(
   partyId: string,
   publicKey: string,
@@ -109,11 +118,17 @@ async function preapproveTransfers(
     );
 
     return preapproveResp;
-  } else {
-    throw new Error('User rejected the transaction');
   }
+  throw new Error('User rejected the transaction');
 }
 
+/**
+ *
+ * @param partyId
+ * @param publicKey
+ * @param privateKey
+ * @param network
+ */
 async function createMergeDelegation(
   partyId: string,
   publicKey: string,
@@ -182,9 +197,8 @@ async function createMergeDelegation(
     console.log('createMergeDelegation() response', response);
 
     return response;
-  } else {
-    throw new Error('User rejected the transaction');
   }
+  throw new Error('User rejected the transaction');
 }
 
 /**
@@ -212,7 +226,7 @@ export async function createAccount(
     console.log('network', network);
     const deploy = Boolean(requestParamsObj.deploy);
     console.log('deploy', deploy);
-    const inviteCode = requestParamsObj.inviteCode;
+    const { inviteCode } = requestParamsObj;
     console.log('inviteCode', inviteCode);
 
     const account = await getKeysFromAddressIndex(
@@ -304,7 +318,7 @@ export async function createAccount(
       }
     }
 
-    let transferPreapproved = party.transferPreapproved;
+    let { transferPreapproved } = party;
     let preapproveResp;
     let updatedParty;
     let response = {
@@ -330,7 +344,7 @@ export async function createAccount(
       transferPreapproved = updatedParty.transferPreapproved;
     }
 
-    let mergeDelegationCreated = party.mergeDelegationCreated;
+    let { mergeDelegationCreated } = party;
     let mergeDelegationResponse;
 
     while (!mergeDelegationCreated) {

@@ -139,7 +139,7 @@ export class ExecuteTxnRpc extends AccountRpcController<
     await this.saveDataToState({
       txnHashForExecute,
       address,
-      command: command,
+      command,
     });
 
     console.log('Data saved...');

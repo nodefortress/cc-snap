@@ -1,17 +1,19 @@
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import { getBIP44AddressKeyDeriver } from '@metamask/key-tree';
+import * as ed from '@noble/ed25519';
 import { utils } from 'ethers';
 import { number, ec } from 'starknet_v4.22.0';
-import * as ed from '@noble/ed25519';
-
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
 const hexToBytes = (h) => {
-  if (h.startsWith('0x')) h = h.slice(2);
+  if (h.startsWith('0x')) {
+    h = h.slice(2);
+  }
   const out = new Uint8Array(h.length / 2);
-  for (let i = 0; i < out.length; i++)
+  for (let i = 0; i < out.length; i++) {
     out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  }
   return out;
 };
 

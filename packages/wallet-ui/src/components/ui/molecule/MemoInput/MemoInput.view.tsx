@@ -1,11 +1,17 @@
-import { InputHTMLAttributes, useRef, useState, useEffect, ChangeEvent } from 'react';
+import {
+  InputHTMLAttributes,
+  useRef,
+  useState,
+  useEffect,
+  ChangeEvent,
+} from 'react';
 import { Label } from '../../atom/Label';
 import {
   Input,
   InputContainer,
   RowWrapper,
   Wrapper,
-  Left
+  Left,
 } from './MemoInput.style';
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {

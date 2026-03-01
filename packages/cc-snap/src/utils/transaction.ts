@@ -136,6 +136,7 @@ export function isFundTransferEntrypoint(entrypoint: string): boolean {
  * @param params.maxFee - The max fee.
  * @param params.calls - The array of `Call` object.
  * @param params.txnVersion - The transaction version.
+ * @param params.command
  * @returns The new transaction object.
  */
 export function newInvokeTransaction({
@@ -150,7 +151,7 @@ export function newInvokeTransaction({
   command: any;
 }): V2Transaction {
   return {
-    txnHash: txnHash,
+    txnHash,
     txnType: TransactionType.INVOKE,
     chainId,
     senderAddress,

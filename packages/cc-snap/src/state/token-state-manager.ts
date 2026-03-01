@@ -85,6 +85,8 @@ export class TokenStateManager extends StateManager<Cip56Token> {
    * @param param - The param object.
    * @param param.address - The contract address of the Cip56Token to search for.
    * @param param.chainId - The chainId of the Cip56Token to search for.
+   * @param param.instrumentAdmin
+   * @param param.id
    * @param [state] - The optional SnapState object.
    * @returns A Promise that resolves with the Cip56Token object if found, or null if not found.
    */
@@ -191,7 +193,7 @@ export class TokenStateManager extends StateManager<Cip56Token> {
     return await this.getToken(
       {
         instrumentAdmin: address,
-        chainId: chainId,
+        chainId,
         id: 'Amulet',
       },
       state,

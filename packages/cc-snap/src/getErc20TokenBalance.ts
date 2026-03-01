@@ -3,12 +3,12 @@ import type {
   GetErc20TokenBalanceRequestParams,
 } from './types/snapApi';
 import { BlockIdentifierEnum } from './utils/constants';
+import { createAccountService } from './utils/factory';
+import { getNonce } from './utils/keyPair';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getNetworkFromChainId } from './utils/snapUtils';
-import { createAccountService } from './utils/factory';
 import { WalletApi } from './wallet/account/walletApi';
-import { getNonce } from './utils/keyPair';
 
 /**
  *

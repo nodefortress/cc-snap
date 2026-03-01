@@ -42,13 +42,15 @@ export const TransactionListItemView = ({ transaction }: Props) => {
   const [txnUsdValue, setTxnUsdValue] = useState('0.00');
   const tokenAddress = erc20TokenBalanceSelected.instrumentAdmin;
 
-  const walletAddress =  useAppSelector((state) => state.wallet.currentAccount.address);
+  const walletAddress = useAppSelector(
+    (state) => state.wallet.currentAccount.address,
+  );
 
   useEffect(() => {
     const fetchData = async () => {
       // Find the matching token
-      const foundToken = erc20TokenBalances.find((token) =>
-        token.instrumentAdmin === ETH_TOKEN_ADDR
+      const foundToken = erc20TokenBalances.find(
+        (token) => token.instrumentAdmin === ETH_TOKEN_ADDR,
       );
       console.log('foundToken', foundToken);
       if (foundToken) {
@@ -57,7 +59,7 @@ export const TransactionListItemView = ({ transaction }: Props) => {
           foundToken.decimals,
           foundToken.usdPrice,
           tokenAddress,
-          walletAddress
+          walletAddress,
         );
         console.log('txnValues', txnValues);
         setTxnValue(txnValues.txnValue);
@@ -97,13 +99,11 @@ export const TransactionListItemView = ({ transaction }: Props) => {
       </Left>
       <Middle>{txnToFromLabel} </Middle>
       <Right>
-        
-          <AssetQuantity
-            currency={currencySymbol}
-            currencyValue={txnValue}
-            USDValue={txnUsdValue}
-          />
-        
+        <AssetQuantity
+          currency={currencySymbol}
+          currencyValue={txnValue}
+          USDValue={txnUsdValue}
+        />
       </Right>
     </Wrapper>
   );

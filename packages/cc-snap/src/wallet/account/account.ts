@@ -1,11 +1,10 @@
 import { sha256 } from '@noble/hashes/sha256';
 
+import { Config } from '../../config';
 import type { AccContract, AccountMetaData } from '../../types/snapState';
 import { getDefaultAccountName } from '../../utils/account';
-import { Config } from '../../config';
-
-import { WalletApi } from './walletApi';
 import { getNonce } from '../../utils/keyPair';
+import { WalletApi } from './walletApi';
 
 export const DefaultAccountMetaData: AccountMetaData = {
   accountName: getDefaultAccountName(0),
@@ -13,12 +12,20 @@ export const DefaultAccountMetaData: AccountMetaData = {
 
 // --- utils ---
 
+/**
+ *
+ * @param bytes
+ */
 function bytesToHex(bytes: Uint8Array): string {
   return Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
 
+/**
+ *
+ * @param b64
+ */
 function base64ToBytes(b64: string): Uint8Array {
   // Snaps run in a browser-like env, so atob is available.
   const bin = atob(b64);
@@ -29,8 +36,14 @@ function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
+/**
+ *
+ * @param hex
+ */
 function hexToBytes(hex: string): Uint8Array {
-  if (hex.startsWith('0x')) hex = hex.slice(2);
+  if (hex.startsWith('0x')) {
+    hex = hex.slice(2);
+  }
   if (hex.length % 2 !== 0) {
     throw new Error(`Invalid hex string length: ${hex.length}`);
   }
@@ -42,6 +55,11 @@ function hexToBytes(hex: string): Uint8Array {
 }
 
 // prefix a 32-bit big-endian int to a byte array
+/**
+ *
+ * @param value
+ * @param bytes
+ */
 function prefixedInt(value: number, bytes: Uint8Array): Uint8Array {
   const out = new Uint8Array(4 + bytes.length);
   out[0] = (value >>> 24) & 0xff;
@@ -59,6 +77,10 @@ function prefixedInt(value: number, bytes: Uint8Array): Uint8Array {
 // - base64 string (with '=' padding)
 // - 0x-prefixed or bare hex
 // - Uint8Array
+/**
+ *
+ * @param pub
+ */
 function normalizeEd25519PublicKey(pub: string | Uint8Array): Uint8Array {
   if (pub instanceof Uint8Array) {
     return pub;
@@ -78,6 +100,10 @@ function normalizeEd25519PublicKey(pub: string | Uint8Array): Uint8Array {
   return hexToBytes(pub);
 }
 
+/**
+ *
+ * @param publicKey
+ */
 function signingPublicKeyFromEd25519(publicKey: string | Uint8Array): {
   format: number;
   publicKey: Uint8Array;
@@ -95,6 +121,11 @@ function signingPublicKeyFromEd25519(publicKey: string | Uint8Array): {
 }
 
 // Canton hash: sha256 over [u32(purpose) || bytes], then multihash prefix 0x12 0x20, hex-encoded
+/**
+ *
+ * @param purpose
+ * @param bytes
+ */
 function computeSha256CantonHash(purpose: number, bytes: Uint8Array): string {
   const hashInput = prefixedInt(purpose, bytes);
   const hash = sha256(hashInput); // Uint8Array(32)
@@ -106,6 +137,10 @@ function computeSha256CantonHash(purpose: number, bytes: Uint8Array): string {
 }
 
 // publicKey: base64, hex, Uint8Array, or { publicKey: Uint8Array, ... }
+/**
+ *
+ * @param publicKey
+ */
 export function createPartyIdFromKey(
   publicKey: string | Uint8Array | { publicKey: Uint8Array | string },
 ): string {
@@ -132,7 +167,7 @@ export function createPartyIdFromKey(
   const hashPurpose = 12; // PublicKeyFingerprint
   const hash = computeSha256CantonHash(hashPurpose, keyObj.publicKey);
 
-  return Config.partyHint + '::' + hash;
+  return `${Config.partyHint}::${hash}`;
 }
 
 /**

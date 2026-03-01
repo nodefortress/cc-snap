@@ -5,6 +5,7 @@ export abstract class WalletApi {
    * Get the party information.
    *
    * @param [partyId] - The party ID/
+   * @param nonce
    * @returns A promise that resolves with the party information.
    */
   static async getParty(partyId: string, nonce): Promise<any> {
@@ -25,6 +26,7 @@ export abstract class WalletApi {
    * Determines whether the account is deployed.
    *
    * @param [partyId] - The party ID to check.
+   * @param nonce
    * @returns A promise that resolves true if the account is deployed, false otherwise.
    */
   static async isDeployed(partyId: string, nonce): Promise<boolean> {
@@ -51,6 +53,8 @@ export abstract class WalletApi {
    * Ask the participant to prepare the account deployment transaction.
    *
    * @param [publicKey] - The account public key.
+   * @param inviteCode
+   * @param nonce
    * @returns A promise that resolves when the preparation is done.
    */
   static async prepareParty(
@@ -79,6 +83,7 @@ export abstract class WalletApi {
    *
    * @param [signedHash] - The signed hash.
    * @param [preparedParty] - The prepared party response previously returned by the participant.
+   * @param inviteCode
    * @returns A promise that resolves when the preparation is done.
    */
   static async allocateParty(
@@ -103,6 +108,7 @@ export abstract class WalletApi {
    * Prepare preapproval command.
    *
    * @param [partyId] - The party ID.
+   * @param nonce
    * @returns A promise that resolves when the preparation is done.
    */
   static async preapproveTransfers(partyId: string, nonce): Promise<any> {
@@ -129,6 +135,7 @@ export abstract class WalletApi {
    * Prepare merge delegation command.
    *
    * @param [partyId] - The party ID.
+   * @param nonce
    * @returns A promise that resolves when the preparation is done.
    */
   static async createMergeDelegation(partyId: string, nonce): Promise<any> {
@@ -184,7 +191,9 @@ export abstract class WalletApi {
    *
    * @param [partyId] - The party ID.
    * @param [instrumentAdmin] - The instrument admin party ID.
+   * @param instrumentadmin
    * @param [network] - The network.
+   * @param nonce
    * @returns A promise that resolves with the token balance.
    */
   static async getBalance(
@@ -215,6 +224,7 @@ export abstract class WalletApi {
    *
    * @param [partyId] - The party ID.
    * @param [network] - The network.
+   * @param nonce
    * @returns A promise that resolves with the token balance.
    */
   static async getAllBalances(partyId: string, network, nonce): Promise<any> {
@@ -271,6 +281,9 @@ export abstract class WalletApi {
    * @param [recipient] - The recipient.
    * @param [amount] - The amount.
    * @param [memo] - The memo.
+   * @param instrumentAdmin
+   * @param instrumentId
+   * @param nonce
    * @returns A promise that resolves with the token balance.
    */
   static async createTransfer(
@@ -309,6 +322,7 @@ export abstract class WalletApi {
    * Get CIP-56 offers.
    *
    * @param [partyId] - The party ID.
+   * @param nonce
    * @returns A promise that resolves with the token balance.
    */
   static async getOffers(partyId: string, nonce): Promise<any> {

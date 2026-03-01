@@ -5,10 +5,13 @@ import { Transaction, TransferOffer } from 'types';
 import {
   defaultAccount,
   TRANSACTIONS_REFRESH_FREQUENCY,
-  OFFERS_REFRESH_FREQUENCY
+  OFFERS_REFRESH_FREQUENCY,
 } from 'utils/constants';
 import { IListProps } from '../List/List.view';
-import { TransactionListItem, TransferOfferListItem } from './TransactionListItem';
+import {
+  TransactionListItem,
+  TransferOfferListItem,
+} from './TransactionListItem';
 import { Wrapper } from './TransactionsList.style';
 import { Divider } from '@mui/material';
 
@@ -26,7 +29,6 @@ export const TransactionsListView = ({ transactions }: Props) => {
   const walletTransactions = useAppSelector(
     (state) => state.wallet.transactions,
   );
-
 
   // Use transferOffers from Redux state
   const transferOffers = useAppSelector((state) => state.wallet.transferOffers);
@@ -109,9 +111,8 @@ export const TransactionsListView = ({ transactions }: Props) => {
         clearTimeout(timeoutId);
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chainId, currentAccount.address]);
-
 
   const transactionsToRender =
     transactions.length > 0 ? transactions : walletTransactions;
@@ -123,7 +124,7 @@ export const TransactionsListView = ({ transactions }: Props) => {
           data={transferOffers}
           render={(offer) => <TransferOfferListItem offer={offer} />}
           keyExtractor={(offer) => offer.contractId}
-          style={{ overflow: "hidden scroll", maxHeight: 160, minHeight: 160 }}
+          style={{ overflow: 'hidden scroll', maxHeight: 160, minHeight: 160 }}
         />
       )}
 

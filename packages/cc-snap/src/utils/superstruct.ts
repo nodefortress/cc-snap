@@ -130,7 +130,8 @@ export const TypeDataStruct = object({
 });
 
 export const AuthorizableStruct = object({
-  // TODO: the enableAuthorize should default to true
+  // Deprecated: Confirmation dialogs are now always shown for security reasons.
+  // This parameter is kept for backward compatibility but is no longer used.
   enableAuthorize: optional(boolean()),
 });
 

@@ -10,11 +10,9 @@ import {
   any,
 } from 'superstruct';
 
-import { AccountRpcController } from './abstract/account-rpc-controller';
-
 import { getNonce } from '../utils/keyPair';
-
 import { WalletApi } from '../wallet/account/walletApi';
+import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const CreateTransferRequestStruct = object({
   recipient: string(),

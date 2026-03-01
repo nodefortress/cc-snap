@@ -2,10 +2,10 @@ import type {
   ApiParams,
   GetStoredErc20TokensRequestParams,
 } from './types/snapApi';
+import { PRELOADED_TOKENS } from './utils/constants';
 import { logger } from './utils/logger';
 import { toJson } from './utils/serializer';
 import { getErc20Tokens, getNetworkFromChainId } from './utils/snapUtils';
-import { PRELOADED_TOKENS } from './utils/constants';
 
 /**
  *

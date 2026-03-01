@@ -2,7 +2,6 @@ import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import { getBIP44AddressKeyDeriver } from '@metamask/key-tree';
 import type { Component, DialogResult, Json } from '@metamask/snaps-sdk';
 import { DialogType, panel, type SnapsProvider } from '@metamask/snaps-sdk';
-import * as ed from '@noble/ed25519';
 
 declare const snap: SnapsProvider;
 
@@ -16,7 +15,9 @@ export function getProvider(): SnapsProvider {
 }
 
 const hexToBytes = (h: string): Uint8Array => {
-  if (h.startsWith('0x')) h = h.slice(2);
+  if (h.startsWith('0x')) {
+    h = h.slice(2);
+  }
   const out = new Uint8Array(h.length / 2);
   for (let i = 0; i < out.length; i++) {
     out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
@@ -25,10 +26,9 @@ const hexToBytes = (h: string): Uint8Array => {
 };
 
 const bytesToHex = (bytes: Uint8Array): string =>
-  '0x' +
-  Array.from(bytes)
+  `0x${Array.from(bytes)
     .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+    .join('')}`;
 
 /**
  * Drop-in replacement for getBip44Deriver, but using:
@@ -56,7 +56,7 @@ export async function getEd25519Deriver() {
     });
 
     const privBytes = hexToBytes(node.privateKey);
-    const pubBytes = await ed.getPublicKey(privBytes);
+    const pubBytes = hexToBytes(node.publicKey);
 
     return {
       privateKey: privBytes, // Uint8Array

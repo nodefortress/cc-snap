@@ -18,7 +18,7 @@ const ImgLogo = styled.img<Size>`
 
 export const StarknetLogo = styled(ImgLogo).attrs(() => ({
   // src: starknetSrc,
-  src: "https://nodefortress.io/assets/logo.svg"
+  src: 'https://nodefortress.io/assets/logo.svg',
 }))<Size>`
   height: ${(props) => props.theme.spacing.medium};
 `;

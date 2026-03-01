@@ -1,6 +1,6 @@
 import type { SnapConfig } from '@metamask/snaps-cli';
 import { resolve } from 'path';
-import { merge } from '@metamask/snaps-cli';
+import TerserPlugin from 'terser-webpack-plugin';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports,@typescript-eslint/no-var-requires
 require('dotenv').config();
@@ -24,6 +24,22 @@ const config: SnapConfig = {
   },
   polyfills: true,
   sourceMap: true,
+  customizeWebpackConfig: (webpackConfig) => {
+    // Remove console.log statements from production builds
+    // Keep console.error and console.warn for critical issues
+    if (webpackConfig.optimization) {
+      webpackConfig.optimization.minimizer = [
+        new TerserPlugin({
+          terserOptions: {
+            compress: {
+              drop_console: ['log', 'info', 'debug', 'trace'],
+            },
+          },
+        }),
+      ];
+    }
+    return webpackConfig;
+  },
 };
 
 export default config;

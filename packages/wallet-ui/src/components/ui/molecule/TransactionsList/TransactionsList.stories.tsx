@@ -39,7 +39,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -72,7 +72,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -106,7 +106,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -139,7 +139,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -172,7 +172,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -205,10 +205,11 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
-    updateId: '0x81fab4268648483028b9be3353d6551ca35041fb2a03c2f372b19f3ab109b1',
+    updateId:
+      '0x81fab4268648483028b9be3353d6551ca35041fb2a03c2f372b19f3ab109b1',
     txnType: 'invoke',
     chainId: '0x534e5f5345504f4c4941',
     senderAddress:
@@ -237,7 +238,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -270,7 +271,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
   {
     updateId:
@@ -300,7 +301,7 @@ const transactions: Transaction[] = [
     version: 1,
     dataVersion: '2',
     amuletTransferred: '0',
-    balanceChanges: {}
+    balanceChanges: {},
   },
 ];
 

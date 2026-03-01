@@ -64,7 +64,7 @@ export class SignTransactionRpc extends AccountRpcController<
    * @param params.address - The address of the signer.
    * @param params.transactions - The list of transactions to be signed. Reference: https://www.starknetjs.com/docs/API/namespaces/types#call
    * @param params.transactionsDetail - The InvocationsSignerDetails of the transactions to be signed. Reference: https://www.starknetjs.com/docs/API/namespaces/types#invocationssignerdetails
-   * @param [params.enableAuthorize] - Optional, a flag to enable or bypass the confirmation dialog.
+   * @param [params.enableAuthorize] - Deprecated. Confirmation dialog is always shown for security.
    * @returns the signature of the transaction in a string array.
    */
   async execute(
@@ -76,11 +76,9 @@ export class SignTransactionRpc extends AccountRpcController<
   protected async handleRequest(
     params: SignTransactionParams,
   ): Promise<SignTransactionResponse> {
-    const { enableAuthorize, transactions, address } = params;
+    const { transactions, address } = params;
+    // Confirmation dialog is always shown for security reasons
     if (
-      // Get Starknet expected not to show the confirm dialog, therefore, `enableAuthorize` will set to false to bypass the confirmation
-      // TODO: enableAuthorize should set default to true
-      enableAuthorize &&
       !(await renderSignTransactionUI({
         senderAddress: address,
         networkName: this.network.name,

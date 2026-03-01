@@ -11,11 +11,9 @@ import {
   array,
 } from 'superstruct';
 
-import { AccountRpcController } from './abstract/account-rpc-controller';
-
 import { getNonce } from '../utils/keyPair';
-
 import { WalletApi } from '../wallet/account/walletApi';
+import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const GetOffersRequestStruct = object({
   chainId: string(),
@@ -47,7 +45,6 @@ export class GetOffersRpc extends AccountRpcController<
    * @param params - The parameters of the request.
    * @param params.address - The account address.
    * @param params.chainId - The chain id of the network.
-
    * @returns A promise that resolves to a GetOffersResponse object.
    */
   async execute(params: GetOffersParams): Promise<GetOffersResponse> {

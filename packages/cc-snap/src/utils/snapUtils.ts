@@ -25,6 +25,7 @@ import { MAXIMUM_NETWORK_NAME_LENGTH, PRELOADED_NETWORKS } from './constants';
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { getTranslator } from './locale';
 import { logger } from './logger';
+import { formatPreparedTransaction } from './prepared-tx';
 import { toJson } from './serializer';
 import { alertDialog } from './snap';
 import { validateAccountRequireUpgradeOrDeploy } from './starknetUtils';
@@ -39,7 +40,6 @@ import {
   ChainIdFilter,
 } from './transaction/filter';
 import { getDappUrl } from './url';
-import { formatPreparedTransaction } from './prepared-tx';
 
 /**
  *
@@ -222,9 +222,6 @@ export function getNetworkTxt(network: Network) {
   if (network.nodeUrl) {
     addDialogTxt(components, translate('rpcUrl'), network.nodeUrl);
   }
-  if (network.voyagerUrl) {
-    addDialogTxt(components, translate('explorerUrl'), network.voyagerUrl);
-  }
   return components;
 }
 
@@ -237,6 +234,8 @@ export function getNetworkTxt(network: Network) {
  * @param senderAddress
  * @param maxFee
  * @param network
+ * @param command
+ * @param preparedTx
  */
 export function getSendTxnText(
   senderAddress: string,
@@ -433,7 +432,6 @@ export async function upsertNetwork(
       storedNetwork.name = network.name;
       storedNetwork.baseUrl = network.baseUrl;
       storedNetwork.nodeUrl = network.nodeUrl;
-      storedNetwork.voyagerUrl = network.voyagerUrl;
     }
 
     await setState(wallet, state);
