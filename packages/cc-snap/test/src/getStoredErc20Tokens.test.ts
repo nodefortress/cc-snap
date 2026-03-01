@@ -4,7 +4,7 @@ import sinonChai from 'sinon-chai';
 import { WalletMock } from '../wallet.mock.test';
 import { SnapState } from '../../src/types/snapState';
 import { getStoredErc20Tokens } from '../../src/getStoredErc20Tokens';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../src/utils/constants';
+import { STARKNET_TESTNET_NETWORK } from '../../src/utils/constants';
 import { token1, token2 } from '../constants.test';
 import * as snapUtils from '../../src/utils/snapUtils';
 import { Mutex } from 'async-mutex';
@@ -21,7 +21,7 @@ describe('Test function: getStoredErc20Tokens', function () {
   const state: SnapState = {
     accContracts: [],
     erc20Tokens: [token1, token2],
-    networks: [STARKNET_SEPOLIA_TESTNET_NETWORK],
+    networks: [STARKNET_TESTNET_NETWORK],
     transactions: [],
   };
   const apiParams: ApiParams = {
@@ -38,7 +38,7 @@ describe('Test function: getStoredErc20Tokens', function () {
 
   it('should get the stored ERC-20 tokens correctly', async function () {
     const requestObject: GetStoredErc20TokensRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
     const result = await getStoredErc20Tokens(apiParams);
@@ -50,7 +50,7 @@ describe('Test function: getStoredErc20Tokens', function () {
   it('should throw error if getErc20Tokens failed', async function () {
     sandbox.stub(snapUtils, 'getErc20Tokens').throws(new Error());
     const requestObject: GetStoredErc20TokensRequestParams = {
-      chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+      chainId: STARKNET_TESTNET_NETWORK.chainId,
     };
     apiParams.requestParams = requestObject;
 

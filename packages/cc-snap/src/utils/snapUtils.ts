@@ -222,9 +222,6 @@ export function getNetworkTxt(network: Network) {
   if (network.nodeUrl) {
     addDialogTxt(components, translate('rpcUrl'), network.nodeUrl);
   }
-  if (network.voyagerUrl) {
-    addDialogTxt(components, translate('explorerUrl'), network.voyagerUrl);
-  }
   return components;
 }
 
@@ -435,7 +432,6 @@ export async function upsertNetwork(
       storedNetwork.name = network.name;
       storedNetwork.baseUrl = network.baseUrl;
       storedNetwork.nodeUrl = network.nodeUrl;
-      storedNetwork.voyagerUrl = network.voyagerUrl;
     }
 
     await setState(wallet, state);

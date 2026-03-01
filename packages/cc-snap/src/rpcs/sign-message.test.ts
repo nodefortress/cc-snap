@@ -20,7 +20,7 @@ jest.mock('../utils/logger');
 describe('signMessage', () => {
   const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
 
-  const setupSignMessageTest = async (enableAuthorize = false) => {
+  const setupSignMessageTest = async () => {
     const { account } = await setupAccountController({
       network,
     });
@@ -31,7 +31,6 @@ describe('signMessage', () => {
       chainId: network.chainId as constants.StarknetChainId,
       address: account.address,
       typedDataMessage: typedDataExample,
-      enableAuthorize,
     };
 
     return {
@@ -56,9 +55,7 @@ describe('signMessage', () => {
   });
 
   it('renders confirmation dialog', async () => {
-    const { account, request, confirmDialogSpy } = await setupSignMessageTest(
-      true,
-    );
+    const { account, request, confirmDialogSpy } = await setupSignMessageTest();
 
     await signMessage.execute(request);
 
@@ -70,7 +67,7 @@ describe('signMessage', () => {
   });
 
   it('throws `UserRejectedOpError` if user denied the operation', async () => {
-    const { request, confirmDialogSpy } = await setupSignMessageTest(true);
+    const { request, confirmDialogSpy } = await setupSignMessageTest();
 
     confirmDialogSpy.mockResolvedValue(false);
 

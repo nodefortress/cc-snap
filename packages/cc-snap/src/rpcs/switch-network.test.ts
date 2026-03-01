@@ -21,15 +21,10 @@ jest.mock('../utils/logger');
 describe('switchNetwork', () => {
   const createRequestParam = (
     chainId: constants.StarknetChainId | string,
-    enableAuthorize?: boolean,
   ): SwitchNetworkParams => {
-    const request: SwitchNetworkParams = {
+    return {
       chainId: chainId as constants.StarknetChainId,
     };
-    if (enableAuthorize) {
-      request.enableAuthorize = enableAuthorize;
-    }
-    return request;
   };
 
   const mockNetworkStateManager = ({
@@ -117,7 +112,7 @@ describe('switchNetwork', () => {
       network: requestNetwork,
     });
     const { confirmDialogSpy } = mockRenderSwitchNetworkUI();
-    const request = createRequestParam(requestNetwork.chainId, true);
+    const request = createRequestParam(requestNetwork.chainId);
 
     await switchNetwork.execute(request);
 
@@ -136,7 +131,7 @@ describe('switchNetwork', () => {
     });
     const { confirmDialogSpy } = mockRenderSwitchNetworkUI();
     confirmDialogSpy.mockResolvedValue(false);
-    const request = createRequestParam(requestNetwork.chainId, true);
+    const request = createRequestParam(requestNetwork.chainId);
 
     await expect(switchNetwork.execute(request)).rejects.toThrow(
       UserRejectedOpError,

@@ -19,7 +19,7 @@ jest.mock('../utils/logger');
 describe('signTransaction', () => {
   const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
 
-  const setupSignTransactionTest = async (enableAuthorize = false) => {
+  const setupSignTransactionTest = async () => {
     const { account } = await setupAccountController({
       network,
     });
@@ -32,12 +32,8 @@ describe('signTransaction', () => {
       transactions: transactionExample.transactions,
       transactionsDetail:
         transactionExample.transactionsDetail as unknown as InvocationsSignerDetails,
-      enableAuthorize,
     };
 
-    if (enableAuthorize) {
-      request.enableAuthorize = enableAuthorize;
-    }
     return {
       request,
       account,
@@ -61,7 +57,7 @@ describe('signTransaction', () => {
 
   it('renders confirmation dialog', async () => {
     const { request, account, confirmDialogSpy } =
-      await setupSignTransactionTest(true);
+      await setupSignTransactionTest();
 
     await signTransaction.execute(request);
 
@@ -73,16 +69,8 @@ describe('signTransaction', () => {
     });
   });
 
-  it('does not render the confirmation dialog if enableAuthorize is false', async () => {
-    const { request, confirmDialogSpy } = await setupSignTransactionTest(false);
-
-    await signTransaction.execute(request);
-
-    expect(confirmDialogSpy).not.toHaveBeenCalled();
-  });
-
   it('throws `UserRejectedOpError` if user denied the operation', async () => {
-    const { request, confirmDialogSpy } = await setupSignTransactionTest(true);
+    const { request, confirmDialogSpy } = await setupSignTransactionTest();
     confirmDialogSpy.mockResolvedValue(false);
 
     await expect(signTransaction.execute(request)).rejects.toThrow(
