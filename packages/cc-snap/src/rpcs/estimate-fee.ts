@@ -10,9 +10,8 @@ import {
   InvocationsStruct,
 } from '../utils';
 import { getEstimatedFees } from '../utils/starknetUtils';
-import { AccountRpcController } from './abstract/account-rpc-controller';
-
 import { WalletApi } from '../wallet/account/walletApi';
+import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const EstimateFeeRequestStruct = assign(
   object({
@@ -61,7 +60,7 @@ export class EstimateFeeRpc extends AccountRpcController<
     params: EstimateFeeParams,
   ): Promise<EstimateFeeResponse> {
     console.log('EstimateFeeRpc handleRequest called with params:', params);
-    
+
     const { address, invocations, details } = params;
 
     const estimate = await WalletApi.getTrafficEstimate(

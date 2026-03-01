@@ -5,7 +5,8 @@ import { fetchWithTimeout } from 'utils/utils';
 export const getAssetPriceUSD = async (asset: Erc20Token) => {
   console.log('getAssetPriceUSD asset', asset);
   if (TOKENS[asset.chainId][asset.instrumentAdmin]?.coingeckoId) {
-    const coingeckoId = TOKENS[asset.chainId][asset.instrumentAdmin].coingeckoId;
+    const coingeckoId =
+      TOKENS[asset.chainId][asset.instrumentAdmin].coingeckoId;
     const url =
       COINGECKO_API + '/simple/price?ids=' + coingeckoId + '&vs_currencies=usd';
     try {

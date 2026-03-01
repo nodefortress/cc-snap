@@ -21,13 +21,11 @@ import type {
   Transaction,
   VoyagerTransactionType,
 } from '../types/snapState';
-import {
-  MAXIMUM_NETWORK_NAME_LENGTH,
-  PRELOADED_NETWORKS,
-} from './constants';
+import { MAXIMUM_NETWORK_NAME_LENGTH, PRELOADED_NETWORKS } from './constants';
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { getTranslator } from './locale';
 import { logger } from './logger';
+import { formatPreparedTransaction } from './prepared-tx';
 import { toJson } from './serializer';
 import { alertDialog } from './snap';
 import { validateAccountRequireUpgradeOrDeploy } from './starknetUtils';
@@ -42,7 +40,6 @@ import {
   ChainIdFilter,
 } from './transaction/filter';
 import { getDappUrl } from './url';
-import { formatPreparedTransaction } from './prepared-tx';
 
 /**
  *
@@ -237,6 +234,8 @@ export function getNetworkTxt(network: Network) {
  * @param senderAddress
  * @param maxFee
  * @param network
+ * @param command
+ * @param preparedTx
  */
 export function getSendTxnText(
   senderAddress: string,
@@ -300,8 +299,7 @@ export function getAccount(
 ) {
   return state.accContracts?.find(
     (acc) =>
-      acc.address === accountAddress &&
-      isSameChainId(acc.chainId, chainId),
+      acc.address === accountAddress && isSameChainId(acc.chainId, chainId),
   );
 }
 
@@ -345,7 +343,7 @@ export async function upsertAccount(
       userAccount.address,
       userAccount.chainId,
     );
-    
+
     if (storedAccount === undefined) {
       if (!state.accContracts) {
         state.accContracts = [];
@@ -364,7 +362,8 @@ export async function upsertAccount(
       storedAccount.addressIndex = userAccount.addressIndex;
       storedAccount.derivationPath = userAccount.derivationPath;
       storedAccount.publicKey = userAccount.publicKey;
-      storedAccount.deployTxnHash = userAccount.deployTxnHash ?? storedAccount.deployTxnHash;
+      storedAccount.deployTxnHash =
+        userAccount.deployTxnHash ?? storedAccount.deployTxnHash;
       storedAccount.upgradeRequired = userAccount.upgradeRequired;
       storedAccount.deployRequired = userAccount.deployRequired;
     }
@@ -487,9 +486,7 @@ export function getErc20Token(
   id: string,
 ) {
   return state.erc20Tokens?.find(
-    (token) =>
-      token.instrumentAdmin === instrumentId &&
-      token.id === id,
+    (token) => token.instrumentAdmin === instrumentId && token.id === id,
   );
 }
 

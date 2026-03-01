@@ -42,7 +42,9 @@ export const AssetsListView = () => {
         <AssetListItem
           asset={asset}
           onClick={() => handleClick(asset)}
-          selected={erc20TokenBalanceSelected.instrumentAdmin === asset.instrumentAdmin}
+          selected={
+            erc20TokenBalanceSelected.instrumentAdmin === asset.instrumentAdmin
+          }
         />
       )}
       keyExtractor={(asset) => asset.instrumentAdmin}

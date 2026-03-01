@@ -1,10 +1,6 @@
 import { BigNumber, ethers } from 'ethers';
 import Toastr from 'toastr2';
-import {
-  constants,
-  Invocations,
-  TransactionType,
-} from 'starknet';
+import { constants, Invocations, TransactionType } from 'starknet';
 
 import { ExplorerApi } from './explorer';
 
@@ -177,7 +173,6 @@ export const useStarkNetSnap = () => {
       });
 
       console.log('wallet initialized!');
-
     } catch (err: any) {
       if (err.code && err.code === 4100) {
         const toastr = new Toastr();
@@ -226,7 +221,12 @@ export const useStarkNetSnap = () => {
   };
 
   const setAccount = async (chainId: string, currentAccount: Account) => {
-    const { upgradeRequired, isDeployed, transferPreapproved, mergeDelegationCreated } = currentAccount;
+    const {
+      upgradeRequired,
+      isDeployed,
+      transferPreapproved,
+      mergeDelegationCreated,
+    } = currentAccount;
 
     console.log('setAccount() isDeployed', isDeployed);
     console.log('setAccount()transferPreapproved', transferPreapproved);
@@ -244,7 +244,13 @@ export const useStarkNetSnap = () => {
     // but it should only visible when the account is not deployed
     // dispatch(setInfoModalVisible(true));
     dispatch(setUpgradeModalVisible(upgradeRequired));
-    dispatch(setDeployModalVisible(isDeployed === false || transferPreapproved === false || mergeDelegationCreated === false));
+    dispatch(
+      setDeployModalVisible(
+        isDeployed === false ||
+          transferPreapproved === false ||
+          mergeDelegationCreated === false,
+      ),
+    );
     // dispatch(setDeployModalVisible(true));
   };
 
@@ -252,14 +258,15 @@ export const useStarkNetSnap = () => {
     dispatch(setErc20TokenBalanceSelected(erc20TokenBalance));
   };
 
-  const instrumentKey = (x: Pick<Erc20Token, "chainId" | "instrumentAdmin" | "id">) =>
-    `${x.chainId}::${x.instrumentAdmin}::${x.id}`;
+  const instrumentKey = (
+    x: Pick<Erc20Token, 'chainId' | 'instrumentAdmin' | 'id'>,
+  ) => `${x.chainId}::${x.instrumentAdmin}::${x.id}`;
 
   const toErc20Token = (x: any): Erc20Token => ({
     id: x.id,
-    name: x.name ?? x.id,         // fallback
-    symbol: x.symbol ?? x.id,     // fallback
-    decimals: x.decimals ?? 10,   // fallback
+    name: x.name ?? x.id, // fallback
+    symbol: x.symbol ?? x.id, // fallback
+    decimals: x.decimals ?? 10, // fallback
     instrumentAdmin: x.instrumentAdmin,
     chainId: x.chainId,
   });
@@ -273,7 +280,10 @@ export const useStarkNetSnap = () => {
 
     // balance lookup by key
     const balancesByKey = new Map<string, string>(
-      allBalances.balances.map((b: any) => [instrumentKey(toErc20Token(b.instrument)), b.balance]),
+      allBalances.balances.map((b: any) => [
+        instrumentKey(toErc20Token(b.instrument)),
+        b.balance,
+      ]),
     );
 
     // merged instruments: tokens first, then append missing from balances
@@ -291,8 +301,10 @@ export const useStarkNetSnap = () => {
 
     const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
       merged.map(async (token) => {
-        const balStr = balancesByKey.get(instrumentKey(token)) ?? "0";
-        const balance = { balance: ethers.utils.parseUnits(balStr, token.decimals) };
+        const balStr = balancesByKey.get(instrumentKey(token)) ?? '0';
+        const balance = {
+          balance: ethers.utils.parseUnits(balStr, token.decimals),
+        };
 
         const usdPrice = await getAssetPriceUSD(token);
         return getTokenBalanceWithDetails(balance, token, usdPrice);
@@ -300,7 +312,8 @@ export const useStarkNetSnap = () => {
     );
 
     dispatch(setErc20TokenBalances(tokensWithBalances));
-    if (tokensWithBalances.length > 0) setErc20TokenBalance(tokensWithBalances[0]);
+    if (tokensWithBalances.length > 0)
+      setErc20TokenBalance(tokensWithBalances[0]);
   };
 
   async function getPrivateKeyFromAddress(address: string, chainId: string) {
@@ -363,9 +376,9 @@ export const useStarkNetSnap = () => {
     dispatch(enableLoadingWithMessage('Creating transfer command...'));
     try {
       const response = await invokeSnap<{
-        command: any,
-        disclosedContracts: any,
-        preparedTx: any,
+        command: any;
+        disclosedContracts: any;
+        preparedTx: any;
       }>({
         method: 'canton_createTransfer',
         params: {
@@ -375,7 +388,7 @@ export const useStarkNetSnap = () => {
           memo,
           chainId,
           instrumentAdmin,
-          instrumentId
+          instrumentId,
         },
       });
 
@@ -387,10 +400,7 @@ export const useStarkNetSnap = () => {
     }
   }
 
-  async function getOffers(
-    address: string,
-    chainId: string,
-  ) {
+  async function getOffers(address: string, chainId: string) {
     // dispatch(enableLoadingWithMessage('Getting transfer offers...'));
     try {
       const response = await invokeSnap<{
@@ -406,7 +416,7 @@ export const useStarkNetSnap = () => {
       // Normalize offers array
       const offers = Array.isArray(response)
         ? response
-        : (response?.offers ?? []);
+        : response?.offers ?? [];
       dispatch(setTransferOffers(offers));
       return offers;
     } catch (error) {
@@ -427,7 +437,7 @@ export const useStarkNetSnap = () => {
     feeToken: string,
   ) {
     dispatch(enableLoadingWithMessage('Sending transaction...'));
-    console.log('usesnap.ts sendTransaction()...')
+    console.log('usesnap.ts sendTransaction()...');
     try {
       const response = await invokeSnap<{
         transaction_hash: string;
@@ -632,7 +642,7 @@ export const useStarkNetSnap = () => {
         symbol: tokenSymbol,
         decimals: tokenDecimals,
         chainId,
-        id: ''
+        id: '',
       };
 
       const tokenBalance = await getTokenBalance(
@@ -715,11 +725,8 @@ export const useStarkNetSnap = () => {
       };
     }
   };
-  
-  const getAllBalances = async (
-    userAddress: string,
-    chainId: string,
-  ) => {
+
+  const getAllBalances = async (userAddress: string, chainId: string) => {
     try {
       const response = await invokeSnap<{
         partyId: string;
@@ -738,7 +745,7 @@ export const useStarkNetSnap = () => {
       console.error('error getting all balances', error);
       return {
         partyId: userAddress,
-        balances: []
+        balances: [],
       };
     }
   };

@@ -1,12 +1,18 @@
 import type { Json } from '@metamask/snaps-sdk';
 import type { Infer } from 'superstruct';
-import { object, string, assign, boolean, optional, enums, any } from 'superstruct';
-
-import { AccountRpcController } from './abstract/account-rpc-controller';
+import {
+  object,
+  string,
+  assign,
+  boolean,
+  optional,
+  enums,
+  any,
+} from 'superstruct';
 
 import { getNonce } from '../utils/keyPair';
-
 import { WalletApi } from '../wallet/account/walletApi';
+import { AccountRpcController } from './abstract/account-rpc-controller';
 
 export const CreateTransferRequestStruct = object({
   recipient: string(),
@@ -24,7 +30,8 @@ export const CreateTransferResponseStruct = object({
   disclosedContracts: any(),
 });
 
-export type CreateTransferParams = Infer<typeof CreateTransferRequestStruct> & Json;
+export type CreateTransferParams = Infer<typeof CreateTransferRequestStruct> &
+  Json;
 
 export type CreateTransferResponse = Infer<typeof CreateTransferResponseStruct>;
 
@@ -61,13 +68,11 @@ export class CreateTransferRpc extends AccountRpcController<
     params: CreateTransferParams,
   ): Promise<CreateTransferResponse> {
     console.log('CreateTransferRpc handleRequest called with params:', params);
-    
-    const { address, recipient, amount, memo, instrumentAdmin, instrumentId } = params;
 
-    const nonce = getNonce(
-      this.account.publicKey,
-      this.account.privateKey
-    );
+    const { address, recipient, amount, memo, instrumentAdmin, instrumentId } =
+      params;
+
+    const nonce = getNonce(this.account.publicKey, this.account.privateKey);
 
     const transfer = await WalletApi.createTransfer(
       address,
@@ -76,7 +81,7 @@ export class CreateTransferRpc extends AccountRpcController<
       memo || '',
       instrumentAdmin,
       instrumentId,
-      nonce
+      nonce,
     );
 
     console.log('CreateTransferRpc handleRequest returning transfer...');
