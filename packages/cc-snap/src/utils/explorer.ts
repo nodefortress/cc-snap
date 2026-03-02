@@ -1,6 +1,7 @@
 import { constants } from 'starknet';
 
 import { Config } from '../config';
+import { CANTON_CHAIN_ID } from './constants';
 
 /**
  * Gets the explorer URL for a given address and Chain ID.
@@ -12,8 +13,8 @@ import { Config } from '../config';
  */
 export function getExplorerUrl(address: string, chainId: string): string {
   switch (chainId) {
-    case constants.StarknetChainId.SN_MAIN:
-      return Config.explorer[constants.StarknetChainId.SN_MAIN].replace(
+    case CANTON_CHAIN_ID:
+      return Config.explorer[CANTON_CHAIN_ID].replace(
         // eslint-disable-next-line no-template-curly-in-string
         '${address}',
         address,

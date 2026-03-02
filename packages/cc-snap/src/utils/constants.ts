@@ -22,9 +22,16 @@ export const ACCOUNT_CLASS_HASH_LEGACY =
 export const ACCOUNT_CLASS_HASH =
   '0x29927c8af6bccf3f6fda035981e765a7bdbf18a2dc0d630494f8758aa908e2b'; // from argent-x repo
 
+/**
+ * Canton Network Mainnet Chain ID.
+ *
+ * @see {@link /docs/canton-network-chain-id.md} for detailed documentation
+ */
+export const CANTON_CHAIN_ID = 'canton:mainnet' as const;
+
 export const CANTON_MAINNET_NETWORK: Network = {
   name: 'Canton Mainnet',
-  chainId: constants.StarknetChainId.SN_MAIN,
+  chainId: CANTON_CHAIN_ID,
   baseUrl: 'https://ccexplorer.io',
   nodeUrl: '',
   accountClassHash: '',

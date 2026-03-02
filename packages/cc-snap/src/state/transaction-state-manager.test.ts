@@ -8,7 +8,7 @@ import {
 import { generateTransactions } from '../__tests__/helper';
 import type { V2Transaction } from '../types/snapState';
 import { ContractFuncName, TransactionDataVersion } from '../types/snapState';
-import { PRELOADED_TOKENS } from '../utils/constants';
+import { PRELOADED_TOKENS, CANTON_CHAIN_ID } from '../utils/constants';
 import { mockAcccounts, mockState } from './__tests__/helper';
 import { StateManagerError } from './state-manager';
 import { TransactionStateManager } from './transaction-state-manager';
@@ -72,7 +72,7 @@ describe('TransactionStateManager', () => {
 
       const result = await stateManager.getTransaction({
         txnHash: txns[0].txnHash,
-        chainId: constants.StarknetChainId.SN_MAIN,
+        chainId: CANTON_CHAIN_ID,
       });
       expect(result).toBeNull();
     });

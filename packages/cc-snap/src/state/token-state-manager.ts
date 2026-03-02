@@ -1,8 +1,10 @@
-import { constants } from 'starknet';
 import { assert, min, nonempty, number, string } from 'superstruct';
 
 import type { Cip56Token, SnapState } from '../types/snapState';
-import { CC_MAINNET } from '../utils/constants';
+import {
+  CC_MAINNET,
+  CANTON_CHAIN_ID,
+} from '../utils/constants';
 import type { IFilter } from './filter';
 import {
   InstrumentAdminFilter as BaseInstrumentAdminFilter,
@@ -85,8 +87,6 @@ export class TokenStateManager extends StateManager<Cip56Token> {
    * @param param - The param object.
    * @param param.address - The contract address of the Cip56Token to search for.
    * @param param.chainId - The chainId of the Cip56Token to search for.
-   * @param param.instrumentAdmin
-   * @param param.id
    * @param [state] - The optional SnapState object.
    * @returns A Promise that resolves with the Cip56Token object if found, or null if not found.
    */
@@ -193,7 +193,7 @@ export class TokenStateManager extends StateManager<Cip56Token> {
     return await this.getToken(
       {
         instrumentAdmin: address,
-        chainId,
+        chainId: chainId,
         id: 'Amulet',
       },
       state,
@@ -202,7 +202,7 @@ export class TokenStateManager extends StateManager<Cip56Token> {
 
   #getEthAddress(chainId: string): string {
     switch (chainId) {
-      case constants.StarknetChainId.SN_MAIN:
+      case CANTON_CHAIN_ID:
         return CC_MAINNET.instrumentAdmin;
       default:
         return '';
