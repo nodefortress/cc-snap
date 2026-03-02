@@ -7,6 +7,7 @@ import type { Infer } from 'superstruct';
 import { assign, nonempty, object, enums, optional } from 'superstruct';
 
 import { BaseRequestStruct } from '../utils';
+import { logger } from '../utils/logger';
 import { getTransactionStatus as getTransactionStatusFn } from '../utils/starknetUtils';
 import { ChainRpcController } from './abstract/chain-rpc-controller';
 
@@ -60,9 +61,21 @@ export class GetTransactionStatusRpc extends ChainRpcController<
   ): Promise<GetTransactionStatusResponse> {
     const { transactionHash } = params;
 
-    const resp = await getTransactionStatusFn(transactionHash, this.network);
-
-    return resp;
+    try {
+      const resp = await getTransactionStatusFn(transactionHash, this.network);
+      return resp;
+    } catch (error) {
+      // Canton Network may not support transaction status queries via RPC
+      // Log the error for debugging but return empty response to not break the API
+      logger.warn(
+        `Failed to get transaction status for ${transactionHash}:`,
+        error instanceof Error ? error.message : String(error),
+      );
+      return {
+        executionStatus: undefined,
+        finalityStatus: undefined,
+      };
+    }
   }
 }
 
