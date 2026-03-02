@@ -58,7 +58,6 @@ async function preapproveTransfers(
   privateKey: string,
   network: any,
 ) {
-  console.log('preapproveTransfers() preapproving transfers', partyId);
 
   const nonce = getNonce(publicKey, privateKey);
 
@@ -67,10 +66,6 @@ async function preapproveTransfers(
     nonce,
   );
 
-  console.log(
-    'preapproveTransfers() preparedPreapproveCommand',
-    preparedPreapproveCommand,
-  );
 
   const recomputedHash = await hashPreparedTransaction(
     preparedPreapproveCommand.preparedTransaction,
@@ -78,7 +73,6 @@ async function preapproveTransfers(
   );
 
   if (recomputedHash === preparedPreapproveCommand.preparedTransactionHash) {
-    console.log('Recomputed hash matches prepared hash');
   } else {
     throw new Error('Recomputed hash does not match prepared hash');
   }
@@ -87,7 +81,6 @@ async function preapproveTransfers(
     preparedPreapproveCommand.preparedTransaction,
   );
 
-  console.log('preapproveTransfers() decodedTx', decodedTx);
 
   const dialogComponents = getSendTxnText(partyId, network, '', decodedTx);
 
@@ -102,7 +95,6 @@ async function preapproveTransfers(
     },
   });
 
-  console.log('response', response);
 
   if (response) {
     const signedPreapproveHash = signTransactionHash(
@@ -135,7 +127,6 @@ async function createMergeDelegation(
   privateKey: string,
   network: any,
 ) {
-  console.log('createMergeDelegation() preapproving transfers', partyId);
 
   const nonce = getNonce(publicKey, privateKey);
 
@@ -144,10 +135,6 @@ async function createMergeDelegation(
     nonce,
   );
 
-  console.log(
-    'createMergeDelegation() preparedDelegationCommand',
-    preparedDelegationCommand,
-  );
 
   const recomputedHash = await hashPreparedTransaction(
     preparedDelegationCommand.preparedTransaction,
@@ -155,7 +142,6 @@ async function createMergeDelegation(
   );
 
   if (recomputedHash === preparedDelegationCommand.preparedTransactionHash) {
-    console.log('Recomputed hash matches prepared hash');
   } else {
     throw new Error('Recomputed hash does not match prepared hash');
   }
@@ -164,7 +150,6 @@ async function createMergeDelegation(
     preparedDelegationCommand.preparedTransaction,
   );
 
-  console.log('createMergeDelegation() decodedTx', decodedTx);
 
   const dialogComponents = getSendTxnText(partyId, network, '', decodedTx);
 
@@ -179,7 +164,6 @@ async function createMergeDelegation(
     },
   });
 
-  console.log('response', response);
 
   if (response) {
     const signedMergeDelegationHash = signTransactionHash(
@@ -194,7 +178,6 @@ async function createMergeDelegation(
       signedMergeDelegationHash,
     );
 
-    console.log('createMergeDelegation() response', response);
 
     return response;
   }
@@ -213,21 +196,13 @@ export async function createAccount(
   silentMode = false,
   waitMode = false,
 ) {
-  console.log('createAccount()');
-  console.log('createAccount() params', params);
-  console.log(silentMode, waitMode);
   try {
     const { state, wallet, saveMutex, keyDeriver, requestParams } = params;
     const requestParamsObj = requestParams as CreateAccountRequestParams;
-    console.log('requestParamsObj', JSON.stringify(requestParamsObj));
     const addressIndex = getValidNumber(requestParamsObj.addressIndex, -1, 0);
-    console.log('addressIndex', addressIndex);
     const network = getNetworkFromChainId(state, requestParamsObj.chainId);
-    console.log('network', network);
     const deploy = Boolean(requestParamsObj.deploy);
-    console.log('deploy', deploy);
     const { inviteCode } = requestParamsObj;
-    console.log('inviteCode', inviteCode);
 
     const account = await getKeysFromAddressIndex(
       keyDeriver,
@@ -241,9 +216,7 @@ export async function createAccount(
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
     const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 
-    console.log('createAccount() publicKey', publicKey);
 
-    console.log('createAccount() silentMode', silentMode);
 
     const getPartyNonce = getNonce(publicKey, privateKey);
 
@@ -260,14 +233,12 @@ export async function createAccount(
         preparePartyNonce,
       );
 
-      console.log('createAccount() preparedParty', preparedParty);
 
       const recomputedHash = await computeTopologyTxHash(
         preparedParty.topologyTransactions,
       );
 
       if (recomputedHash === preparedParty.multiHash) {
-        console.log('Recomputed hash matches prepared hash');
       } else {
         throw new Error('Recomputed hash does not match prepared hash');
       }
@@ -276,7 +247,6 @@ export async function createAccount(
         preparedParty.topologyTransactions[0],
       );
 
-      console.log('createAccount() decodedTx', decodedTx);
 
       const dialogComponents = getSendTxnText(
         requestParams.partyId,
@@ -296,7 +266,6 @@ export async function createAccount(
         },
       });
 
-      console.log('response', response);
 
       if (response) {
         const signedHash = signTransactionHash(
@@ -310,7 +279,6 @@ export async function createAccount(
           inviteCode,
         );
 
-        console.log('createAccount() deployResp', deployResp);
 
         logger.log(`createAccount:\ndeployResp: ${toJson(deployResp)}`);
       } else {

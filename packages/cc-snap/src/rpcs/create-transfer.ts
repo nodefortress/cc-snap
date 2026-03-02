@@ -60,14 +60,12 @@ export class CreateTransferRpc extends AccountRpcController<
    * @returns A promise that resolves to a CreateTransferResponse object.
    */
   async execute(params: CreateTransferParams): Promise<CreateTransferResponse> {
-    console.log('CreateTransferRpc execute called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: CreateTransferParams,
   ): Promise<CreateTransferResponse> {
-    console.log('CreateTransferRpc handleRequest called with params:', params);
 
     const { address, recipient, amount, memo, instrumentAdmin, instrumentId } =
       params;
@@ -84,7 +82,6 @@ export class CreateTransferRpc extends AccountRpcController<
       nonce,
     );
 
-    console.log('CreateTransferRpc handleRequest returning transfer...');
 
     return transfer;
   }

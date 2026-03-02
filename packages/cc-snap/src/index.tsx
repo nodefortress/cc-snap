@@ -113,7 +113,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
   request,
 }) => {
   await loadLocale();
-  console.log('onRpcRequest() called with request:', request);
   const requestParams = request?.params as unknown as ApiRequestParams;
 
   logger.log(`${request.method}:\nrequestParams: ${toJson(requestParams)}`);
@@ -152,10 +151,8 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     // );
 
     // remove the testnet network (migration)
-    console.log('onRpcRequest removing networks...');
     await removeNetwork(STARKNET_TESTNET_NETWORK, snap, saveMutex, state);
 
-    console.log('onRpcRequest inserting tokens...');
 
     for (const token of PRELOADED_TOKENS) {
       await upsertErc20Token(token, snap, saveMutex, state);
@@ -168,7 +165,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
       saveMutex,
     };
 
-    console.log('onRpcRequest method', request.method), apiParams;
 
     switch (request.method) {
       case RpcMethod.GetPreferences: {
@@ -310,7 +306,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
         );
 
       case RpcMethod.GetCurrentAccount:
-        console.log('RpcMethod.GetCurrentAccount');
         return await getCurrentAccount.execute(
           requestParams as unknown as GetCurrentAccountParams,
         );

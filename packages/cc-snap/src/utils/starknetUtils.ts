@@ -157,9 +157,7 @@ export const getAccountInstance = (
   privateKey: string,
   blockIdentifier?: BlockIdentifierEnum,
 ): Account => {
-  console.log('getAccountInstance()');
   const provider = getProvider(network, blockIdentifier);
-  console.log('getAccountInstance() provider', provider);
   return new Account(provider, userAddress, privateKey);
 };
 
@@ -252,7 +250,6 @@ export const executeTxn = async (
   preparedTx: any,
   // disclosedContracts: any,
 ): Promise<any> => {
-  console.log('utils executeTxn()');
 
   const recomputedHash = await hashPreparedTransaction(
     preparedTx.preparedTransaction,
@@ -260,7 +257,6 @@ export const executeTxn = async (
   );
 
   if (recomputedHash === preparedTx.preparedTransactionHash) {
-    console.log('Recomputed hash matches prepared hash');
   } else {
     throw new Error('Recomputed hash does not match prepared hash');
   }
@@ -285,10 +281,8 @@ export const executeTxn = async (
     },
   });
 
-  console.log('response', response);
 
   if (response) {
-    console.log(senderAddress);
     const keypair = nacl.sign.keyPair.fromSecretKey(
       naclUtil.decodeBase64(privateKey),
     );
@@ -298,7 +292,6 @@ export const executeTxn = async (
       privateKey,
     );
 
-    console.log('signedHash', signedHash);
 
     const executeTxResponse = await WalletApi.submitTransaction(
       senderAddress,
@@ -307,7 +300,6 @@ export const executeTxn = async (
       signedHash,
     );
 
-    console.log('executeTxResponse', executeTxResponse);
 
     return executeTxResponse;
   }
@@ -777,7 +769,6 @@ export const getNextAddressIndex = (
   state: SnapState,
   derivationPath: string,
 ) => {
-  console.log('getNextAddressIndex()');
   const accounts = getAccounts(state, chainId).filter(
     (acc) => acc.derivationPath === derivationPath && acc.addressIndex >= 0,
   );
@@ -975,11 +966,9 @@ export const getKeysFromAddressIndex = async (
   state: SnapState,
   index?: number,
 ) => {
-  console.log('getKeysFromAddressIndex()');
 
   let addressIndex = index;
 
-  console.log('getKeysFromAddressIndex() addressIndex', addressIndex);
   
   if (addressIndex === undefined || isNaN(addressIndex) || addressIndex < 0) {
     addressIndex = getNextAddressIndex(chainId, state, keyDeriver.path);
@@ -987,14 +976,12 @@ export const getKeysFromAddressIndex = async (
     logger.log(`getKeysFromAddressIndex: addressIndex found: ${addressIndex}`);
   }
 
-  console.log('getKeysFromAddressIndex() addressIndex', addressIndex);
 
   const { privateKey, publicKey, derivationPath } = await getAddressKey(
     keyDeriver,
     addressIndex,
   );
 
-  console.log('getKeysFromAddressIndex() publicKey', publicKey);
   return {
     privateKey: privateKey,
     publicKey: publicKey,

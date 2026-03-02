@@ -71,26 +71,22 @@ export class AccountStateManager extends StateManager<AccContract> {
     state?: SnapState,
   ): Promise<AccContract | null> {
     try {
-      console.log('getAccount()', { address, addressIndex, chainId });
       if (address === undefined && addressIndex === undefined) {
         throw new Error(`Address or addressIndex must be provided`);
       }
 
       const filters: IAccountFilter[] = [new ChainIdFilter([chainId])];
 
-      console.log('filters', filters);
 
       if (address !== undefined) {
         filters.push(new AddressFilter([address]));
       }
 
-      console.log('filters after address', filters);
 
       if (addressIndex !== undefined) {
         filters.push(new AddressIndexFilter([addressIndex]));
       }
 
-      console.log('filters after addressIndex', filters);
 
       return this.find(filters, state);
     } catch (error) {
@@ -167,14 +163,12 @@ export class AccountStateManager extends StateManager<AccContract> {
           throw new Error(`Account name already exists`);
         }
 
-        console.log('updateAccountByAddress updating entity...');
 
         this.updateEntity(accountInState, {
           ...account,
           accountName: trimedAccountName,
         });
 
-        console.log('updateAccountByAddress entity updated.');
       });
     } catch (error) {
       throw new StateManagerError(error.message);

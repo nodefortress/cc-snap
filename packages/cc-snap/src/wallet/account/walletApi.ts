@@ -40,7 +40,6 @@ export abstract class WalletApi {
     });
     const body = await req.json();
 
-    console.log('body', body);
 
     if (body.isDeployed === true && body.transferPreapproved === true) {
       return true;

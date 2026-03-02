@@ -15,7 +15,6 @@ export async function getAllBalances(params: ApiParams) {
     const { state, requestParams } = params;
     const requestParamsObj = requestParams as GetAllBalancesRequestParams;
 
-    console.log('getAllBalances() requestParamsObj:', requestParamsObj);
 
     if (!requestParamsObj.userAddress) {
       throw new Error(

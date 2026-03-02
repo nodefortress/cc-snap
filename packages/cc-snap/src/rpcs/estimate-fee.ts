@@ -52,14 +52,12 @@ export class EstimateFeeRpc extends AccountRpcController<
    * @returns A promise that resolves to a EstimateFeeResponse object.
    */
   async execute(params: EstimateFeeParams): Promise<EstimateFeeResponse> {
-    console.log('EstimateFeeRpc execute called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: EstimateFeeParams,
   ): Promise<EstimateFeeResponse> {
-    console.log('EstimateFeeRpc handleRequest called with params:', params);
 
     const { address, invocations, details } = params;
 
@@ -69,7 +67,6 @@ export class EstimateFeeRpc extends AccountRpcController<
       details,
     );
 
-    console.log('handleRequest returning estimate...');
 
     return {
       fee: estimate.trafficCostEstimate,

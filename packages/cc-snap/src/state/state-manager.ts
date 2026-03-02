@@ -63,7 +63,6 @@ export abstract class StateManager<Entity> extends SnapStateManager<SnapState> {
     filters: IFilter<Entity>[],
     state?: SnapState,
   ): Promise<Entity | null> {
-    console.log('StateManager.find() called with filters:', filters);
     const snapState = state ?? (await this.get());
 
     return (

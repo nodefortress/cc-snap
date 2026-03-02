@@ -44,7 +44,6 @@ export class GetCurrentAccountRpc extends ChainRpcController<
   protected async handleRequest(
     params: GetCurrentAccountParams,
   ): Promise<GetCurrentAccountResponse> {
-    console.log('GetCurrentAccountRpc', params);
     const accountService = createAccountService(this.network);
 
     if (params.fromState) {

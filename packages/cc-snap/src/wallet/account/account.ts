@@ -144,7 +144,6 @@ function computeSha256CantonHash(purpose: number, bytes: Uint8Array): string {
 export function createPartyIdFromKey(
   publicKey: string | Uint8Array | { publicKey: Uint8Array | string },
 ): string {
-  console.log('createPartyIdFromKey', publicKey);
   let keyObj:
     | {
         publicKey: Uint8Array;
@@ -235,12 +234,10 @@ export class Account {
     //   this.accountContract.isRequireDeploy(),
     //   this.accountContract.isDeployed(),
     // ]);
-    console.log('serialize()');
     const nonce = getNonce(this.publicKey, this.privateKey);
 
     const party = await WalletApi.getParty(this.address, nonce);
 
-    console.log('serialize() isDeployed', party.isDeployed);
 
     return {
       addressSalt: this.publicKey,

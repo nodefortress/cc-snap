@@ -328,15 +328,12 @@ export async function upsertAccount(
   state?: SnapState,
 ) {
   return mutex.runExclusive(async () => {
-    console.log('upsertAccount()');
 
     if (!state) {
       // eslint-disable-next-line require-atomic-updates, no-param-reassign
-      console.log('no state passed, getting state...');
       state = await getState(wallet);
     }
 
-    console.log('upsertAccount() state', state);
 
     const storedAccount = getAccount(
       state,
@@ -368,7 +365,6 @@ export async function upsertAccount(
       storedAccount.deployRequired = userAccount.deployRequired;
     }
 
-    console.log('upsertAccount() setting state...', state);
 
     await setState(wallet, state);
   });
@@ -525,14 +521,12 @@ export async function upsertErc20Token(
   mutex: Mutex,
   state?: SnapState,
 ) {
-  console.log('upsertErc20Token()', erc20Token);
   return mutex.runExclusive(async () => {
     if (!state) {
       // eslint-disable-next-line require-atomic-updates, no-param-reassign
       state = await getState(wallet);
     }
 
-    console.log('upsertErc20Token() state', state);
 
     const storedErc20Token = getErc20Token(
       state,
@@ -540,7 +534,6 @@ export async function upsertErc20Token(
       erc20Token.id,
     );
 
-    console.log('upsertErc20Token() storedErc20Token', storedErc20Token);
 
     if (storedErc20Token === undefined) {
       if (!state.erc20Tokens) {
@@ -561,7 +554,6 @@ export async function upsertErc20Token(
       storedErc20Token.decimals = erc20Token.decimals;
     }
 
-    console.log('upsertErc20Token() setting state...', state);
 
     await setState(wallet, state);
   });
