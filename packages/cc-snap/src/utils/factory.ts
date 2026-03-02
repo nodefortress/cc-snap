@@ -1,35 +1,14 @@
-import type { IDataClient } from '../chain/data-client';
-import { StarkScanClient } from '../chain/data-client/starkscan';
 import { TransactionService } from '../chain/transaction-service';
-import { Config, DataClient } from '../config';
 import type { AccountStateManager } from '../state/account-state-manager';
 import type { TransactionStateManager } from '../state/transaction-state-manager';
 import type { Network } from '../types/snapState';
 import { AccountService } from '../wallet/account';
 
 /**
- * Create a StarkScan client.
- *
- * @param network - The network to create the data client for.
- * @returns The StarkScan client.
- * @throws Error if the StarkScan API key is missing.
- */
-export function createStarkScanClient(network: Network): IDataClient {
-  const { apiKey } = Config.dataClient[DataClient.STARKSCAN];
-
-  if (!apiKey) {
-    throw new Error('Missing StarkScan API key');
-  }
-
-  const dataClient = new StarkScanClient(network, {
-    apiKey,
-  });
-
-  return dataClient;
-}
-
-/**
  * Create a TransactionService object.
+ * 
+ * Note: Canton Network does not have a blockchain explorer API like StarkScan.
+ * Transactions are retrieved from local state only.
  *
  * @param network - The network.
  * @param [txnStateMgr] - The transaction state manager.
@@ -39,9 +18,9 @@ export function createTransactionService(
   network: Network,
   txnStateMgr?: TransactionStateManager,
 ): TransactionService {
-  const dataClient = createStarkScanClient(network);
+  // Canton doesn't use an external data client for transaction history
+  // All transactions are stored in local state
   return new TransactionService({
-    dataClient,
     network,
     txnStateMgr,
   });

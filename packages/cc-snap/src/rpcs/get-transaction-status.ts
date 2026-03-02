@@ -60,9 +60,17 @@ export class GetTransactionStatusRpc extends ChainRpcController<
   ): Promise<GetTransactionStatusResponse> {
     const { transactionHash } = params;
 
-    const resp = await getTransactionStatusFn(transactionHash, this.network);
-
-    return resp;
+    try {
+      const resp = await getTransactionStatusFn(transactionHash, this.network);
+      return resp;
+    } catch (error) {
+      // Canton Network may not support transaction status queries via RPC
+      // Return empty response if the query fails
+      return {
+        executionStatus: undefined,
+        finalityStatus: undefined,
+      };
+    }
   }
 }
 

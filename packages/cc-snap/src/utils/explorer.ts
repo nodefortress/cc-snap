@@ -18,12 +18,6 @@ export function getExplorerUrl(address: string, chainId: string): string {
         '${address}',
         address,
       );
-    case constants.StarknetChainId.SN_SEPOLIA:
-      return Config.explorer[constants.StarknetChainId.SN_SEPOLIA].replace(
-        // eslint-disable-next-line no-template-curly-in-string
-        '${address}',
-        address,
-      );
     default:
       throw new Error('Invalid Chain ID');
   }

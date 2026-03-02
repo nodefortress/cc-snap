@@ -7,7 +7,7 @@ import { dayToSec, msToSec } from '../utils';
 import type { IDataClient } from './data-client';
 
 export class TransactionService {
-  protected dataClient: IDataClient;
+  protected dataClient?: IDataClient;
 
   protected txnStateMgr: TransactionStateManager;
 
@@ -18,7 +18,7 @@ export class TransactionService {
     txnStateMgr = new TransactionStateManager(),
     network,
   }: {
-    dataClient: IDataClient;
+    dataClient?: IDataClient;
     txnStateMgr?: TransactionStateManager;
     network: Network;
   }) {
@@ -32,6 +32,12 @@ export class TransactionService {
     contractAddress: string,
     tillToInDays: number,
   ): AsyncGenerator<Transaction> {
+    // Skip chain queries if no data client is configured
+    // Canton Network doesn't have a blockchain explorer API for transaction history
+    if (!this.dataClient) {
+      return;
+    }
+
     // Get the transactions till the given days in second unit.
     const tillToInSec = msToSec(Date.now()) - dayToSec(tillToInDays);
     const transactions = await this.dataClient.getTransactions(

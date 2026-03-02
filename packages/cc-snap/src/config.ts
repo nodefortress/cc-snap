@@ -19,11 +19,6 @@ export type SnapConfig = {
   enableRPCV8: {
     [key: string]: boolean;
   };
-  dataClient: {
-    [key: string]: {
-      apiKey: string | undefined;
-    };
-  };
   transaction: {
     list: {
       txnsInLastNumOfDays: number;
@@ -33,10 +28,6 @@ export type SnapConfig = {
     defaultAccountIndex: number;
   };
 };
-
-export enum DataClient {
-  STARKSCAN = 'starkscan',
-}
 
 export const Config: SnapConfig = {
   // eslint-disable-next-line no-restricted-globals
@@ -73,13 +64,6 @@ export const Config: SnapConfig = {
   enableRPCV8: {
     [constants.StarknetChainId.SN_MAIN]: true,
     // [constants.StarknetChainId.SN_SEPOLIA]: true,
-  },
-
-  dataClient: {
-    [DataClient.STARKSCAN]: {
-      // eslint-disable-next-line no-restricted-globals
-      apiKey: process.env.STARKSCAN_API_KEY,
-    },
   },
 
   preloadTokens: [CC_MAINNET],
