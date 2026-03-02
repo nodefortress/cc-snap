@@ -12,7 +12,7 @@ During MetaMask's code review, they identified that Canton Network was using Sta
 
 **Original problematic code:**
 ```typescript
-export const CANTON_MAINNET_NETWORK: Network = {
+export const canton:mainnetNET_NETWORK: Network = {
   name: 'Canton Mainnet',
   chainId: constants.StarknetChainId.SN_MAIN,  // ❌ Using Starknet's chain ID
   baseUrl: 'https://ccexplorer.io',
@@ -26,8 +26,8 @@ export const CANTON_MAINNET_NETWORK: Network = {
 
 Canton Network now uses its own unique chain ID:
 
-- **Chain ID (Hex):** `0x43414E544F4E5F4D41494E`
-- **String Representation:** `CANTON_MAIN`
+- **Chain ID (Hex):** `canton:mainnet`
+- **String Representation:** `canton:mainnet`
 - **Encoding:** ASCII text encoded as hexadecimal (following Starknet's pattern)
 
 ### Why This Format?
@@ -35,13 +35,13 @@ Canton Network now uses its own unique chain ID:
 The chain ID format follows the same pattern used by Starknet:
 - Starknet Mainnet: `0x534e5f4d41494e` (ASCII hex for "SN_MAIN")
 - Starknet Sepolia: `0x534e5f5345504f4c4941` (ASCII hex for "SN_SEPOLIA")
-- Canton Mainnet: `0x43414E544F4E5F4D41494E` (ASCII hex for "CANTON_MAIN")
+- Canton Mainnet: `canton:mainnet` (ASCII hex for "canton:mainnet")
 
 This format provides:
 1. **Human-readable representation** when decoded from hex
 2. **Uniqueness** - no collision with other networks
 3. **Consistency** with Starknet's chain ID pattern (since Canton uses Starknet.js library)
-4. **Easy verification** - anyone can decode the hex to verify it says "CANTON_MAIN"
+4. **Easy verification** - anyone can decode the hex to verify it says "canton:mainnet"
 
 ### Verification
 
@@ -49,14 +49,14 @@ You can verify the chain ID encoding:
 
 ```javascript
 // Convert hex to ASCII
-const chainId = '0x43414E544F4E5F4D41494E';
+const chainId = 'canton:mainnet';
 const ascii = Buffer.from(chainId.slice(2), 'hex').toString('ascii');
-console.log(ascii); // Output: "CANTON_MAIN"
+console.log(ascii); // Output: "canton:mainnet"
 
 // Convert ASCII to hex
-const str = 'CANTON_MAIN';
+const str = 'canton:mainnet';
 const hex = '0x' + Buffer.from(str, 'ascii').toString('hex').toUpperCase();
-console.log(hex); // Output: "0x43414E544F4E5F4D41494E"
+console.log(hex); // Output: "canton:mainnet"
 ```
 
 ## Implementation
@@ -74,14 +74,14 @@ The Canton Network chain ID is now defined as a constant:
  * This is Canton Network's unique chain ID, encoded as ASCII hex following
  * the same pattern as Starknet chain IDs.
  * 
- * Hex: 0x43414E544F4E5F4D41494E
- * ASCII: CANTON_MAIN
+ * Hex: canton:mainnet
+ * ASCII: canton:mainnet
  * 
  * This is distinct from Starknet's mainnet chain ID (0x534e5f4d41494e / "SN_MAIN")
  */
-export const CANTON_CHAIN_ID = '0x43414E544F4E5F4D41494E' as const;
+export const CANTON_CHAIN_ID = 'canton:mainnet' as const;
 
-export const CANTON_MAINNET_NETWORK: Network = {
+export const canton:mainnetNET_NETWORK: Network = {
   name: 'Canton Mainnet',
   chainId: CANTON_CHAIN_ID,  // ✅ Using Canton's own chain ID
   baseUrl: 'https://ccexplorer.io',
