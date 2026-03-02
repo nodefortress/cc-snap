@@ -41,7 +41,6 @@ import {
   MAXIMUM_TOKEN_NAME_LENGTH,
   MAXIMUM_TOKEN_SYMBOL_LENGTH,
 } from './constants';
-import { isValidStarkName } from './starknetUtils';
 import { isValidAsciiStrField } from './string';
 
 export const TokenNameStruct = refine(
@@ -189,35 +188,6 @@ export const V3TransactionDetailStruct = object({
   feeDataAvailabilityMode: optional(EDataModeStruct),
 });
 
-// The declare transaction details struct does not using union to have more relax validation as starknet.js
-export const DeclareSignDetailsStruct = assign(
-  object({
-    nonce: optional(NumberStringStruct),
-    maxFee: optional(NumberStringStruct),
-  }),
-  V3TransactionDetailStruct,
-  // Only restrict some required parameters for the declare transaction
-  object({
-    // TODO: classHash should be a hex string
-    classHash: nonempty(string()),
-    // TODO: compiledClassHash should be a hex string
-    compiledClassHash: optional(string()),
-    senderAddress: AddressStruct,
-    chainId: ChainIdStruct,
-    version: TxVersionStruct,
-  }),
-);
-
-export const StarkNameStruct = refine(
-  string(),
-  'StarkNameStruct',
-  (value: string) => {
-    if (isValidStarkName(value)) {
-      return true;
-    }
-    return `The given stark name is invalid`;
-  },
-);
 
 export const AccountNameStruct = refine(
   string(),
@@ -292,13 +262,6 @@ export const CompiledContractStruct = define<CompiledContract>(
   },
 );
 
-export const DeclareContractPayloadStruct = object({
-  contract: CompiledContractStruct,
-  classHash: optional(string()),
-  casm: optional(CompiledSierraCasmStruct),
-  compiledClassHash: optional(string()),
-});
-
 export const DeployAccountContractStruct = object({
   classHash: nonempty(string()),
   constructorCalldata: optional(RawArgsStruct),
@@ -350,12 +313,6 @@ export const InvocationsStruct = define<Invocations>(
       let struct: Struct;
 
       switch (invocation.type) {
-        case TransactionType.DECLARE:
-          struct = DeclareContractPayloadStruct;
-          if (isArray) {
-            throw new Error('Declare payload does not accept mutiple items');
-          }
-          break;
         case TransactionType.DEPLOY:
           struct = UniversalDeployerContractPayloadStruct;
           break;

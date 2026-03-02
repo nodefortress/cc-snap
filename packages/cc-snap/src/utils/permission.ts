@@ -1,5 +1,8 @@
 import { UnauthorizedError } from '@metamask/snaps-sdk';
 
+import { Config } from '../config';
+import { SnapEnv } from './constants';
+
 export enum RpcMethod {
   GetPreferences = 'canton_getPreferences',
   ExtractPublicKey = 'canton_extractPublicKey',
@@ -9,12 +12,10 @@ export enum RpcMethod {
   AddErc20Token = 'canton_addErc20Token',
   RecoverAccounts = 'canton_recoverAccounts',
   ExecuteTxn = 'canton_executeTxn',
-  DeclareContract = 'canton_declareContract',
   GetDeploymentData = 'canton_getDeploymentData',
   CreateTransfer = 'canton_createTransfer',
   SignMessage = 'canton_signMessage',
   SignTransaction = 'canton_signTransaction',
-  SignDeclareTransaction = 'canton_signDeclareTransaction',
   SignDeployAccountTransaction = 'canton_signDeployAccountTransaction',
   GetCurrentAccount = 'canton_getCurrentAccount',
   ListAccounts = 'canton_listAccounts',
@@ -32,8 +33,6 @@ export enum RpcMethod {
   DeployAccount = 'canton_deployAccount',
   GetTransactions = 'canton_getTransactions',
   UpgradeAccContract = 'canton_upgradeAccContract',
-  // GetStarkName = 'canton_getStarkName',
-  GetAddressByStarkName = 'canton_getAddrFromStarkName',
   ReadContract = 'canton_getValue',
   GetStoredErc20Tokens = 'canton_getStoredErc20Tokens',
   Ping = 'ping',
@@ -49,11 +48,9 @@ const publicPermissions = [
   RpcMethod.AddErc20Token,
   RpcMethod.RecoverAccounts,
   RpcMethod.ExecuteTxn,
-  RpcMethod.DeclareContract,
   RpcMethod.GetDeploymentData,
   RpcMethod.SignMessage,
   RpcMethod.SignTransaction,
-  RpcMethod.SignDeclareTransaction,
   RpcMethod.SignDeployAccountTransaction,
   RpcMethod.CreateAccount,
   RpcMethod.GetCurrentAccount,
@@ -73,8 +70,6 @@ const walletUIDappPermissions = publicPermissions.concat([
   RpcMethod.DeployAccount,
   RpcMethod.GetTransactions,
   RpcMethod.UpgradeAccContract,
-  // RpcMethod.GetStarkName,
-  RpcMethod.GetAddressByStarkName,
   RpcMethod.ReadContract,
   RpcMethod.GetStoredErc20Tokens,
   RpcMethod.AddAccount,
@@ -85,11 +80,12 @@ const walletUIDappPermissions = publicPermissions.concat([
 const publicPermissionsSet = new Set(publicPermissions);
 const walletUIDappPermissionsSet = new Set(walletUIDappPermissions);
 
-const walletUIDappOrigins = [
-  'http://localhost:3000',
-  'https://ccsnap.io',
-  'https://www.ccsnap.io',
-];
+const walletUIDappOrigins = ['https://ccsnap.io', 'https://www.ccsnap.io'];
+
+// Only allow localhost origin in non-production environments
+if (Config.snapEnv !== SnapEnv.Prod) {
+  walletUIDappOrigins.push('http://localhost:3000');
+}
 
 export const originPermissions = new Map<string, Set<string>>([]);
 for (const origin of walletUIDappOrigins) {

@@ -30,13 +30,10 @@ import type {
   ExecuteTxnParams,
   SignMessageParams,
   SignTransactionParams,
-  SignDeclareTransactionParams,
   VerifySignatureParams,
   SwitchNetworkParams,
   GetDeploymentDataParams,
-  DeclareContractParams,
   WatchAssetParams,
-  GetAddrFromStarkNameParams,
   GetTransactionStatusParams,
   ListTransactionsParams,
   AddAccountParams,
@@ -49,15 +46,12 @@ import {
   displayPrivateKey,
   estimateFee,
   executeTxn,
-  declareContract,
   signMessage,
   signTransaction,
-  signDeclareTransaction,
   verifySignature,
   switchNetwork,
   getDeploymentData,
   watchAsset,
-  getAddrFromStarkName,
   getTransactionStatus,
   listTransactions,
   addAccount,
@@ -88,7 +82,6 @@ import {
   CAIRO_VERSION_LEGACY,
   PRELOADED_TOKENS,
   CANTON_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
   STARKNET_TESTNET_NETWORK,
 } from './utils/constants';
 import { UnknownError } from './utils/exceptions';
@@ -228,11 +221,6 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
           apiParams.requestParams as unknown as SignTransactionParams,
         );
 
-      case RpcMethod.SignDeclareTransaction:
-        return await signDeclareTransaction.execute(
-          apiParams.requestParams as unknown as SignDeclareTransactionParams,
-        );
-
       case RpcMethod.SignDeployAccountTransaction:
         apiParams.keyDeriver = await getEd25519Deriver();
         return await signDeployAccountTransaction(
@@ -311,19 +299,9 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
           apiParams as unknown as ApiParamsWithKeyDeriver,
         );
 
-      case RpcMethod.DeclareContract:
-        return await declareContract.execute(
-          apiParams.requestParams as unknown as DeclareContractParams,
-        );
-
       case RpcMethod.GetDeploymentData:
         return await getDeploymentData.execute(
           apiParams.requestParams as unknown as GetDeploymentDataParams,
-        );
-
-      case RpcMethod.GetAddressByStarkName:
-        return await getAddrFromStarkName.execute(
-          apiParams.requestParams as unknown as GetAddrFromStarkNameParams,
         );
 
       case RpcMethod.AddAccount:

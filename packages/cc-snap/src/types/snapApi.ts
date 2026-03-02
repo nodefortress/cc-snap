@@ -1,7 +1,6 @@
 import type { BIP44AddressKeyDeriver } from '@metamask/key-tree';
 import type Mutex from 'async-mutex/lib/Mutex';
 import type {
-  DeclareContractPayload,
   InvocationsDetails,
   Invocations,
   EstimateFeeDetails,
@@ -41,8 +40,7 @@ export type ApiRequestParams =
   | GetStoredTransactionsRequestParams
   | GetTransactionsRequestParams
   | RecoverAccountsRequestParams
-  | EstimateFeesRequestParams
-  | DeclareContractRequestParams;
+  | EstimateFeesRequestParams;
 
 export type BaseRequestParams = {
   chainId?: string;
@@ -151,12 +149,6 @@ export type EstimateFeesRequestParams = {
   invocationDetails?: EstimateFeeDetails;
 } & BaseRequestParams &
   TransactionVersionParams;
-
-export type DeclareContractRequestParams = {
-  senderAddress: string;
-  contractPayload: DeclareContractPayload;
-  invocationsDetails?: InvocationsDetails;
-} & BaseRequestParams;
 
 export type RpcV4GetTransactionReceiptResponse = {
   execution_status?: TransactionExecutionStatus;
