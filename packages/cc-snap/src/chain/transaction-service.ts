@@ -35,6 +35,7 @@ export class TransactionService {
     // Skip chain queries if no data client is configured
     // Canton Network doesn't have a blockchain explorer API for transaction history
     if (!this.dataClient) {
+      // Return empty generator by not yielding anything
       return;
     }
 

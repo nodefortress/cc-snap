@@ -6,7 +6,7 @@ import { AccountService } from '../wallet/account';
 
 /**
  * Create a TransactionService object.
- * 
+ *
  * Note: Canton Network does not have a blockchain explorer API like StarkScan.
  * Transactions are retrieved from local state only.
  *
