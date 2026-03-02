@@ -12,7 +12,7 @@ During MetaMask's code review, they identified that Canton Network was using Sta
 
 **Original problematic code:**
 ```typescript
-export const canton:mainnetNET_NETWORK: Network = {
+export const CANTON_MAINNET_NETWORK: Network = {
   name: 'Canton Mainnet',
   chainId: constants.StarknetChainId.SN_MAIN,  // ❌ Using Starknet's chain ID
   baseUrl: 'https://ccexplorer.io',
@@ -26,38 +26,23 @@ export const canton:mainnetNET_NETWORK: Network = {
 
 Canton Network now uses its own unique chain ID:
 
-- **Chain ID (Hex):** `canton:mainnet`
-- **String Representation:** `canton:mainnet`
-- **Encoding:** ASCII text encoded as hexadecimal (following Starknet's pattern)
+- **Chain ID:** `canton:mainnet`
+- **Format:** Plain string identifier
 
 ### Why This Format?
 
-The chain ID format follows the same pattern used by Starknet:
+The chain ID uses a simple, human-readable string format:
+- Canton Mainnet: `canton:mainnet`
+
+This format was chosen because:
+1. **Human-readable** - immediately clear what network this represents
+2. **Unique** - no collision with other networks (Starknet uses hex-encoded strings)
+3. **Simple** - no need for encoding/decoding
+4. **Standard** - follows the `namespace:network` pattern common in multi-chain applications
+
+For comparison, Starknet uses ASCII-encoded hex chain IDs:
 - Starknet Mainnet: `0x534e5f4d41494e` (ASCII hex for "SN_MAIN")
 - Starknet Sepolia: `0x534e5f5345504f4c4941` (ASCII hex for "SN_SEPOLIA")
-- Canton Mainnet: `canton:mainnet` (ASCII hex for "canton:mainnet")
-
-This format provides:
-1. **Human-readable representation** when decoded from hex
-2. **Uniqueness** - no collision with other networks
-3. **Consistency** with Starknet's chain ID pattern (since Canton uses Starknet.js library)
-4. **Easy verification** - anyone can decode the hex to verify it says "canton:mainnet"
-
-### Verification
-
-You can verify the chain ID encoding:
-
-```javascript
-// Convert hex to ASCII
-const chainId = 'canton:mainnet';
-const ascii = Buffer.from(chainId.slice(2), 'hex').toString('ascii');
-console.log(ascii); // Output: "canton:mainnet"
-
-// Convert ASCII to hex
-const str = 'canton:mainnet';
-const hex = '0x' + Buffer.from(str, 'ascii').toString('hex').toUpperCase();
-console.log(hex); // Output: "canton:mainnet"
-```
 
 ## Implementation
 
@@ -69,19 +54,13 @@ The Canton Network chain ID is now defined as a constant:
 // packages/cc-snap/src/utils/constants.ts
 
 /**
- * Canton Network Mainnet Chain ID
- * 
- * This is Canton Network's unique chain ID, encoded as ASCII hex following
- * the same pattern as Starknet chain IDs.
- * 
- * Hex: canton:mainnet
- * ASCII: canton:mainnet
- * 
- * This is distinct from Starknet's mainnet chain ID (0x534e5f4d41494e / "SN_MAIN")
+ * Canton Network Mainnet Chain ID.
+ *
+ * @see {@link /docs/canton-network-chain-id.md} for detailed documentation
  */
 export const CANTON_CHAIN_ID = 'canton:mainnet' as const;
 
-export const canton:mainnetNET_NETWORK: Network = {
+export const CANTON_MAINNET_NETWORK: Network = {
   name: 'Canton Mainnet',
   chainId: CANTON_CHAIN_ID,  // ✅ Using Canton's own chain ID
   baseUrl: 'https://ccexplorer.io',
@@ -97,14 +76,14 @@ All configuration mappings have been updated to use the Canton chain ID:
 1. **Explorer URLs** (`config.ts`):
    ```typescript
    explorer: {
-     [CANTON_CHAIN_ID]: 'https://ccexplorer.io/parties/${address}',
+     ['canton:mainnet']: 'https://ccexplorer.io/parties/${address}',
    }
    ```
 
 2. **RPC V8 Enablement** (`config.ts`):
    ```typescript
    enableRPCV8: {
-     [CANTON_CHAIN_ID]: true,
+     ['canton:mainnet']: true,
    }
    ```
 
@@ -112,7 +91,7 @@ All configuration mappings have been updated to use the Canton chain ID:
    ```typescript
    export const CC_MAINNET: Cip56Token = {
      // ...
-     chainId: CANTON_CHAIN_ID,
+     chainId: CANTON_CHAIN_ID,  // 'canton:mainnet'
    };
    ```
 
@@ -147,7 +126,7 @@ If you're integrating with this snap:
 
 ### Q: Why not use a numeric chain ID like Ethereum?
 
-A: Canton Network follows Starknet's pattern of using ASCII-encoded hex chain IDs for consistency with the underlying Starknet.js library and tooling.
+A: Canton Network uses a string-based chain ID (`canton:mainnet`) for better human readability and to follow common multi-chain naming patterns. This is distinct from Starknet's approach of ASCII-encoded hex strings.
 
 ### Q: Will this break existing accounts?
 
@@ -155,13 +134,13 @@ A: No. Account derivation is based on the BIP44 path (`m/44'/6767'`) which uses 
 
 ### Q: Can I still use Starknet libraries with Canton Network?
 
-A: Yes. Canton Network uses Starknet.js for cryptographic operations and transaction handling. The chain ID is just a network identifier.
+A: Yes. Canton Network uses Starknet.js for cryptographic operations and transaction handling. The chain ID is just a network identifier and doesn't affect the underlying cryptography.
 
-### Q: What if I have transactions stored with the old chain ID?
+### Q: How is this different from the previous implementation?
 
-A: The snap's state migration ensures all stored data is updated to use the correct Canton chain ID. No data loss occurs.
+A: Previously, Canton Network incorrectly used Starknet's mainnet chain ID (`0x534e5f4d41494e`). Now it has its own unique identifier (`canton:mainnet`) to avoid confusion and properly represent Canton as a distinct network.
 
 ---
 
-**Last Updated:** 2026-02-27  
-**Version:** 1.0
+**Last Updated:** 2026-03-02  
+**Version:** 1.1
