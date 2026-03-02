@@ -17,8 +17,6 @@ import {
   DisplayPrivateKeyAlertUI,
   DisplayPrivateKeyDialogUI,
 } from './components/DisplayPrivateKeyUI';
-import type { SignDeclareTransactionUIProps } from './components/SignDeclareTransactionUI';
-import { SignDeclareTransactionUI } from './components/SignDeclareTransactionUI';
 import type { SignMessageUIProps } from './components/SignMessageUI';
 import { SignMessageUI } from './components/SignMessageUI';
 import type { SignTransactionUIProps } from './components/SignTransactionUI';
@@ -102,23 +100,6 @@ export async function renderSignMessageUI(
   });
 }
 
-/**
- * Renders a confirmation dialog for signing a Declare transaction.
- *
- * @param props - The properties for the SignDeclareTransactionUI component.
- * @returns A promise that resolves to the user's decision in the dialog.
- */
-export async function renderSignDeclareTransactionUI(
-  props: SignDeclareTransactionUIProps,
-): Promise<DialogResult> {
-  return await snap.request({
-    method: 'snap_dialog',
-    params: {
-      type: DialogType.Confirmation,
-      content: <SignDeclareTransactionUI {...props} />,
-    },
-  });
-}
 
 /**
  * Renders a confirmation dialog asking the user to confirm displaying their private key.
