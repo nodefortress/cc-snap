@@ -329,6 +329,67 @@ export const executeTxn = async (
   // });
 };
 
+/**
+ * Verify the integrity of a prepared transaction by recomputing its hash.
+ *
+ * @param preparedTx - The prepared transaction object containing the transaction and its hash.
+ * @throws Error if the recomputed hash does not match the expected hash.
+ */
+export const verifyPreparedTransaction = async (
+  preparedTx: any,
+): Promise<void> => {
+  const recomputedHash = await hashPreparedTransaction(
+    preparedTx.preparedTransaction,
+    'base64',
+  );
+
+  if (recomputedHash !== preparedTx.preparedTransactionHash) {
+    throw new Error('Recomputed hash does not match prepared hash');
+  }
+};
+
+/**
+ * Decode a prepared transaction for display purposes.
+ *
+ * @param preparedTx - The prepared transaction object.
+ * @returns The decoded transaction data.
+ */
+export const decodePreparedTx = (preparedTx: any): any => {
+  return decodePreparedTransaction(preparedTx.preparedTransaction);
+};
+
+/**
+ * Sign a prepared transaction and submit it via the Wallet API.
+ * This function does NOT show any user confirmation dialog —
+ * the caller is responsible for obtaining user consent first.
+ *
+ * @param senderAddress - The sender's party ID / address.
+ * @param privateKey - The sender's base64-encoded private key.
+ * @param preparedTx - The prepared transaction object.
+ * @returns The transaction submission response.
+ */
+export const signAndSubmitTransaction = async (
+  senderAddress: string,
+  privateKey: string,
+  preparedTx: any,
+): Promise<any> => {
+  const keypair = nacl.sign.keyPair.fromSecretKey(
+    naclUtil.decodeBase64(privateKey),
+  );
+  const publicKey = naclUtil.encodeBase64(keypair.publicKey);
+  const signedHash = signTransactionHash(
+    preparedTx.preparedTransactionHash,
+    privateKey,
+  );
+
+  return WalletApi.submitTransaction(
+    senderAddress,
+    publicKey,
+    preparedTx,
+    signedHash,
+  );
+};
+
 export const deployAccount = async (
   network: Network,
   contractAddress: string,

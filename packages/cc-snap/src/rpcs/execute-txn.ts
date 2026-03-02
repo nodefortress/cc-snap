@@ -1,48 +1,28 @@
 import { type Json } from '@metamask/snaps-sdk';
-import type { Call, constants } from 'starknet';
-import { TransactionType } from 'starknet';
+import { heading, panel, DialogType } from '@metamask/snaps-sdk';
 import type { Infer } from 'superstruct';
-import { object, string, assign, optional, any, array } from 'superstruct';
-import { v4 as uuidv4 } from 'uuid';
+import { object, string, assign, any } from 'superstruct';
 
-import { AccountStateManager } from '../state/account-state-manager';
-import { TransactionRequestStateManager } from '../state/request-state-manager';
-import { TokenStateManager } from '../state/token-state-manager';
 import { TransactionStateManager } from '../state/transaction-state-manager';
-import { FeeToken } from '../types/snapApi';
-import type { ResourceBounds, TransactionRequest } from '../types/snapState';
-import { generateExecuteTxnFlow } from '../ui/utils';
-import {
-  AddressStruct,
-  BaseRequestStruct,
-  UniversalDetailsStruct,
-  CallsStruct,
-  mapDeprecatedParams,
-  createInteractiveConfirmDialog,
-  callToTransactionReqCall,
-  logger,
-} from '../utils';
-import { CAIRO_VERSION } from '../utils/constants';
+import { BaseRequestStruct } from '../utils';
 import { UserRejectedOpError } from '../utils/exceptions';
-import { isEnableRPCV8 } from '../utils/rpc-provider';
+import { getSendTxnText } from '../utils/snapUtils';
 import {
-  executeTxn as executeTxnUtil,
-  getEstimatedFees,
+  verifyPreparedTransaction,
+  decodePreparedTx,
+  signAndSubmitTransaction,
 } from '../utils/starknetUtils';
-import {
-  feeTokenToTransactionVersion,
-  newDeployTransaction,
-  newInvokeTransaction,
-} from '../utils/transaction';
+import { newInvokeTransaction } from '../utils/transaction';
 import type { AccountRpcControllerOptions } from './abstract/account-rpc-controller';
 import { AccountRpcController } from './abstract/account-rpc-controller';
+
+declare const snap;
 
 export const ExecuteTxnRequestStruct = assign(
   object({
     address: string(),
     command: any(),
     preparedTx: any(),
-    // disclosedContracts: array(any()),
   }),
   BaseRequestStruct,
 );
@@ -56,21 +36,10 @@ export type ExecuteTxnParams = Infer<typeof ExecuteTxnRequestStruct> & Json;
 
 export type ExecuteTxnResponse = Infer<typeof ExecuteTxnResponseStruct>;
 
-export type ConfirmTransactionParams = {
-  command: any;
-  preparedTx: any;
-  // disclosedContracts: any[];
-  address: string;
-  maxFee: string;
-  resourceBounds: ResourceBounds;
-  includeDeploy: boolean;
-};
-
 export type SendTransactionParams = {
   address: string;
-  command: any;
+  privateKey: string;
   preparedTx: any;
-  // disclosedContracts: any[];
 };
 
 export type SaveDataToStateParams = {
@@ -81,18 +50,18 @@ export type SaveDataToStateParams = {
 
 /**
  * The RPC handler to execute a transaction.
+ *
+ * Flow:
+ *   1. Verify the prepared transaction hash integrity
+ *   2. Show a confirmation dialog to the user with decoded transaction details
+ *   3. If approved, sign and submit the transaction via the Wallet API
+ *   4. Persist the transaction in local state
  */
 export class ExecuteTxnRpc extends AccountRpcController<
   ExecuteTxnParams,
   ExecuteTxnResponse
 > {
   protected txnStateManager: TransactionStateManager;
-
-  protected reqStateManager: TransactionRequestStateManager;
-
-  protected accStateManager: AccountStateManager;
-
-  protected tokenStateManager: TokenStateManager;
 
   protected requestStruct = ExecuteTxnRequestStruct;
 
@@ -101,9 +70,6 @@ export class ExecuteTxnRpc extends AccountRpcController<
   constructor(options?: AccountRpcControllerOptions) {
     super(options);
     this.txnStateManager = new TransactionStateManager();
-    this.reqStateManager = new TransactionRequestStateManager();
-    this.accStateManager = new AccountStateManager();
-    this.tokenStateManager = new TokenStateManager();
   }
 
   /**
@@ -111,38 +77,60 @@ export class ExecuteTxnRpc extends AccountRpcController<
    *
    * @param params - The parameters of the request.
    * @param params.address - The address of the signer.
-   * @param params.calls - The invoke calls to execute
-   * @param [params.abis] - The abis associated to invocations.
-   * @param [params.details] - Optional, the UniversalDetails of the transactions to be signed. Reference: https://starknetjs.com/docs/API/interfaces/types.UniversalDetails
-   * @returns A Promise that resolve the ExecuteTxnResponse object.
+   * @param params.command - The Canton command to execute.
+   * @param params.preparedTx - The prepared transaction from the Wallet API.
+   * @param params.chainId - The chain id of the network.
+   * @returns A Promise that resolves to the ExecuteTxnResponse object.
    */
   async execute(params: ExecuteTxnParams): Promise<ExecuteTxnResponse> {
-    console.log('ExecuteTxnRpc execute() called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: ExecuteTxnParams,
   ): Promise<ExecuteTxnResponse> {
-    console.log('ExecuteTxnRpc handleRequest() called with params:', params);
-    const { address, command, preparedTx /* disclosedContracts */ } = params;
+    const { address, command, preparedTx } = params;
 
-    const txnHashForExecute = await this.sendTransaction({
+    // Step 1: Verify the prepared transaction integrity
+    await verifyPreparedTransaction(preparedTx);
+
+    // Step 2: Decode for display and show confirmation dialog
+    const decodedTx = decodePreparedTx(preparedTx);
+    const dialogComponents = getSendTxnText(
       address,
-      command,
-      preparedTx,
-      // disclosedContracts,
+      this.network,
+      '',
+      decodedTx,
+    );
+
+    const userApproved = await snap.request({
+      method: 'snap_dialog',
+      params: {
+        type: DialogType.Confirmation,
+        content: panel([
+          heading('Do you want to sign this transaction?'),
+          ...dialogComponents,
+        ]),
+      },
     });
 
-    console.log('Transaction hash for execute:', txnHashForExecute);
+    if (!userApproved) {
+      throw new UserRejectedOpError() as unknown as Error;
+    }
 
+    // Step 3: Sign and submit
+    const txnHashForExecute = await this.sendTransaction({
+      address,
+      privateKey: this.account.privateKey,
+      preparedTx,
+    });
+
+    // Step 4: Persist to state
     await this.saveDataToState({
       txnHashForExecute,
       address,
       command,
     });
-
-    console.log('Data saved...');
 
     return {
       // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -150,101 +138,23 @@ export class ExecuteTxnRpc extends AccountRpcController<
     };
   }
 
-  protected async confirmTransaction({
-    command,
-    address,
-    maxFee,
-    resourceBounds,
-    includeDeploy,
-  }: ConfirmTransactionParams): Promise<TransactionRequest> {
-    const requestId = uuidv4();
-    const { chainId, name: networkName } = this.network;
-    const { hdIndex: addressIndex } = this.account;
-
-    // const formattedCalls = await Promise.all(
-    //   calls.map(async (call) =>
-    //     callToTransactionReqCall(
-    //       call,
-    //       chainId,
-    //       address,
-    //       this.tokenStateManager,
-    //     ),
-    //   ),
-    // );
-
-    const request: TransactionRequest = {
-      chainId,
-      networkName,
-      id: requestId,
-      interfaceId: '',
-      type: TransactionType.INVOKE,
-      signer: address,
-      addressIndex,
-      maxFee,
-      calls: [command],
-      selectedFeeToken: FeeToken.STRK,
-      includeDeploy,
-    };
-
-    const interfaceId = await generateExecuteTxnFlow(request);
-
-    request.interfaceId = interfaceId;
-
-    await this.reqStateManager.upsertTransactionRequest(request);
-
-    try {
-      if (!(await createInteractiveConfirmDialog(interfaceId))) {
-        throw new UserRejectedOpError() as unknown as Error;
-      }
-
-      // Retrieve the updated transaction request,
-      // the transaction request may have been updated during the confirmation process.
-      const updatedRequest = await this.reqStateManager.getTransactionRequest({
-        requestId,
-      });
-
-      if (!updatedRequest) {
-        throw new Error('Failed to retrieve the updated transaction request');
-      }
-
-      return updatedRequest;
-    } finally {
-      // Remove the transaction request from the state without throwing an error
-      await this.removeTransactionRequestSafe(requestId);
-    }
-  }
-
-  protected async removeTransactionRequestSafe(requestId: string) {
-    try {
-      await this.reqStateManager.removeTransactionRequest(requestId);
-    } catch (error) {
-      logger.error('Failed to remove transaction request', error);
-    }
-  }
-
   protected async sendTransaction({
     address,
-    command,
+    privateKey,
     preparedTx,
-  }: // disclosedContracts,
-  SendTransactionParams): Promise<string> {
-    console.log('ExecuteTxnRpc sendTransaction()');
-    const { privateKey } = this.account;
+  }: SendTransactionParams): Promise<string> {
     try {
-      const executeTxnResp = await executeTxnUtil(
-        this.network,
+      const resp = await signAndSubmitTransaction(
         address,
         privateKey,
-        command,
         preparedTx,
-        // disclosedContracts
       );
 
-      if (!executeTxnResp?.updateId) {
+      if (!resp?.updateId) {
         throw new Error('Failed to execute transaction');
       }
 
-      return executeTxnResp.updateId;
+      return resp.updateId;
     } catch (error) {
       throw new Error(
         `Failed to execute transaction: ${
@@ -260,8 +170,6 @@ export class ExecuteTxnRpc extends AccountRpcController<
     command,
   }: SaveDataToStateParams) {
     const { chainId } = this.network;
-
-    console.log('ExecuteTxnRpc saveDataToState()');
 
     await this.txnStateManager.addTransaction(
       newInvokeTransaction({
