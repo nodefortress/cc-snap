@@ -169,7 +169,7 @@ export enum ContractFuncName {
 
 export type V2Transaction = Infer<typeof TransactionStruct>;
 
-// FIXME: temp solution for backward compatibility before StarkScan implemented in get transactions
+// Transaction type supports both legacy and V2 formats for backward compatibility
 export type Transaction =
   | LegacyTransaction
   | (V2Transaction & { status?: TransactionStatus | string });
