@@ -296,7 +296,6 @@ export class TransactionStateManager extends StateManager<Transaction> {
    */
   async addTransaction(data: Transaction): Promise<void> {
     try {
-      console.log('TransactionStateManager addTransaction()', data);
       await this.update(async (state: SnapState) => {
         const dataInState = await this.getTransaction(
           {
@@ -306,7 +305,6 @@ export class TransactionStateManager extends StateManager<Transaction> {
           state,
         );
 
-        console.log('dataInState', dataInState);
 
         if (dataInState) {
           throw new Error(`Transaction already exist`);
@@ -318,7 +316,6 @@ export class TransactionStateManager extends StateManager<Transaction> {
           txnHash: data.txnHash,
         });
 
-        console.log('TransactionStateManager addTransaction() pushed');
       });
     } catch (error) {
       throw new StateManagerError(error.message);

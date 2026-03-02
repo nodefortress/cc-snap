@@ -53,7 +53,6 @@ export class AccountService {
     hdIndex: number,
     jsonData?: Partial<AccContract>,
   ): Promise<Account> {
-    console.log('deriveAccountByIndex()', hdIndex);
 
     const deriver = await getEd25519Deriver();
     const node = await deriver(hdIndex);
@@ -62,7 +61,6 @@ export class AccountService {
     const publicKey = naclUtil.encodeBase64(keypair.publicKey);
     const privateKey = naclUtil.encodeBase64(keypair.secretKey);
 
-    console.log('getting Account()...');
 
     const account = new Account({
       privateKey,
@@ -73,7 +71,6 @@ export class AccountService {
       jsonData,
     });
 
-    console.log('got Account!');
 
     return account;
   }
@@ -89,7 +86,6 @@ export class AccountService {
    */
   async deriveAccountByAddress(address: string): Promise<Account> {
     return await this.accountStateMgr.withTransaction(async (state) => {
-      console.log('deriveAccountByAddress()', address);
       const accountFromState = await this.accountStateMgr.getAccount(
         {
           address,
@@ -98,7 +94,6 @@ export class AccountService {
         state,
       );
 
-      console.log('deriveAccountByAddress accountFromState');
 
       if (!accountFromState) {
         throw new AccountNotFoundError();
@@ -111,14 +106,12 @@ export class AccountService {
 
       this.ensureAccountAddressMatch(account, accountFromState.address);
 
-      console.log('deriveAccountByAddress ensured match');
 
       // Ensure the derived account is in sync with the state.
       await this.accountStateMgr.updateAccountByAddress(
         await account.serialize(),
       );
 
-      console.log('deriveAccountByAddress returning account');
 
       return account;
     });
@@ -133,7 +126,6 @@ export class AccountService {
   async getCurrentAccount(): Promise<Account> {
     const { chainId } = this.network;
 
-    console.log('getCurrentAccount()');
 
     return await this.accountStateMgr.withTransaction(async (state) => {
       const currentAccount = await this.accountStateMgr.getCurrentAccount(
@@ -181,7 +173,6 @@ export class AccountService {
         this.ensureAccountAddressMatch(account, accountInState.address);
       }
 
-      console.log('returning account...');
 
       return account;
     });

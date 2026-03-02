@@ -54,7 +54,6 @@ export class DisplayPrivateKeyRpc extends AccountRpcController<
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     params: DisplayPrivateKeyParams,
   ): Promise<DisplayPrivateKeyResponse> {
-    console.log('DisplayPrivateKeyRpc() params', params);
     if (!(await renderDisplayPrivateKeyConfirmUI())) {
       throw new UserRejectedOpError() as unknown as Error;
     }

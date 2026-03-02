@@ -36,16 +36,9 @@ const bytesToHex = (bytes: Uint8Array): string =>
  * with Ed25519 (SLIP-10).
  */
 export async function getEd25519Deriver() {
-  console.log('[Canton Snap] getEd25519Deriver()');
   return async (hdIndex: number) => {
     const path = ['m', "44'", "6767'", "0'", "0'", `${hdIndex}'`];
 
-    console.log(
-      '[Canton Snap] Deriving key for index',
-      hdIndex,
-      'path',
-      path.join('/'),
-    );
 
     const node = await snap.request({
       method: 'snap_getBip32Entropy',
@@ -73,7 +66,6 @@ export async function getEd25519Deriver() {
  * @returns A Promise that resolves to a BIP44AddressKeyDeriver object.
  */
 export async function getBip44Deriver(): Promise<BIP44AddressKeyDeriver> {
-  console.log('getBip44Deriver()');
   const bip44Node = await snap.request({
     method: 'snap_getBip44Entropy',
     params: {

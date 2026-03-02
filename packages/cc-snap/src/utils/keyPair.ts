@@ -138,7 +138,6 @@ function hashKeyWithIndex(key: string, index: number) {
  * @param addressIndex
  */
 export async function getAddressKey(keyDeriver, addressIndex = 0) {
-  console.log('getAddressKey() addressIndex', addressIndex);
 
   const { publicKey, privateKey } = await keyDeriver(addressIndex);
 

@@ -26,7 +26,6 @@ export class AccountContractReader extends ContractReader {
    * @returns A promise that resolves to the balance of the contract.
    */
   async getEthBalance(cairoContract: CairoAccountContract): Promise<bigint> {
-    console.log('getEthBalance');
     const resp = await this.callContract({
       contractAddress: CC_MAINNET.address,
       entrypoint: 'balanceOf',

@@ -48,14 +48,12 @@ export class GetOffersRpc extends AccountRpcController<
    * @returns A promise that resolves to a GetOffersResponse object.
    */
   async execute(params: GetOffersParams): Promise<GetOffersResponse> {
-    console.log('GetOffersRpc execute called with params:', params);
     return super.execute(params);
   }
 
   protected async handleRequest(
     params: GetOffersParams,
   ): Promise<GetOffersResponse> {
-    console.log('GetOffersRpc handleRequest called with params:', params);
 
     const { address } = params;
 
@@ -63,7 +61,6 @@ export class GetOffersRpc extends AccountRpcController<
 
     const transfer = await WalletApi.getOffers(address, nonce);
 
-    console.log('GetOffersRpc handleRequest returning transfer...');
 
     return transfer;
   }

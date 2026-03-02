@@ -42,7 +42,6 @@ export class HomePageController {
 
       const balance = '0';
 
-      console.log('building components...');
 
       // FIXME: The SNAP UI render method in buildComponents is deprecated,
       // However, there is some tricky issue when using JSX components here,

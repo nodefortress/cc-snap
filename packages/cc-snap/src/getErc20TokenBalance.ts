@@ -19,7 +19,6 @@ export async function getErc20TokenBalance(params: ApiParams) {
     const { state, requestParams } = params;
     const requestParamsObj = requestParams as GetErc20TokenBalanceRequestParams;
 
-    console.log('getErc20TokenBalance() requestParamsObj:', requestParamsObj);
 
     if (!requestParamsObj.tokenAddress || !requestParamsObj.userAddress) {
       throw new Error(
