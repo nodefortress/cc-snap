@@ -7,7 +7,7 @@
     "url": "https://github.com/nodefortress/cc-snap.git"
   },
   "source": {
-    "shasum": "xoYH1D7pE0kliS6lca8xApX9sV+VHbaU5JLppOTjY9U=",
+    "shasum": "CcekSFfmdLUEO6aPfFSYkubCOYQ3Z6du8TRycyGlVgE=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
