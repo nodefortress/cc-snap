@@ -301,7 +301,12 @@ export const useStarkNetSnap = () => {
 
     const tokensWithBalances: Erc20TokenBalance[] = await Promise.all(
       merged.map(async (token) => {
-        const balStr = balancesByKey.get(instrumentKey(token)) ?? '0';
+        const rawBalStr = balancesByKey.get(instrumentKey(token)) ?? '0';
+        // ethers.utils.parseUnits doesn't support scientific notation (e.g. "1e-7"),
+        // so convert only those to fixed decimal strings.
+        const balStr = rawBalStr.includes('e')
+          ? Number(rawBalStr).toFixed(token.decimals)
+          : rawBalStr;
         const balance = {
           balance: ethers.utils.parseUnits(balStr, token.decimals),
         };
