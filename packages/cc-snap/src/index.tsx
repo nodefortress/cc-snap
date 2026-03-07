@@ -144,7 +144,7 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     // pre-inserted the default networks and tokens
     await upsertNetwork(CANTON_MAINNET_NETWORK, snap, saveMutex, state);
     // await upsertNetwork(
-    //   STARKNET_SEPOLIA_TESTNET_NETWORK,
+    //   CANTON_MAINNET_NETWORK,
     //   snap,
     //   saveMutex,
     //   state,

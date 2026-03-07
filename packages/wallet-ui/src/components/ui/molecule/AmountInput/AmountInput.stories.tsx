@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/react';
 import { BigNumber } from 'ethers';
-import { constants } from 'starknet';
+import { CANTON_CHAIN_ID } from 'utils/constants';
 import { AmountInputView } from './AmountInput.view';
 
 export default {
@@ -11,7 +11,7 @@ export default {
 const asset = {
   address: '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004dc7',
   amount: BigNumber.from('1000000000000000000'),
-  chainId: constants.StarknetChainId.SN_SEPOLIA,
+  chainId: CANTON_CHAIN_ID,
   decimals: 18,
   name: 'Canton Coin',
   symbol: 'CC',

@@ -1,4 +1,3 @@
-import type { constants } from 'starknet';
 
 import { generateAccounts } from '../__tests__/helper';
 import {
@@ -9,10 +8,8 @@ import {
 import {
   DEFAULT_DECIMAL_PLACES,
   BlockIdentifierEnum,
-  ETHER_MAINNET,
-  ETHER_SEPOLIA_TESTNET,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
-  USDC_SEPOLIA_TESTNET,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
 } from '../utils/constants';
 import * as starknetUtils from '../utils/starknetUtils';
 import { accumulateTotals, hasSufficientFundsForFee } from './utils';
@@ -128,7 +125,7 @@ describe('hasSufficientFundsForFee', () => {
   const generateFormattedCallData = (
     cnt: number,
     {
-      token = ETHER_MAINNET,
+      token = CC_MAINNET,
       amount = '1000',
       senderAddress = '',
       recipientAddress = '',
@@ -159,15 +156,15 @@ describe('hasSufficientFundsForFee', () => {
   const prepareExecution = async ({
     calls,
     maxFee = '1000',
-    feeToken = ETHER_SEPOLIA_TESTNET,
+    feeToken = CC_MAINNET,
   }: {
     calls: FormattedCallData[];
     maxFee?: string;
     feeToken?: Erc20Token;
   }) => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const [{ address }] = await generateAccounts(
-      network.chainId as unknown as constants.StarknetChainId,
+      network.chainId as unknown as string,
       1,
     );
 
@@ -184,23 +181,23 @@ describe('hasSufficientFundsForFee', () => {
     {
       calls: generateFormattedCallData(1, {
         amount: '1500',
-        token: ETHER_SEPOLIA_TESTNET,
+        token: CC_MAINNET,
       }),
-      feeToken: ETHER_SEPOLIA_TESTNET,
-      tokenInCalls: ETHER_SEPOLIA_TESTNET,
+      feeToken: CC_MAINNET,
+      tokenInCalls: CC_MAINNET,
     },
     {
       calls: generateFormattedCallData(1, {
         amount: '1500',
-        token: USDC_SEPOLIA_TESTNET,
+        token: CC_MAINNET,
       }),
-      feeToken: ETHER_SEPOLIA_TESTNET,
-      tokenInCalls: USDC_SEPOLIA_TESTNET,
+      feeToken: CC_MAINNET,
+      tokenInCalls: CC_MAINNET,
     },
     {
       calls: [],
-      feeToken: ETHER_SEPOLIA_TESTNET,
-      tokenInCalls: USDC_SEPOLIA_TESTNET,
+      feeToken: CC_MAINNET,
+      tokenInCalls: CC_MAINNET,
     },
   ])(
     'returns true if the fee token balance covers both the calls and fee - feeToken: $feeToken.name, callData length: $calls.length, tokenInCalls: $tokenInCalls.name',

@@ -18,18 +18,18 @@
 // jest.mock('../../utils/logger');
 
 // export const mockAcccounts = async (
-//   chainId: constants.StarknetChainId,
+//   chainId: string,
 //   cnt = 10,
 // ) => {
 //   return generateAccounts(chainId, cnt);
 // };
 
 // export const generateTestnetAccounts = async (count?: number) => {
-//   return await mockAcccounts(constants.StarknetChainId.SN_SEPOLIA, count);
+//   return await mockAcccounts(CANTON_CHAIN_ID, count);
 // };
 
 // export const generateMainnetAccounts = async (count?: number) => {
-//   return await mockAcccounts(constants.StarknetChainId.SN_MAIN, count);
+//   return await mockAcccounts(CANTON_CHAIN_ID, count);
 // };
 
 // export const mockState = async ({
@@ -74,8 +74,8 @@
 //     TokenStateManager.prototype,
 //     'getStrkToken',
 //   );
-//   getStrkTokenSpy.mockResolvedValue(STRK_SEPOLIA_TESTNET);
-//   getEthTokenSpy.mockResolvedValue(ETHER_SEPOLIA_TESTNET);
+//   getStrkTokenSpy.mockResolvedValue(CC_MAINNET);
+//   getEthTokenSpy.mockResolvedValue(CC_MAINNET);
 
 //   return {
 //     getEthTokenSpy,

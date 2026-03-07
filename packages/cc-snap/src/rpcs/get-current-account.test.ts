@@ -1,7 +1,6 @@
-import type { constants } from 'starknet';
 
 import { mockAccountStateManager } from '../state/__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import { AccountService } from '../wallet/account';
 import {
@@ -15,7 +14,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('GetCurrentAccountRpc', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupGetCurrentAccountTest = async () => {
     const { accountObj } = await createAccountObject(network);
@@ -32,7 +31,7 @@ describe('GetCurrentAccountRpc', () => {
     getCurrentAccountServiceSpy.mockResolvedValue(accountObj);
 
     const request = {
-      chainId: network.chainId as unknown as constants.StarknetChainId,
+      chainId: network.chainId as unknown as string,
     };
 
     return {

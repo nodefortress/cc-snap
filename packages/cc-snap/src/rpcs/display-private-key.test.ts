@@ -1,6 +1,4 @@
-import { constants } from 'starknet';
-
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK, CANTON_CHAIN_ID } from '../utils/constants';
 import {
   UserRejectedOpError,
   InvalidRequestParamsError,
@@ -18,7 +16,7 @@ import type { DisplayPrivateKeyParams } from './display-private-key';
 jest.mock('../utils/logger');
 
 describe('displayPrivateKey', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
   const setupDisplayPrivateKeyTest = async () => {
     const { chainId } = network;
     const { accountObj: account } = await createAccountObject(network);
@@ -32,7 +30,7 @@ describe('displayPrivateKey', () => {
     mockRenderDisplayPrivateKeyAlertUI();
 
     const request: DisplayPrivateKeyParams = {
-      chainId: chainId as constants.StarknetChainId,
+      chainId: chainId as string,
       address: account.address,
     };
 
@@ -77,13 +75,13 @@ describe('displayPrivateKey', () => {
     {
       case: 'user address is omitted',
       request: {
-        chainId: constants.StarknetChainId.SN_SEPOLIA,
+        chainId: CANTON_CHAIN_ID,
       },
     },
     {
       case: 'user address is invalid',
       request: {
-        chainId: constants.StarknetChainId.SN_SEPOLIA,
+        chainId: CANTON_CHAIN_ID,
         address: 'invalid_address',
       },
     },

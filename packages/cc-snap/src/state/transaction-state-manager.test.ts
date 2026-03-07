@@ -1,6 +1,5 @@
 import {
   TransactionType,
-  constants,
   TransactionFinalityStatus,
   TransactionExecutionStatus,
 } from 'starknet';
@@ -40,7 +39,7 @@ describe('TransactionStateManager', () => {
 
   describe('getTransaction', () => {
     it('returns the transaction', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();
@@ -52,7 +51,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('finds the transaction by chainId and txnHash', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();
@@ -65,7 +64,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('returns null if the transaction can not be found', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();
@@ -80,7 +79,7 @@ describe('TransactionStateManager', () => {
 
   describe('findTransactions', () => {
     const prepareFindTransctions = async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
       const stateManager = new TransactionStateManager();
       return {
@@ -90,7 +89,7 @@ describe('TransactionStateManager', () => {
     };
 
     it('returns the list of transaction by chain id', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns, stateManager } = await prepareFindTransctions();
 
       const result = await stateManager.findTransactions({
@@ -135,7 +134,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('returns the list of transaction by data version', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const {
         txns: [legacyData, ...newData],
         state,
@@ -261,7 +260,7 @@ describe('TransactionStateManager', () => {
       const contractAddressSet = new Set(contractAddressCond);
       const timestampCond = txns[5].timestamp * 1000;
       const chainIdCond = [
-        txns[0].chainId as unknown as constants.StarknetChainId,
+        txns[0].chainId as unknown as string,
       ];
 
       const result = await stateManager.findTransactions({
@@ -288,7 +287,7 @@ describe('TransactionStateManager', () => {
               contractAddressSet.has(contract.toLowerCase()),
             ) &&
             chainIdCond.includes(
-              txn.chainId as unknown as constants.StarknetChainId,
+              txn.chainId as unknown as string,
             ) &&
             txn.senderAddress === txns[0].senderAddress
           );
@@ -300,7 +299,7 @@ describe('TransactionStateManager', () => {
       const { stateManager } = await prepareFindTransctions();
 
       const result = await stateManager.findTransactions({
-        chainId: ['0x1' as unknown as constants.StarknetChainId],
+        chainId: ['0x1' as unknown as string],
       });
 
       expect(result).toStrictEqual([]);
@@ -309,7 +308,7 @@ describe('TransactionStateManager', () => {
 
   describe('updateTransaction', () => {
     it('updates the transaction', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns, state } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();
@@ -330,7 +329,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('throws `Transaction does not exist` error if the update entity can not be found', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();
@@ -349,7 +348,7 @@ describe('TransactionStateManager', () => {
 
   describe('removeTransactions', () => {
     it('removes the transaction', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns, state } = await prepareMockData(chainId);
       const txnHashCond = [txns[2].txnHash, txns[1].txnHash];
 
@@ -365,7 +364,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('throws a `StateManagerError` error if an error was thrown', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns, setDataSpy } = await prepareMockData(chainId);
       setDataSpy.mockRejectedValue(new Error('Error'));
       const txnHashCond = [txns[2].txnHash, txns[1].txnHash];
@@ -382,7 +381,7 @@ describe('TransactionStateManager', () => {
 
   describe('addTransaction', () => {
     it('adds a transaction', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const {
         txns: [txnToBeAdded, ...txns],
         getDataSpy,
@@ -402,7 +401,7 @@ describe('TransactionStateManager', () => {
     });
 
     it('throws a `Transaction already exist` error if the transaction is exist', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       const { txns } = await prepareMockData(chainId);
 
       const stateManager = new TransactionStateManager();

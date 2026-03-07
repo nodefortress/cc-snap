@@ -38,6 +38,7 @@ import {
 
 import { TransactionDataVersion } from '../types/snapState';
 import {
+  CANTON_CHAIN_ID,
   MAXIMUM_TOKEN_NAME_LENGTH,
   MAXIMUM_TOKEN_SYMBOL_LENGTH,
 } from './constants';
@@ -95,7 +96,7 @@ export const TransactionExecutionStatusStruct = enums(
 
 export const TransactionTypeStruct = enums(Object.values(TransactionType));
 
-export const ChainIdStruct = enums(Object.values(constants.StarknetChainId));
+export const ChainIdStruct = enums([CANTON_CHAIN_ID]);
 
 export const TypeDataStarknetTypeStruct = union([
   object({

@@ -1,5 +1,3 @@
-import { constants } from 'starknet';
-
 import { Config } from '../config';
 import { CANTON_CHAIN_ID } from './constants';
 

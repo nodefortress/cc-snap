@@ -1,6 +1,5 @@
-import type { constants } from 'starknet';
 
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import {
   InvalidRequestParamsError,
   AccountAlreadyDeployedError,
@@ -15,7 +14,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('GetDeploymentDataRpc', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupGetDeploymentDataTest = async (deployed: boolean) => {
     const { getVersionSpy } = mockAccountContractReader({});
@@ -30,7 +29,7 @@ describe('GetDeploymentDataRpc', () => {
 
     const request = {
       address: account.address,
-      chainId: network.chainId as constants.StarknetChainId,
+      chainId: network.chainId as string,
     };
 
     return {

@@ -1,6 +1,7 @@
-import { constants, num as numUtils } from 'starknet';
+import { num as numUtils } from 'starknet';
 
 import { generateEstimateFeesResponse } from '../__tests__/helper';
+import { CANTON_CHAIN_ID } from './constants';
 import type { ResourceBounds } from '../types/snapState';
 import { ConsolidateFees } from './fee';
 

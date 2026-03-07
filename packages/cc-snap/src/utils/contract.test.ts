@@ -1,7 +1,7 @@
 import { BlockTag, Provider } from 'starknet';
 
 import { generateAccounts } from '../__tests__/helper';
-import { ETHER_MAINNET, STARKNET_SEPOLIA_TESTNET_NETWORK } from './constants';
+import { CC_MAINNET, CANTON_MAINNET_NETWORK } from './constants';
 import { ContractReader } from './contract';
 import {
   ContractNotDeployedError,
@@ -10,7 +10,7 @@ import {
 } from './exceptions';
 
 describe('ContractReader', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const mockProvider = () => {
     const callContractSpy = jest.spyOn(Provider.prototype, 'callContract');
@@ -20,7 +20,7 @@ describe('ContractReader', () => {
   const getContractCallArgs = async () => {
     const [account] = await generateAccounts(network.chainId, 1);
     return {
-      contractAddress: ETHER_MAINNET.address,
+      contractAddress: CC_MAINNET.address,
       entrypoint: 'balanceOf',
       calldata: [account.address],
     };

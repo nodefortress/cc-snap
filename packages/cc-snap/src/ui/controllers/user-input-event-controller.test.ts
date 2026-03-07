@@ -16,9 +16,8 @@ import {
 import { FeeToken, FeeTokenUnit } from '../../types/snapApi';
 import type { Erc20Token } from '../../types/snapState';
 import {
-  ETHER_SEPOLIA_TESTNET,
+  CC_MAINNET,
   STARKNET_TESTNET_NETWORK,
-  STRK_SEPOLIA_TESTNET,
 } from '../../utils/constants';
 import { ConsolidateFees } from '../../utils/fee';
 import * as keyPairUtils from '../../utils/keyPair';
@@ -185,15 +184,15 @@ describe('UserInputEventController', () => {
     it.each([
       {
         feeToken: FeeToken.STRK,
-        token: STRK_SEPOLIA_TESTNET,
+        token: CC_MAINNET,
       },
       {
         feeToken: FeeToken.ETH,
-        token: ETHER_SEPOLIA_TESTNET,
+        token: CC_MAINNET,
       },
       {
         feeToken: undefined,
-        token: ETHER_SEPOLIA_TESTNET,
+        token: CC_MAINNET,
       },
     ])(
       'returns the $token.name address for the fee token is $feeToken',
@@ -377,7 +376,7 @@ describe('UserInputEventController', () => {
       };
     };
 
-    it.each([STRK_SEPOLIA_TESTNET, ETHER_SEPOLIA_TESTNET])(
+    it.each([CC_MAINNET, CC_MAINNET])(
       'updates the transaction request with the updated estimated fee: feeToken - $symbol',
       async (token: Erc20Token) => {
         const feeTokenChangeTo = FeeToken[token.symbol];

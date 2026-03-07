@@ -141,11 +141,9 @@ export const getProvider = (
   if (blockIdentifier) {
     providerParam.blockIdentifier = blockIdentifier;
   }
-  if (isEnableRPCV8(network.chainId as constants.StarknetChainId)) {
-    // For Sepolia, we use the new RPC V8 mode by default
+  if (isEnableRPCV8(network.chainId as string)) {
     providerParam.specVersion = '0.8.1';
   } else {
-    // For Mainnet, we use the legacy mode by default
     providerParam.specVersion = '0.7.1';
   }
   return new Provider(providerParam);

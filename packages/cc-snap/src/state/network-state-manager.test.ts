@@ -1,11 +1,9 @@
-import { constants } from 'starknet';
-
 import { Config } from '../config';
 import type { Network } from '../types/snapState';
 import {
-  STARKNET_MAINNET_NETWORK,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
   STARKNET_TESTNET_NETWORK,
+  CANTON_CHAIN_ID,
 } from '../utils/constants';
 import { mockState } from './__tests__/helper';
 import { NetworkStateManager, ChainIdFilter } from './network-state-manager';
@@ -14,7 +12,7 @@ import { StateManagerError } from './state-manager';
 describe('NetworkStateManager', () => {
   describe('getNetwork', () => {
     it('returns the network', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       await mockState({
         networks: Config.availableNetworks,
       });
@@ -24,20 +22,20 @@ describe('NetworkStateManager', () => {
         chainId,
       });
 
-      expect(result).toStrictEqual(STARKNET_SEPOLIA_TESTNET_NETWORK);
+      expect(result).toStrictEqual(CANTON_MAINNET_NETWORK);
     });
 
     it('looks up the configuration if the network cant be found in state', async () => {
       await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
 
       const stateManager = new NetworkStateManager();
       const result = await stateManager.getNetwork({
-        chainId: STARKNET_SEPOLIA_TESTNET_NETWORK.chainId,
+        chainId: CANTON_MAINNET_NETWORK.chainId,
       });
 
-      expect(result).toStrictEqual(STARKNET_SEPOLIA_TESTNET_NETWORK);
+      expect(result).toStrictEqual(CANTON_MAINNET_NETWORK);
     });
 
     it('returns null if the network can not be found', async () => {
@@ -62,40 +60,40 @@ describe('NetworkStateManager', () => {
 
       const stateManager = new NetworkStateManager();
       await stateManager.addDefaultNetworks([
-        STARKNET_MAINNET_NETWORK,
-        STARKNET_SEPOLIA_TESTNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
       ]);
 
       expect(state.networks).toStrictEqual([
-        STARKNET_MAINNET_NETWORK,
-        STARKNET_SEPOLIA_TESTNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
       ]);
     });
 
     it('updates the networks if the given networks found', async () => {
       const { state } = await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
 
       const stateManager = new NetworkStateManager();
       await stateManager.addDefaultNetworks([
         {
-          ...STARKNET_MAINNET_NETWORK,
+          ...CANTON_MAINNET_NETWORK,
           name: 'Updated Network',
         },
-        STARKNET_SEPOLIA_TESTNET_NETWORK,
+        CANTON_MAINNET_NETWORK,
       ]);
 
       expect(state.networks[0]).toStrictEqual({
-        ...STARKNET_MAINNET_NETWORK,
+        ...CANTON_MAINNET_NETWORK,
         name: 'Updated Network',
       });
-      expect(state.networks[1]).toStrictEqual(STARKNET_SEPOLIA_TESTNET_NETWORK);
+      expect(state.networks[1]).toStrictEqual(CANTON_MAINNET_NETWORK);
     });
 
     it('throws a `StateManagerError` if an error was thrown', async () => {
       const { getDataSpy } = await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
       getDataSpy.mockRejectedValue(new Error('Error'));
 
@@ -104,10 +102,10 @@ describe('NetworkStateManager', () => {
       await expect(
         stateManager.addDefaultNetworks([
           {
-            ...STARKNET_MAINNET_NETWORK,
+            ...CANTON_MAINNET_NETWORK,
             name: 'Updated Network',
           },
-          STARKNET_SEPOLIA_TESTNET_NETWORK,
+          CANTON_MAINNET_NETWORK,
         ]),
       ).rejects.toThrow(StateManagerError);
     });
@@ -115,7 +113,7 @@ describe('NetworkStateManager', () => {
 
   describe('list', () => {
     it('returns the list of network by chainId', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       await mockState({
         networks: Config.availableNetworks,
       });
@@ -123,13 +121,13 @@ describe('NetworkStateManager', () => {
       const stateManager = new NetworkStateManager();
       const result = await stateManager.list([new ChainIdFilter([chainId])]);
 
-      expect(result).toStrictEqual([STARKNET_SEPOLIA_TESTNET_NETWORK]);
+      expect(result).toStrictEqual([CANTON_MAINNET_NETWORK]);
     });
 
     it('returns empty array if a network with the given chainId cannot be found', async () => {
-      const chainId = constants.StarknetChainId.SN_SEPOLIA;
+      const chainId = CANTON_CHAIN_ID;
       await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
 
       const stateManager = new NetworkStateManager();
@@ -142,12 +140,12 @@ describe('NetworkStateManager', () => {
   describe('updateNetwork', () => {
     it('updates the network', async () => {
       const { state } = await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
 
       const stateManager = new NetworkStateManager();
       const updatedEntity = {
-        ...STARKNET_MAINNET_NETWORK,
+        ...CANTON_MAINNET_NETWORK,
         name: 'Updated Network',
         nodeUrl: 'http://localhost:8080',
       };
@@ -158,12 +156,12 @@ describe('NetworkStateManager', () => {
 
     it('throws `Network does not exist` error if the update entity can not be found', async () => {
       await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
 
       const stateManager = new NetworkStateManager();
       const updatedEntity = {
-        ...STARKNET_SEPOLIA_TESTNET_NETWORK,
+        ...CANTON_MAINNET_NETWORK,
         name: 'Updated Network',
         nodeUrl: 'http://localhost:8080',
       };
@@ -178,13 +176,13 @@ describe('NetworkStateManager', () => {
     it('get the current network', async () => {
       await mockState({
         networks: Config.availableNetworks,
-        currentNetwork: STARKNET_MAINNET_NETWORK,
+        currentNetwork: CANTON_MAINNET_NETWORK,
       });
 
       const stateManager = new NetworkStateManager();
       const result = await stateManager.getCurrentNetwork();
 
-      expect(result).toStrictEqual(STARKNET_MAINNET_NETWORK);
+      expect(result).toStrictEqual(CANTON_MAINNET_NETWORK);
     });
 
     it(`returns default network if the current network is null or undefined`, async () => {
@@ -198,7 +196,7 @@ describe('NetworkStateManager', () => {
       expect(result).toStrictEqual(Config.defaultNetwork);
     });
 
-    it(`returns default network if the current network is neither mainnet or sepolia testnet`, async () => {
+    it(`returns default network if the current network is not a valid available network`, async () => {
       await mockState({
         networks: Config.availableNetworks,
         currentNetwork: STARKNET_TESTNET_NETWORK,
@@ -216,17 +214,17 @@ describe('NetworkStateManager', () => {
       {
         status: 'undefined',
         currentNetwork: undefined,
-        updateTo: STARKNET_SEPOLIA_TESTNET_NETWORK,
+        updateTo: CANTON_MAINNET_NETWORK,
       },
       {
         status: 'same',
-        currentNetwork: STARKNET_MAINNET_NETWORK,
-        updateTo: STARKNET_MAINNET_NETWORK,
+        currentNetwork: CANTON_MAINNET_NETWORK,
+        updateTo: CANTON_MAINNET_NETWORK,
       },
       {
         status: 'different',
-        currentNetwork: STARKNET_MAINNET_NETWORK,
-        updateTo: STARKNET_SEPOLIA_TESTNET_NETWORK,
+        currentNetwork: CANTON_MAINNET_NETWORK,
+        updateTo: CANTON_MAINNET_NETWORK,
       },
     ])(
       'set the current network when the current network is $status',
@@ -252,14 +250,14 @@ describe('NetworkStateManager', () => {
 
     it('throws a `StateManagerError` if an error was thrown', async () => {
       const { setDataSpy } = await mockState({
-        networks: [STARKNET_MAINNET_NETWORK],
+        networks: [CANTON_MAINNET_NETWORK],
       });
       setDataSpy.mockRejectedValue(new Error('Error'));
 
       const stateManager = new NetworkStateManager();
 
       await expect(
-        stateManager.setCurrentNetwork(STARKNET_SEPOLIA_TESTNET_NETWORK),
+        stateManager.setCurrentNetwork(CANTON_MAINNET_NETWORK),
       ).rejects.toThrow(StateManagerError);
     });
   });

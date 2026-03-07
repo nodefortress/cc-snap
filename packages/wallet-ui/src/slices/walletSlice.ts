@@ -2,9 +2,8 @@ import { createSlice } from '@reduxjs/toolkit';
 import { Account, Locale } from 'types';
 import { Erc20TokenBalance } from 'types';
 import { Transaction } from 'types';
-import { defaultAccount } from 'utils/constants';
+import { defaultAccount, CANTON_CHAIN_ID } from 'utils/constants';
 import defaultLocale from '../assets/locales/en.json';
-import { constants } from 'starknet';
 
 export interface WalletState {
   connected: boolean;
@@ -39,8 +38,7 @@ const initialState: WalletState = {
   transactionDeploy: undefined,
   provider: undefined,
   visibility: {
-    [constants.StarknetChainId.SN_MAIN]: {},
-    [constants.StarknetChainId.SN_SEPOLIA]: {},
+    [CANTON_CHAIN_ID]: {},
   },
   transferOffers: [],
 };

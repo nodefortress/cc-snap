@@ -5,8 +5,8 @@ import { setupAccountController } from './rpcs/__tests__/helper';
 import type { Network } from './types/snapState';
 import {
   BlockIdentifierEnum,
-  ETHER_MAINNET,
-  STARKNET_MAINNET_NETWORK,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
 } from './utils/constants';
 import { loadLocale } from './utils/locale';
 import * as starknetUtils from './utils/starknetUtils';
@@ -15,7 +15,7 @@ jest.mock('./utils/snap');
 jest.mock('./utils/logger');
 
 describe('homepageController', () => {
-  const currentNetwork = STARKNET_MAINNET_NETWORK;
+  const currentNetwork = CANTON_MAINNET_NETWORK;
 
   class MockHomePageController extends HomePageController {
     async getBalance(network: Network, address: string): Promise<string> {
@@ -122,7 +122,7 @@ describe('homepageController', () => {
     };
 
     it('returns the balance on pending block', async () => {
-      const token = ETHER_MAINNET;
+      const token = CC_MAINNET;
       const expectedBalance = 100;
       const { getBalanceSpy, account } = await setupGetBalanceTest(
         currentNetwork,

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.10",
+  "version": "0.1.14",
   "description": "Manage Canton Network accounts and assets.",
   "proposedName": "CC by Node Fortress",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "https://github.com/nodefortress/cc-snap.git"
   },
   "source": {
-    "shasum": "qvq2kVZgPOKxH5vwKVJhFhbBD25uc6UlV24CGFul3gs=",
+    "shasum": "zmCRkePVLGVlbdBjof52OQqh14qum8XUq/I2y407rHE=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",

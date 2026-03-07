@@ -1,7 +1,6 @@
-import type { constants } from 'starknet';
 
 import typedDataExample from '../__tests__/fixture/typedDataExample.json';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import {
   UserRejectedOpError,
   InvalidRequestParamsError,
@@ -18,7 +17,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('signMessage', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupSignMessageTest = async () => {
     const { account } = await setupAccountController({
@@ -28,7 +27,7 @@ describe('signMessage', () => {
     const { confirmDialogSpy } = mockRenderSignMessageUI();
 
     const request = {
-      chainId: network.chainId as constants.StarknetChainId,
+      chainId: network.chainId as string,
       address: account.address,
       typedDataMessage: typedDataExample,
     };
@@ -61,7 +60,7 @@ describe('signMessage', () => {
 
     expect(confirmDialogSpy).toHaveBeenCalledWith({
       address: account.address,
-      chainId: network.chainId as constants.StarknetChainId,
+      chainId: network.chainId as string,
       typedDataMessage: typedDataExample,
     });
   });

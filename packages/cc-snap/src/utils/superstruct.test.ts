@@ -11,8 +11,9 @@ import {
   ACCOUNT_CLASS_HASH,
   CAIRO_VERSION,
   CAIRO_VERSION_LEGACY,
-  ETHER_SEPOLIA_TESTNET,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
+  CANTON_CHAIN_ID,
 } from './constants';
 import {
   AddressStruct,
@@ -89,7 +90,7 @@ describe('AddressStruct', () => {
 });
 
 describe('ChainIdStruct', () => {
-  it.each(Object.values(constants.StarknetChainId))(
+  it.each([CANTON_CHAIN_ID])(
     'does not throw error if the chain id is valid - %s',
     (chainId) => {
       expect(() => assert(chainId, ChainIdStruct)).not.toThrow();
@@ -154,7 +155,7 @@ describe('BaseRequestStruct', () => {
     expect(() =>
       assert(
         {
-          chainId: constants.StarknetChainId.SN_SEPOLIA.toString(),
+          chainId: CANTON_CHAIN_ID,
         },
         BaseRequestStruct,
       ),
@@ -334,7 +335,7 @@ describe('DeclareSignDetailsStruct', () => {
         '0x025ec026985a3bf9d0cc1fe17326b245dfdc3ff89b8fde106542a3ea56c5a918',
       senderAddress:
         '0x025ec026985a3bf9d0cc1fe17326b245dfdc3ff89b8fde106542a3ea56c5a918',
-      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      chainId: CANTON_CHAIN_ID,
       version: constants.TRANSACTION_VERSION.V1,
       maxFee: '0',
       nonce: '0',
@@ -344,7 +345,7 @@ describe('DeclareSignDetailsStruct', () => {
         '0x025ec026985a3bf9d0cc1fe17326b245dfdc3ff89b8fde106542a3ea56c5a918',
       senderAddress:
         '0x025ec026985a3bf9d0cc1fe17326b245dfdc3ff89b8fde106542a3ea56c5a918',
-      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      chainId: CANTON_CHAIN_ID,
       version: constants.TRANSACTION_VERSION.V3,
       nonce: '0x1',
       resourceBounds: {
@@ -381,7 +382,7 @@ describe('InvocationsStruct', () => {
     {
       type: TransactionType.INVOKE,
       payload: {
-        contractAddress: ETHER_SEPOLIA_TESTNET.address,
+        contractAddress: CC_MAINNET.address,
         entrypoint: ContractFuncName.Transfer,
       },
     },
@@ -489,7 +490,7 @@ describe('InvocationsStruct', () => {
       type: TransactionType.INVOKE,
       payload: [
         {
-          contractAddress: ETHER_SEPOLIA_TESTNET.address,
+          contractAddress: CC_MAINNET.address,
           entrypoint: ContractFuncName.Transfer,
         },
       ],
@@ -513,7 +514,7 @@ describe('InvocationsStruct', () => {
     const request = {
       type: TransactionType.INVOKE,
       payload: {
-        contractAddress: ETHER_SEPOLIA_TESTNET.address,
+        contractAddress: CC_MAINNET.address,
       },
     };
     expect(() => assert([request], InvocationsStruct)).toThrow(
@@ -525,7 +526,7 @@ describe('InvocationsStruct', () => {
 describe('TransactionStruct', () => {
   it('does not throw error if the transaction is valid', () => {
     const [transaction] = generateTransactions({
-      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      chainId: CANTON_CHAIN_ID,
       address:
         '0x04882a372da3dfe1c53170ad75893832469bf87b62b13e84662565c4a88f25cd',
     });
@@ -534,7 +535,7 @@ describe('TransactionStruct', () => {
 
   it('throws error if the transaction is invalid', () => {
     const [transaction] = generateTransactions({
-      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      chainId: CANTON_CHAIN_ID,
       address:
         '0x04882a372da3dfe1c53170ad75893832469bf87b62b13e84662565c4a88f25cd',
     });
@@ -552,7 +553,7 @@ describe('TransactionStruct', () => {
 
 describe('AccountStruct', () => {
   it('does not throw error if the account is valid', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const { accountObj } = await createAccountObject(network);
 
     jest

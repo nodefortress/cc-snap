@@ -1,7 +1,7 @@
-import type { InvocationsSignerDetails, constants } from 'starknet';
+import type { InvocationsSignerDetails } from 'starknet';
 
 import transactionExample from '../__tests__/fixture/transactionExample.json'; // Assuming you have a similar fixture
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import {
   UserRejectedOpError,
   InvalidRequestParamsError,
@@ -17,7 +17,7 @@ import type { SignTransactionParams } from './sign-transaction';
 jest.mock('../utils/logger');
 
 describe('signTransaction', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupSignTransactionTest = async () => {
     const { account } = await setupAccountController({
@@ -27,7 +27,7 @@ describe('signTransaction', () => {
     const { confirmDialogSpy } = mockRenderSignTransactionUI();
 
     const request: SignTransactionParams = {
-      chainId: network.chainId as constants.StarknetChainId,
+      chainId: network.chainId as string,
       address: account.address,
       transactions: transactionExample.transactions,
       transactionsDetail:
@@ -63,8 +63,8 @@ describe('signTransaction', () => {
 
     expect(confirmDialogSpy).toHaveBeenCalledWith({
       senderAddress: account.address,
-      chainId: network.chainId as constants.StarknetChainId,
-      networkName: STARKNET_SEPOLIA_TESTNET_NETWORK.name,
+      chainId: network.chainId as string,
+      networkName: CANTON_MAINNET_NETWORK.name,
       transactions: request.transactions,
     });
   });

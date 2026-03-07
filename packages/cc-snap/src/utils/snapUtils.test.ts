@@ -1,7 +1,5 @@
-import { constants } from 'starknet';
-
 import { generateAccounts } from '../__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from './constants';
+import { CANTON_MAINNET_NETWORK, CANTON_CHAIN_ID } from './constants';
 import { DeployRequiredError, UpgradeRequiredError } from './exceptions';
 import { loadLocale } from './locale';
 import * as snapHelper from './snap';
@@ -12,11 +10,11 @@ jest.mock('./snap');
 jest.mock('./logger');
 
 describe('verifyIfAccountNeedUpgradeOrDeploy', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const mockAcccount = async () => {
     const accounts = await generateAccounts(
-      constants.StarknetChainId.SN_SEPOLIA,
+      CANTON_CHAIN_ID,
       1,
     );
     return accounts[0];

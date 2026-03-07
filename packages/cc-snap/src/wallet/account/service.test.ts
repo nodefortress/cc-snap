@@ -5,7 +5,7 @@ import { generateKeyDeriver } from '../../__tests__/helper';
 import { Config } from '../../config';
 import { mockAccountStateManager } from '../../state/__tests__/helper';
 import { getDefaultAccountName } from '../../utils/account';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../../utils/constants';
 import {
   AccountMissMatchError,
   AccountNotFoundError,
@@ -23,7 +23,7 @@ jest.mock('../../utils/logger');
 jest.mock('../../utils/snap');
 
 describe('AccountService', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   describe('deriveAccountByIndex', () => {
     const mockDeriveAccount = async (

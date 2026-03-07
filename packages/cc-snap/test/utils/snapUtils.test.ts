@@ -113,15 +113,9 @@ describe('getVoyagerUrl', () => {
     );
   });
 
-  it('returns Mainnet URL if chain id is not either Mainnet or Sepolia', () => {
+  it('returns Mainnet URL if chain id is unknown', () => {
     expect(getVoyagerUrl('0x534e5f474f45524c49')).to.be.equal(
       'https://api.voyager.online/beta',
-    );
-  });
-
-  it('returns Sepolia URL if chain id is Sepolia', () => {
-    expect(getVoyagerUrl(STARKNET_TESTNET_NETWORK.chainId)).to.be.equal(
-      'https://sepolia-api.voyager.online/beta',
     );
   });
 });

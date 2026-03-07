@@ -1,12 +1,11 @@
-import type { constants } from 'starknet';
 
 import { generateTransactions } from '../__tests__/helper';
 import type { IDataClient } from '../chain/data-client';
 import { TransactionService } from '../chain/transaction-service';
 import { Config } from '../config';
 import {
-  ETHER_SEPOLIA_TESTNET,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
 } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import * as factory from '../utils/factory';
@@ -18,8 +17,8 @@ jest.mock('../utils/logger');
 
 describe('listTransactions', () => {
   const setupListTransactionsTest = async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
-    const chainId = network.chainId as unknown as constants.StarknetChainId;
+    const network = CANTON_MAINNET_NETWORK;
+    const chainId = network.chainId as unknown as string;
     const account = await mockAccount(chainId);
     const transactions = generateTransactions({
       chainId,
@@ -51,13 +50,13 @@ describe('listTransactions', () => {
     const result = await listTransactions.execute({
       chainId,
       senderAddress: account.address,
-      contractAddress: ETHER_SEPOLIA_TESTNET.address,
+      contractAddress: CC_MAINNET.address,
       txnsInLastNumOfDays: 1,
     });
 
     expect(getTransactionsSpy).toHaveBeenCalledWith(
       account.address,
-      ETHER_SEPOLIA_TESTNET.address,
+      CC_MAINNET.address,
       1,
     );
     expect(result).toStrictEqual(transactions);
@@ -70,12 +69,12 @@ describe('listTransactions', () => {
     await listTransactions.execute({
       chainId,
       senderAddress: account.address,
-      contractAddress: ETHER_SEPOLIA_TESTNET.address,
+      contractAddress: CC_MAINNET.address,
     });
 
     expect(getTransactionsSpy).toHaveBeenCalledWith(
       account.address,
-      ETHER_SEPOLIA_TESTNET.address,
+      CC_MAINNET.address,
       Config.transaction.list.txnsInLastNumOfDays,
     );
   });

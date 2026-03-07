@@ -1,5 +1,3 @@
-import { constants } from 'starknet';
-
 import { Config } from '../config';
 import { CANTON_CHAIN_ID } from './constants';
 
@@ -12,10 +10,8 @@ import { CANTON_CHAIN_ID } from './constants';
 export function getRPCUrl(chainId: string) {
   switch (chainId) {
     case CANTON_CHAIN_ID:
-      return `https://starknet-mainnet.infura.io/v3/${Config.rpcApiKey}`;
     default:
-    case constants.StarknetChainId.SN_SEPOLIA:
-      return `https://starknet-sepolia.infura.io/v3/${Config.rpcApiKey}`;
+      return `https://starknet-mainnet.infura.io/v3/${Config.rpcApiKey}`;
   }
 }
 
@@ -24,6 +20,6 @@ export function getRPCUrl(chainId: string) {
  * @param chainId - The Chain ID.
  * @returns Whether the RPC V8 is enabled for the given chain.
  */
-export const isEnableRPCV8 = (chainId: constants.StarknetChainId | string) => {
+export const isEnableRPCV8 = (chainId: string) => {
   return Config.enableRPCV8[chainId];
 };

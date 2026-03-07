@@ -1,6 +1,6 @@
 import {
-  ETHER_MAINNET,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
 } from '../../utils/constants';
 import { ContractReader } from '../../utils/contract';
 import {
@@ -12,7 +12,7 @@ import {
 jest.mock('../../utils/logger');
 
 describe('AccountContractReader', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const mockContractReader = () => {
     const callContractSpy = jest.spyOn(
@@ -56,7 +56,7 @@ describe('AccountContractReader', () => {
 
       expect(result).toStrictEqual(BigInt(balance));
       expect(callContractSpy).toHaveBeenCalledWith({
-        contractAddress: ETHER_MAINNET.address,
+        contractAddress: CC_MAINNET.address,
         entrypoint: 'balanceOf',
         calldata: [contract.address],
       });

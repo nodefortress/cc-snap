@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/react';
 import { BigNumber } from 'ethers';
-import { constants } from 'starknet';
 import { Erc20TokenBalance } from 'types';
+import { CANTON_CHAIN_ID } from 'utils/constants';
 import { AssetListItemView } from './AssetListItem.view';
 
 export default {
@@ -11,7 +11,7 @@ export default {
 
 const asset: Erc20TokenBalance = {
   amount: BigNumber.from('1000000000000000000'),
-  chainId: constants.StarknetChainId.SN_SEPOLIA,
+  chainId: CANTON_CHAIN_ID,
   decimals: 18,
   name: 'Ether',
   symbol: 'ETH',

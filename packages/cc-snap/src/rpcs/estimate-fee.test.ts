@@ -3,7 +3,7 @@ import { constants, TransactionType } from 'starknet';
 import type { Infer } from 'superstruct';
 
 import callsExamples from '../__tests__/fixture/callsExamples.json';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import type { TxVersionStruct } from '../utils/superstruct';
 import { createAccountObject } from '../wallet/account/__test__/helper';
@@ -18,7 +18,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('estimateFee', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupMockEstimateFeeTest = ({
     chainId,
@@ -26,7 +26,7 @@ describe('estimateFee', () => {
     version,
     includeDeploy = false,
   }: {
-    chainId: constants.StarknetChainId;
+    chainId: string;
     address: string;
     version: Infer<typeof TxVersionStruct>;
     includeDeploy?: boolean;
@@ -71,7 +71,7 @@ describe('estimateFee', () => {
         unit,
       },
     } = setupMockEstimateFeeTest({
-      chainId: chainId as constants.StarknetChainId,
+      chainId: chainId as string,
       address: account.address,
       version: constants.TRANSACTION_VERSION.V1,
     });

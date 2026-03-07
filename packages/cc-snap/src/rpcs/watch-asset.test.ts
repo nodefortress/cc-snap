@@ -1,10 +1,8 @@
-import { constants } from 'starknet';
-
 import { Config } from '../config';
 import { NetworkStateManager } from '../state/network-state-manager';
 import { TokenStateManager } from '../state/token-state-manager';
 import type { Network } from '../types/snapState';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK, CANTON_CHAIN_ID } from '../utils/constants';
 import {
   InvalidRequestParamsError,
   TokenIsPreloadedError,
@@ -20,13 +18,13 @@ jest.mock('../utils/logger');
 
 describe('WatchAssetRpc', () => {
   const createRequest = ({
-    chainId = constants.StarknetChainId.SN_SEPOLIA,
+    chainId = CANTON_CHAIN_ID,
     tokenName = 'Valid Token',
     tokenSymbol = 'VT',
     tokenAddress = '0x049d36570d4e46f48e99674bd3fcc84644ddd6b96f7c741b1562b82f9e004d99',
     tokenDecimals = 18,
   }: {
-    chainId?: constants.StarknetChainId;
+    chainId?: string;
     tokenName?: string;
     tokenSymbol?: string;
     tokenDecimals?: number;
@@ -64,12 +62,12 @@ describe('WatchAssetRpc', () => {
   };
 
   const setupWatchAssetTest = async ({
-    network = STARKNET_SEPOLIA_TESTNET_NETWORK,
+    network = CANTON_MAINNET_NETWORK,
   }: {
     network?: Network;
   }) => {
     const request = createRequest({
-      chainId: network.chainId as unknown as constants.StarknetChainId,
+      chainId: network.chainId as unknown as string,
     });
     const { confirmDialogSpy } = mockRenderWatchAssetUI();
     const { getNetworkSpy } = mockNetworkStateManager({
@@ -96,7 +94,7 @@ describe('WatchAssetRpc', () => {
   });
 
   it('renders confirmation dialog', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const { request, confirmDialogSpy } = await setupWatchAssetTest({
       network,
     });
@@ -139,7 +137,7 @@ describe('WatchAssetRpc', () => {
       tokenName: name,
       tokenSymbol: symbol,
       tokenDecimals: decimals,
-      chainId: chainId as unknown as constants.StarknetChainId,
+      chainId: chainId as unknown as string,
     });
 
     await expect(watchAsset.execute(request)).rejects.toThrow(

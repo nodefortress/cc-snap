@@ -1,10 +1,8 @@
-import { constants } from 'starknet';
-
 import { singleCall } from '../__tests__/fixture/callsExamples.json';
 import { generateAccounts } from '../__tests__/helper';
 import { TokenStateManager } from '../state/token-state-manager';
 import { ContractFuncName, type Erc20Token } from '../types/snapState';
-import { ETHER_SEPOLIA_TESTNET } from './constants';
+import { CC_MAINNET, CANTON_CHAIN_ID } from './constants';
 import {
   callToTransactionReqCall,
   mapDeprecatedParams,
@@ -82,7 +80,7 @@ describe('mapDeprecatedParams', () => {
 });
 
 describe('callToTransactionReqCall', () => {
-  const chainId = constants.StarknetChainId.SN_SEPOLIA;
+  const chainId = CANTON_CHAIN_ID;
 
   const mockGetToken = async (tokenData: Erc20Token | null) => {
     const getTokenSpy = jest.spyOn(TokenStateManager.prototype, 'getToken');
@@ -155,7 +153,7 @@ describe('callToTransactionReqCall', () => {
     const call = { ...singleCall.calls, entrypoint: 'transfer', calldata: [] };
     const loggerSpy = jest.spyOn(logger, 'warn');
 
-    await mockGetToken(ETHER_SEPOLIA_TESTNET);
+    await mockGetToken(CC_MAINNET);
 
     const result = await callToTransactionReqCall(
       call,
@@ -180,7 +178,7 @@ describe('callToTransactionReqCall', () => {
       entrypoint: ContractFuncName.Transfer,
       calldata: [recipientAddress, transferAmt],
     };
-    const token = ETHER_SEPOLIA_TESTNET;
+    const token = CC_MAINNET;
 
     const { getTokenSpy } = await mockGetToken(token);
 

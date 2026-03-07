@@ -1,4 +1,4 @@
-import type { constants, TransactionType } from 'starknet';
+import type { TransactionType } from 'starknet';
 import {
   TransactionFinalityStatus,
   TransactionExecutionStatus,
@@ -136,7 +136,7 @@ export class TxStatusFilter implements ITxFilter {
 export type SearchFilter = {
   txnHash?: string[];
   txnType?: TransactionType[];
-  chainId?: constants.StarknetChainId[] | string[];
+  chainId?: string[] | string[];
   senderAddress?: string[];
   contractAddress?: string[];
   executionStatus?: TransactionExecutionStatus[];

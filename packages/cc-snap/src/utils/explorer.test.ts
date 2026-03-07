@@ -1,19 +1,9 @@
-import { constants } from 'starknet';
-
 import { CANTON_CHAIN_ID } from './constants';
 import { getExplorerUrl } from './explorer';
 
 describe('getExplorerUrl', () => {
   const address =
     '0x074aaeb168bbd155d41290e6be09d80c9e937ee3d775eac19519a2fcc76fc61c';
-
-  it('returns a sepolia testnet explorer url', () => {
-    const result = getExplorerUrl(
-      address,
-      constants.StarknetChainId.SN_SEPOLIA,
-    );
-    expect(result).toBe(`https://sepolia.voyager.online/contract/${address}`);
-  });
 
   it('returns a Canton mainnet explorer url', () => {
     const result = getExplorerUrl(address, CANTON_CHAIN_ID);

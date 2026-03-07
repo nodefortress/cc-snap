@@ -8,10 +8,11 @@ import callsExamples from '../__tests__/fixture/callsExamples.json';
 import { generateAccounts } from '../__tests__/helper';
 import { ContractFuncName, TransactionDataVersion } from '../types/snapState';
 import {
-  ETHER_SEPOLIA_TESTNET,
-  STRK_SEPOLIA_TESTNET,
+  CC_MAINNET,
+  CC_MAINNET,
   TRANSFER_SELECTOR_HEX,
   UPGRADE_SELECTOR_HEX,
+  CANTON_CHAIN_ID,
 } from './constants';
 import {
   callsToTranscationAccountCalls,
@@ -103,23 +104,23 @@ describe('callsToTranscationAccountCalls', () => {
 
   it('converts calls to transaction account calls with recipient and amount if it is an fund transfer call', async () => {
     const [{ address }] = await generateAccounts(
-      constants.StarknetChainId.SN_SEPOLIA,
+      CANTON_CHAIN_ID,
       1,
     );
     const amount = '100000000000';
     const calls = [
       {
-        contractAddress: ETHER_SEPOLIA_TESTNET.address,
+        contractAddress: CC_MAINNET.address,
         calldata: [address, amount],
         entrypoint: TRANSFER_SELECTOR_HEX,
       },
       {
-        contractAddress: ETHER_SEPOLIA_TESTNET.address,
+        contractAddress: CC_MAINNET.address,
         calldata: [address, amount],
         entrypoint: TRANSFER_SELECTOR_HEX,
       },
       {
-        contractAddress: STRK_SEPOLIA_TESTNET.address,
+        contractAddress: CC_MAINNET.address,
         calldata: [address, amount],
         entrypoint: TRANSFER_SELECTOR_HEX,
       },
@@ -166,7 +167,7 @@ describe('isFundTransferEntrypoint', () => {
 
 describe('newInvokeTransaction', () => {
   it('creates a new invoke transaction', async () => {
-    const chainId = constants.StarknetChainId.SN_SEPOLIA;
+    const chainId = CANTON_CHAIN_ID;
     const [{ address: senderAddress }] = await generateAccounts(chainId, 1);
     const { hash: txnHash, calls } = callsExamples.multipleCalls;
     const txnVersion = 1;
@@ -200,7 +201,7 @@ describe('newInvokeTransaction', () => {
   });
 
   it('convert a 62 transaction hash to 66 transaction hash', async () => {
-    const chainId = constants.StarknetChainId.SN_SEPOLIA;
+    const chainId = CANTON_CHAIN_ID;
     const [{ address: senderAddress }] = await generateAccounts(chainId, 1);
     const { calls } = callsExamples.multipleCalls;
     const txnVersion = 1;
@@ -240,7 +241,7 @@ describe('newInvokeTransaction', () => {
 
 describe('newDeployTransaction', () => {
   it('creates a new deploy transaction', async () => {
-    const chainId = constants.StarknetChainId.SN_SEPOLIA;
+    const chainId = CANTON_CHAIN_ID;
     const [{ address: senderAddress }] = await generateAccounts(chainId, 1);
     const { hash: txnHash } = callsExamples.multipleCalls;
     const txnVersion = 1;
@@ -271,7 +272,7 @@ describe('newDeployTransaction', () => {
   });
 
   it('convert a 62 transaction hash to 66 transaction hash', async () => {
-    const chainId = constants.StarknetChainId.SN_SEPOLIA;
+    const chainId = CANTON_CHAIN_ID;
     const [{ address: senderAddress }] = await generateAccounts(chainId, 1);
     const txnVersion = 1;
 

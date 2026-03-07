@@ -1,11 +1,9 @@
-import type { constants } from 'starknet';
 
 import { Config } from '../config';
 import { NetworkStateManager } from '../state/network-state-manager';
 import type { Network } from '../types/snapState';
 import {
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
-  STARKNET_MAINNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
 } from '../utils/constants';
 import {
   InvalidNetworkError,
@@ -20,16 +18,16 @@ jest.mock('../utils/logger');
 
 describe('switchNetwork', () => {
   const createRequestParam = (
-    chainId: constants.StarknetChainId | string,
+    chainId: string,
   ): SwitchNetworkParams => {
     return {
-      chainId: chainId as constants.StarknetChainId,
+      chainId: chainId as string,
     };
   };
 
   const mockNetworkStateManager = ({
-    network = STARKNET_SEPOLIA_TESTNET_NETWORK,
-    currentNetwork = STARKNET_MAINNET_NETWORK,
+    network = CANTON_MAINNET_NETWORK,
+    currentNetwork = CANTON_MAINNET_NETWORK,
   }: {
     network?: Network | null;
     currentNetwork?: Network;
@@ -66,8 +64,8 @@ describe('switchNetwork', () => {
   };
 
   it('switchs a network correctly', async () => {
-    const currentNetwork = STARKNET_MAINNET_NETWORK;
-    const requestNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const currentNetwork = CANTON_MAINNET_NETWORK;
+    const requestNetwork = CANTON_MAINNET_NETWORK;
     const { getNetworkSpy, setCurrentNetworkSpy, getCurrentNetworkSpy } =
       mockNetworkStateManager({
         currentNetwork,
@@ -87,8 +85,8 @@ describe('switchNetwork', () => {
   });
 
   it('returns `true` if the request chainId is the same with current network', async () => {
-    const currentNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
-    const requestNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const currentNetwork = CANTON_MAINNET_NETWORK;
+    const requestNetwork = CANTON_MAINNET_NETWORK;
     const { getNetworkSpy, setCurrentNetworkSpy, getCurrentNetworkSpy } =
       mockNetworkStateManager({
         currentNetwork,
@@ -105,8 +103,8 @@ describe('switchNetwork', () => {
   });
 
   it('renders confirmation dialog', async () => {
-    const currentNetwork = STARKNET_MAINNET_NETWORK;
-    const requestNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const currentNetwork = CANTON_MAINNET_NETWORK;
+    const requestNetwork = CANTON_MAINNET_NETWORK;
     mockNetworkStateManager({
       currentNetwork,
       network: requestNetwork,
@@ -123,8 +121,8 @@ describe('switchNetwork', () => {
   });
 
   it('throws `UserRejectedRequestError` if user denied the operation', async () => {
-    const currentNetwork = STARKNET_MAINNET_NETWORK;
-    const requestNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const currentNetwork = CANTON_MAINNET_NETWORK;
+    const requestNetwork = CANTON_MAINNET_NETWORK;
     mockNetworkStateManager({
       currentNetwork,
       network: requestNetwork,
@@ -139,8 +137,8 @@ describe('switchNetwork', () => {
   });
 
   it('throws `Network not supported` error if the request network is not support', async () => {
-    const currentNetwork = STARKNET_MAINNET_NETWORK;
-    const requestNetwork = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const currentNetwork = CANTON_MAINNET_NETWORK;
+    const requestNetwork = CANTON_MAINNET_NETWORK;
     // Mock the network state manager to return null network
     // even if the request chain id is not block by the superstruct
     mockNetworkStateManager({

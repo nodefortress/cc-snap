@@ -1,5 +1,3 @@
-import { constants } from 'starknet';
-
 import type { Cip56Token, Network } from '../types/snapState';
 
 export const VOYAGER_API_TXN_URL_SUFFIX = '/api/txn';
@@ -27,7 +25,7 @@ export const ACCOUNT_CLASS_HASH =
  *
  * @see {@link /docs/canton-network-chain-id.md} for detailed documentation
  */
-export const CANTON_CHAIN_ID = 'canton:mainnet' as const;
+export const CANTON_CHAIN_ID = '0x63616e746f6e3a6d61696e6e6574' as const;
 
 export const CANTON_MAINNET_NETWORK: Network = {
   name: 'Canton Mainnet',

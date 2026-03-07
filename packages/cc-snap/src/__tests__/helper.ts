@@ -8,7 +8,6 @@ import { generateMnemonic } from 'bip39';
 import { getRandomValues } from 'crypto';
 import type { EstimateFee } from 'starknet';
 import {
-  constants,
   ec,
   CallData,
   hash,
@@ -39,6 +38,7 @@ import {
   ACCOUNT_CLASS_HASH_LEGACY,
   PRELOADED_TOKENS,
   PROXY_CONTRACT_HASH,
+  CANTON_CHAIN_ID,
 } from '../utils/constants';
 import { grindKey } from '../utils/keyPair';
 import { invokeTx, cairo0DeployTx } from './fixture/stark-scan-example.json';
@@ -133,7 +133,7 @@ export async function generateKeyDeriver(mnemonic?: string) {
  * @returns An array of StarknetAccount object.
  */
 export async function generateAccounts(
-  network: constants.StarknetChainId | string,
+  network: string,
   cnt: number = 1,
   cairoVersion = '1',
   startIndex = 0,
@@ -225,7 +225,7 @@ export function generateTransactions({
   transactionVersions = [1, 3],
   cnt = 1,
 }: {
-  chainId: constants.StarknetChainId | string;
+  chainId: string;
   address: string;
   contractAddresses?: string[];
   txnTypes?: TransactionType[];
@@ -305,7 +305,7 @@ export function generateTransactions({
 
 function getTransactionTemplate() {
   return {
-    chainId: constants.StarknetChainId.SN_SEPOLIA,
+    chainId: CANTON_CHAIN_ID,
     timestamp: 0,
     senderAddress: '',
     contractAddress: '',
@@ -344,7 +344,7 @@ export function generateDeployTransaction({
   txnHash: string;
   timestamp: number;
   version: number;
-  chainId: constants.StarknetChainId | string;
+  chainId: string;
 }): Transaction {
   const transaction = getTransactionTemplate();
 
@@ -395,7 +395,7 @@ export function generateInvokeTransaction({
   contractAddress: string;
   timestamp: number;
   version: number;
-  chainId: constants.StarknetChainId | string;
+  chainId: string;
   finalityStatus: TransactionFinalityStatus;
   executionStatus: TransactionExecutionStatus;
   txnType: TransactionType;
@@ -443,7 +443,7 @@ export function generateTransactionRequests({
   contractAddresses = PRELOADED_TOKENS.map((token) => token.address),
   cnt = 1,
 }: {
-  chainId: constants.StarknetChainId | string;
+  chainId: string;
   address: string;
   selectedFeeTokens?: FeeToken[];
   contractAddresses?: string[];
@@ -467,7 +467,7 @@ export function generateTransactionRequests({
       id: uuidv4(),
       interfaceId: uuidv4(),
       type: TransactionType.INVOKE,
-      networkName: 'Sepolia',
+      networkName: 'Canton Mainnet',
       signer: address,
       addressIndex: 0,
       maxFee: '100',
@@ -572,7 +572,7 @@ export function generateStarkScanTransactions({
  * @returns An array containing a mock EstimateFee object.
  */
 export function generateEstimateFeesResponse(
-  chainId: constants.StarknetChainId = constants.StarknetChainId.SN_SEPOLIA,
+  chainId: string = CANTON_CHAIN_ID,
 ): EstimateFee[] {
   const fees = [
     {

@@ -1,13 +1,12 @@
-import { constants } from 'starknet';
-
 import { generateTransactionRequests } from '../__tests__/helper';
 import type { TransactionRequest } from '../types/snapState';
 import { mockAcccounts, mockState } from './__tests__/helper';
+import { CANTON_CHAIN_ID } from '../utils/constants';
 import { TransactionRequestStateManager } from './request-state-manager';
 import { StateManagerError } from './state-manager';
 
 describe('TransactionRequestStateManager', () => {
-  const getChainId = () => constants.StarknetChainId.SN_SEPOLIA;
+  const getChainId = () => CANTON_CHAIN_ID;
 
   const prepareMockData = async () => {
     const chainId = getChainId();

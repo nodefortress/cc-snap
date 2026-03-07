@@ -1,4 +1,3 @@
-import type { constants } from 'starknet';
 import {
   TransactionExecutionStatus,
   TransactionFinalityStatus,
@@ -6,7 +5,7 @@ import {
 
 import { mockNetworkStateManager } from '../state/__tests__/helper';
 import type { Network } from '../types/snapState';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import * as starknetUtils from '../utils/starknetUtils';
 import type { GetTransactionStatusParams } from './get-transaction-status';
@@ -42,7 +41,7 @@ describe('GetTransactionStatusRpc', () => {
   };
 
   it('returns transaction status', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const transactionHash =
       '0x06385d46da9fbed4a5798298b17df069ac5f786e4c9f8f6b81c665540aea245a';
     const expectedResult = {
@@ -55,7 +54,7 @@ describe('GetTransactionStatusRpc', () => {
     });
 
     const result = await getTransactionStatus.execute({
-      chainId: network.chainId as unknown as constants.StarknetChainId,
+      chainId: network.chainId as unknown as string,
       transactionHash,
     });
 

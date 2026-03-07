@@ -54,7 +54,7 @@ describe('Test function: getStoredTransactions', function () {
     sandbox.restore();
   });
 
-  it('should get the stored transactions of SN_SEPOLIA correctly', async function () {
+  it('should get the stored transactions of testnet correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
       chainId: STARKNET_TESTNET_NETWORK.chainId,
     };
@@ -144,7 +144,7 @@ describe('Test function: getStoredTransactions', function () {
     expect(result).to.be.eql([txn1]);
   });
 
-  it('should not get any stored transactions of SN_SEPOLIA of an unfound sender address correctly', async function () {
+  it('should not get any stored transactions of testnet of an unfound sender address correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
       chainId: STARKNET_TESTNET_NETWORK.chainId,
       contractAddress:
@@ -159,7 +159,7 @@ describe('Test function: getStoredTransactions', function () {
     expect(result.length).to.be.eq(0);
   });
 
-  it('should get the stored DEPLOY transactions of SN_SEPOLIA correctly', async function () {
+  it('should get the stored DEPLOY transactions of testnet correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
       chainId: STARKNET_TESTNET_NETWORK.chainId,
       txnType: VoyagerTransactionType.DEPLOY,
@@ -171,7 +171,7 @@ describe('Test function: getStoredTransactions', function () {
     expect(result).to.be.eql([createAccountProxyTxn]);
   });
 
-  it('should get the stored INVOKE transactions of SN_SEPOLIA correctly', async function () {
+  it('should get the stored INVOKE transactions of testnet correctly', async function () {
     const requestObject: GetStoredTransactionsRequestParams = {
       chainId: STARKNET_TESTNET_NETWORK.chainId,
       txnType: VoyagerTransactionType.INVOKE,

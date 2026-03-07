@@ -59,8 +59,7 @@ export class HomePageController {
     network: Network,
     address: string,
   ): Promise<string> {
-    // As the snap only accept mainnet / sepolia testnet, and ETH token address are same across all networks
-    // hence we can hardcode the token
+    // Hardcode the token for Canton mainnet
     const ethToken = CC_MAINNET;
 
     // Align with the FE Dapp to use the pending block for enquiry the account balance

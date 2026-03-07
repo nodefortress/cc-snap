@@ -1,8 +1,6 @@
-import { constants } from 'starknet';
-
 import typedDataExample from '../__tests__/fixture/typedDataExample.json';
 import { generateAccounts } from '../__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK, CANTON_CHAIN_ID } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import * as starknetUtils from '../utils/starknetUtils';
 import { setupAccountController } from './__tests__/helper';
@@ -13,7 +11,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('verifySignature', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupVerifySignatureTest = async () => {
     const { account } = await setupAccountController({
@@ -21,7 +19,7 @@ describe('verifySignature', () => {
     });
 
     const request = {
-      chainId: network.chainId as constants.StarknetChainId,
+      chainId: network.chainId as string,
       address: account.address,
       typedDataMessage: typedDataExample,
     };
@@ -66,7 +64,7 @@ describe('verifySignature', () => {
     );
 
     const request = {
-      chainId: constants.StarknetChainId.SN_SEPOLIA,
+      chainId: CANTON_CHAIN_ID,
       address: account.address,
       typedDataMessage: typedDataExample,
       signature: invalidSignature,

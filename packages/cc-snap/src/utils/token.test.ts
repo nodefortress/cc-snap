@@ -1,7 +1,6 @@
-import { constants } from 'starknet';
-
 import { Config } from '../config';
 import type { Erc20Token } from '../types/snapState';
+import { CANTON_CHAIN_ID } from './constants';
 import { isPreloadedToken } from './token';
 
 describe('isPreloadedToken', () => {
@@ -53,7 +52,7 @@ describe('isPreloadedToken', () => {
         tokenName: 'New Token',
         tokenSymbol: 'NT',
         tokenAddress: '0x12345',
-        chainId: constants.StarknetChainId.SN_SEPOLIA,
+        chainId: CANTON_CHAIN_ID,
       }),
     ).toBe(false);
   });

@@ -1,6 +1,4 @@
-import { type constants } from 'starknet';
-
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../utils/constants';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import { AccountService } from '../wallet/account';
 import { setupAccountController } from './__tests__/helper';
@@ -11,7 +9,7 @@ jest.mock('../utils/snap');
 jest.mock('../utils/logger');
 
 describe('AddAccountRpc', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const setupAddAccountTest = async () => {
     // Although `AddAccountRpc` does not inherit `AccountRpcController`,
@@ -22,7 +20,7 @@ describe('AddAccountRpc', () => {
     addAccountSpy.mockResolvedValue(account);
 
     const request = {
-      chainId: network.chainId as unknown as constants.StarknetChainId,
+      chainId: network.chainId as unknown as string,
     };
 
     return {

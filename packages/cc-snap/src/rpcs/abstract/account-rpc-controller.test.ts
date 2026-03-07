@@ -1,7 +1,7 @@
 import { object, string } from 'superstruct';
 import type { Infer } from 'superstruct';
 
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../../utils/constants';
 import {
   DeployRequiredError,
   UpgradeRequiredError,
@@ -15,7 +15,7 @@ jest.mock('../../utils/snap');
 jest.mock('../../utils/logger');
 
 describe('AccountRpcController', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   const RequestStruct = object({
     address: string(),

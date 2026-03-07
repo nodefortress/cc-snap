@@ -7,7 +7,7 @@
 // import * as snapUiUtils from '../../ui/utils';
 // import { getExplorerUrl, shortenAddress, toJson } from '../../utils';
 // import { mockEstimateFeeBulkResponse } from '../../utils/__tests__/helper';
-// import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../utils/constants';
+// import { CANTON_MAINNET_NETWORK } from '../../utils/constants';
 // import * as snapHelper from '../../utils/snap';
 // import * as starknetUtils from '../../utils/starknetUtils';
 // import { AccountService, CairoAccountContract } from '../../wallet/account';
@@ -18,7 +18,7 @@
 //  *
 //  * @param chainId
 //  */
-// export async function mockAccount(chainId: constants.StarknetChainId | string) {
+// export async function mockAccount(chainId: string) {
 //   const accounts = await generateAccounts(chainId, 1);
 //   return accounts[0];
 // }
@@ -34,7 +34,7 @@
 //  */
 // export async function setupAccountController({
 //   accountObj,
-//   network = STARKNET_SEPOLIA_TESTNET_NETWORK,
+//   network = CANTON_MAINNET_NETWORK,
 //   requireUpgrade = false,
 //   requireDeploy = false,
 //   isDeployed = false,

@@ -1,11 +1,10 @@
 import { KeyboardEvent } from 'react';
 import { BigNumber, ethers } from 'ethers';
-import { constants } from 'starknet';
 
 import {
+  CANTON_CHAIN_ID,
   DECIMALS_DISPLAYED_MAX_LENGTH,
   STARKNET_MAINNET_EXPLORER,
-  SEPOLIA_CHAINID,
   TIMEOUT_DURATION,
   MIN_ACC_CONTRACT_VERSION,
   DENY_ERROR_CODE,
@@ -26,11 +25,11 @@ export const shortenAddress = (address: string, num = 3) => {
 export const openExplorerTab = (
   address: string,
   type = 'parties',
-  chainId = SEPOLIA_CHAINID,
+  chainId = CANTON_CHAIN_ID,
 ) => {
   let explorerUrl = STARKNET_MAINNET_EXPLORER;
   switch (chainId) {
-    case constants.StarknetChainId.SN_MAIN:
+    case CANTON_CHAIN_ID:
       explorerUrl = STARKNET_MAINNET_EXPLORER;
       break;
   }

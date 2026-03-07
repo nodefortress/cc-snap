@@ -2,7 +2,7 @@ import { CallData, hash } from 'starknet';
 
 import {
   ACCOUNT_CLASS_HASH_LEGACY,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
+  CANTON_MAINNET_NETWORK,
 } from '../../utils/constants';
 import { createAccountContract } from './__test__/helper';
 import { Cairo0Contract } from './cairo0';
@@ -10,7 +10,7 @@ import { Cairo0Contract } from './cairo0';
 jest.mock('../../utils/logger');
 
 describe('Cairo0Contract', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   describe('getCallData', () => {
     it('returns the call data', async () => {

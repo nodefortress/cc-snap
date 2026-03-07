@@ -5,9 +5,8 @@ import { mockTransactionStateManager } from '../state/__tests__/helper';
 import type { Network, Transaction } from '../types/snapState';
 import { TransactionDataVersion } from '../types/snapState';
 import {
-  ETHER_SEPOLIA_TESTNET,
-  STARKNET_SEPOLIA_TESTNET_NETWORK,
-  STRK_SEPOLIA_TESTNET,
+  CC_MAINNET,
+  CANTON_MAINNET_NETWORK,
 } from '../utils/constants';
 import type { IDataClient } from './data-client';
 import { TransactionService } from './transaction-service';
@@ -77,8 +76,8 @@ describe('TransactionService', () => {
   };
 
   const generateEthAndStrkContractTransactions = ({ address, chainId }) => {
-    const ethContractAddress = ETHER_SEPOLIA_TESTNET.address;
-    const strkContractAddress = STRK_SEPOLIA_TESTNET.address;
+    const ethContractAddress = CC_MAINNET.address;
+    const strkContractAddress = CC_MAINNET.address;
 
     // generate transactions for eth contract, include deploy and invoke transactions
     const mockedEthTrasactions = generateTransactions({
@@ -109,7 +108,7 @@ describe('TransactionService', () => {
   };
 
   const prepareGetTransactions = async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const address = await mockAddress(network);
     const transactionsFromDataClientOrState =
       generateEthAndStrkContractTransactions({
@@ -117,7 +116,7 @@ describe('TransactionService', () => {
         chainId: network.chainId,
       });
     // the given contract address
-    const contractAddress = ETHER_SEPOLIA_TESTNET.address;
+    const contractAddress = CC_MAINNET.address;
 
     const { findTransactionsSpy, removeTransactionsSpy } =
       mockTransactionStateManager();

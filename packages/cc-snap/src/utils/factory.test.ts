@@ -1,6 +1,6 @@
 import { TransactionService } from '../chain/transaction-service';
 import { AccountService } from '../wallet/account';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from './constants';
+import { CANTON_MAINNET_NETWORK } from './constants';
 import {
   createAccountService,
   createTransactionService,
@@ -9,7 +9,7 @@ import {
 describe('createTransactionService', () => {
   it('creates a Transaction service without data client', () => {
     expect(
-      createTransactionService(STARKNET_SEPOLIA_TESTNET_NETWORK),
+      createTransactionService(CANTON_MAINNET_NETWORK),
     ).toBeInstanceOf(TransactionService);
   });
 });
@@ -17,7 +17,7 @@ describe('createTransactionService', () => {
 describe('createAccountService', () => {
   it('creates a Account service', () => {
     expect(
-      createAccountService(STARKNET_SEPOLIA_TESTNET_NETWORK),
+      createAccountService(CANTON_MAINNET_NETWORK),
     ).toBeInstanceOf(AccountService);
   });
 });

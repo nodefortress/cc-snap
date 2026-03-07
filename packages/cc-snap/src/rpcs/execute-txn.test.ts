@@ -1,5 +1,3 @@
-import { constants } from 'starknet';
-
 import { TransactionStateManager } from '../state/transaction-state-manager';
 import { InvalidRequestParamsError } from '../utils/exceptions';
 import * as starknetUtils from '../utils/starknetUtils';
@@ -8,6 +6,7 @@ import type {
   SendTransactionParams,
   SaveDataToStateParams,
 } from './execute-txn';
+import { CANTON_CHAIN_ID } from '../utils/constants';
 import { executeTxn, ExecuteTxnRpc } from './execute-txn';
 
 jest.mock('../utils/snap');
@@ -86,7 +85,7 @@ describe('ExecuteTxn', () => {
       const rpc = new MockExecuteTxnRpc({ showInvalidAccountAlert: true });
       // Set up network on the rpc instance by accessing protected property
       (rpc as any).network = {
-        chainId: constants.StarknetChainId.SN_MAIN,
+        chainId: CANTON_CHAIN_ID,
         name: 'Canton Mainnet',
       };
 
@@ -100,7 +99,7 @@ describe('ExecuteTxn', () => {
         expect.objectContaining({
           txnHash: 'txn-hash-456',
           senderAddress: 'party-id-123',
-          chainId: constants.StarknetChainId.SN_MAIN,
+          chainId: CANTON_CHAIN_ID,
         }),
       );
     });

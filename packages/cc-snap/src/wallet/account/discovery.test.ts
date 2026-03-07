@@ -1,12 +1,12 @@
 import { Cairo0Contract, Cairo1Contract } from '.';
 import { generateAccounts } from '../../__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../../utils/constants';
 import { AccountContractDiscovery } from './discovery';
 
 jest.mock('../../utils/logger');
 
 describe('AccountContractDiscovery', () => {
-  const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+  const network = CANTON_MAINNET_NETWORK;
 
   describe('getContract', () => {
     const mockContractState = (params: {

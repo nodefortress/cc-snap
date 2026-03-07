@@ -122,7 +122,7 @@ export class NetworkStateManager extends StateManager<Network> {
   async getCurrentNetwork(state?: SnapState): Promise<Network> {
     const { currentNetwork } = state ?? (await this.get());
 
-    // Make sure the current network is either Sepolia testnet or Mainnet. By default it will be Mainnet.
+    // Make sure the current network is a valid available network. By default it will be Canton Mainnet.
     if (
       !currentNetwork ||
       !Config.availableNetworks.find(

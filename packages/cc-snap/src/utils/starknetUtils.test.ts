@@ -5,12 +5,12 @@ import callsExamples from '../__tests__/fixture/callsExamples.json';
 import { mockAccount } from '../rpcs/__tests__/helper';
 import { FeeTokenUnit } from '../types/snapApi';
 import { mockEstimateFeeBulkResponse } from './__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from './constants';
+import { CANTON_MAINNET_NETWORK, CANTON_CHAIN_ID } from './constants';
 import * as starknetUtils from './starknetUtils';
 
 describe('getEstimatedFees', () => {
   const prepareGetEstimatedFees = async (deployed: boolean) => {
-    const chainId = constants.StarknetChainId.SN_SEPOLIA;
+    const chainId = CANTON_CHAIN_ID;
     const account = await mockAccount(chainId);
 
     const invocations: Invocations = [
@@ -35,7 +35,7 @@ describe('getEstimatedFees', () => {
     const txVersion = constants.TRANSACTION_VERSION.V3;
     const expectedUnit = FeeTokenUnit.STRK;
 
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const {
       account,
       invocations,
@@ -81,7 +81,7 @@ describe('getEstimatedFees', () => {
   });
 
   it('estimates fees with account deploy payload if the account is not deployed', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const {
       account,
       estimateBulkFeeSpy,

@@ -1,7 +1,7 @@
 import { string } from 'superstruct';
 
 import { mockNetworkStateManager } from '../../state/__tests__/helper';
-import { STARKNET_SEPOLIA_TESTNET_NETWORK } from '../../utils/constants';
+import { CANTON_MAINNET_NETWORK } from '../../utils/constants';
 import { InvalidNetworkError } from '../../utils/exceptions';
 import { BaseRequestStruct } from '../../utils/superstruct';
 import { ChainRpcController } from './chain-rpc-controller';
@@ -20,7 +20,7 @@ describe('ChainRpcController', () => {
   }
 
   it('executes request', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     const { getNetworkSpy } = mockNetworkStateManager(network);
     const { chainId } = network;
 
@@ -34,7 +34,7 @@ describe('ChainRpcController', () => {
   });
 
   it('throws `InvalidNetworkError` error if the given chainId not found.', async () => {
-    const network = STARKNET_SEPOLIA_TESTNET_NETWORK;
+    const network = CANTON_MAINNET_NETWORK;
     mockNetworkStateManager(null);
     const { chainId } = network;
 
