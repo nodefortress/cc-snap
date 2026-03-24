@@ -74,6 +74,10 @@ export abstract class WalletApi {
 
     const body = await req.json();
 
+    if (!req.ok) {
+      throw new Error(body.code ?? body.error ?? 'prepareParty failed');
+    }
+
     return body;
   }
 
@@ -99,6 +103,10 @@ export abstract class WalletApi {
     });
 
     const body = await req.json();
+
+    if (!req.ok) {
+      throw new Error(body.code ?? body.error ?? 'allocateParty failed');
+    }
 
     return body;
   }

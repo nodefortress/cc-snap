@@ -20,6 +20,8 @@ enum Stage {
   WAITING_FOR_TXN = 1,
   SUCCESS = 2,
   FAIL = 3,
+  WEEKLY_LIMIT_EXCEEDED = 4,
+  INVITE_EXPIRED = 5,
 }
 
 export const DeployModalView = ({ address, addressIndex }: Props) => {
@@ -62,7 +64,14 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
     } catch (err) {
       //eslint-disable-next-line no-console
       console.error(err);
-      toastr.error(translate('deployAccountFailed'));
+      const msg = (err as any)?.message ?? '';
+      if (msg.includes('WEEKLY_LIMIT_EXCEEDED')) {
+        setStage(Stage.WEEKLY_LIMIT_EXCEEDED);
+      } else if (msg.includes('INVITE_EXPIRED')) {
+        setStage(Stage.INVITE_EXPIRED);
+      } else {
+        toastr.error(translate('deployAccountFailed'));
+      }
     }
   };
 
@@ -119,6 +128,10 @@ export const DeployModalView = ({ address, addressIndex }: Props) => {
         );
       case Stage.WAITING_FOR_TXN:
         return <Modal.Body>{translate('waitingForTransaction')}</Modal.Body>;
+      case Stage.WEEKLY_LIMIT_EXCEEDED:
+        return <Modal.Body>{translate('deployWeeklyLimitExceeded')}</Modal.Body>;
+      case Stage.INVITE_EXPIRED:
+        return <Modal.Body>{translate('deployInviteCodeExpired')}</Modal.Body>;
       case Stage.SUCCESS:
         return (
           <Modal.Body>{translate('accountDeployedSuccessfully')}</Modal.Body>

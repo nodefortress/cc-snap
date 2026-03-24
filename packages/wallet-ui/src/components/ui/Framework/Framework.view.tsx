@@ -1,14 +1,11 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Footer } from 'components/ui/organism/Footer';
 import {
-  Banner,
-  CloseIcon,
   ColMiddle,
   Content,
   MenuStyled,
   Wrapper,
 } from './Framework.style';
-import { useMultiLanguage } from 'services';
 
 interface Props {
   connected: boolean;
@@ -16,9 +13,6 @@ interface Props {
 }
 
 export const FrameworkView = ({ connected, children }: Props) => {
-  const [bannerOpen, setBannerOpen] = useState(true);
-  const { translate } = useMultiLanguage();
-
   return (
     <Wrapper>
       <ColMiddle>
@@ -26,12 +20,6 @@ export const FrameworkView = ({ connected, children }: Props) => {
         <Content>{children}</Content>
         <Footer />
       </ColMiddle>
-      {bannerOpen && (
-        <Banner>
-          {translate('openBetaVersion')}{' '}
-          <CloseIcon icon={'close'} onClick={() => setBannerOpen(false)} />
-        </Banner>
-      )}
     </Wrapper>
   );
 };

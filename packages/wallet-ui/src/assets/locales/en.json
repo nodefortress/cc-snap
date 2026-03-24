@@ -88,6 +88,12 @@
     "deployAccountFailed": {
       "message": "Deploy account failed"
     },
+    "deployWeeklyLimitExceeded": {
+      "message": "Onboarding capacity has been reached. Please try again later. Note that you may need to request a new invite code. We apologize for the inconvenience."
+    },
+    "deployInviteCodeExpired": {
+      "message": "Your invite code has expired. You will need to request a new invite code. We apologize for the inconvenience."
+    },
     "deployTransactionPendingPart1": {
       "message": "Your deploy transaction is still pending and has reached the maximum retry limit for status checks. Please wait for the transaction to complete."
     },

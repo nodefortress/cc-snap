@@ -88,6 +88,12 @@
     "deployAccountFailed": {
       "message": "Échec du déploiement du compte"
     },
+    "deployWeeklyLimitExceeded": {
+      "message": "La capacité d'intégration a été atteinte. Veuillez réessayer plus tard. Notez que vous devrez peut-être demander un nouveau code d'invitation. Nous nous excusons pour la gêne occasionnée."
+    },
+    "deployInviteCodeExpired": {
+      "message": "Votre code d'invitation a expiré. Vous devrez demander un nouveau code d'invitation. Nous nous excusons pour la gêne occasionnée."
+    },
     "deployTransactionPending": {
       "message": "Votre transaction de déploiement est toujours en attente et a atteint la limite maximale de tentatives pour vérifier son statut. Veuillez attendre la fin de la transaction.<br /><br />Merci de réessayer dans quelques heures.<br /><br />Merci de votre compréhension."
     },
