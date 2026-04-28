@@ -15,6 +15,36 @@ export type SnapState = {
   currentNetwork?: Network;
   transactionRequests?: TransactionRequest[];
   currentAccount?: Record<string, AccContract>;
+  cip103?: {
+    sessions: Record<string, {
+      id: string;
+      origin: string;
+      version: number;
+      createdAt: string;
+      updatedAt: string;
+      networkChainId?: string;
+      accountAddresses: string[];
+      scopes: string[];
+      status: 'pending' | 'connected' | 'disconnected';
+    }>;
+    audit: {
+      entries: {
+        id: string;
+        timestamp: string;
+        origin: string;
+        method?: string;
+        action?: string;
+        status?: 'approved' | 'rejected' | 'pending' | 'info' | string;
+        description?: string;
+        networkChainId?: string;
+        accountAddress?: string;
+        sessionId?: string;
+        metadata?: Record<string, unknown>;
+        previousEntryHash?: string;
+        entryHash: string;
+      }[];
+    };
+  };
 };
 
 export type TokenTransferData = {
@@ -89,6 +119,7 @@ export type Network = {
   chainId: string; // in hex
   baseUrl: string;
   nodeUrl: string;
+  voyagerUrl?: string;
   accountClassHash: string; // in hex
   useOldAccounts?: boolean;
 };

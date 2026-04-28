@@ -1,5 +1,6 @@
 import { UnauthorizedError } from '@metamask/snaps-sdk';
 
+import { CIP103_METHOD_PREFIX } from '../cip103';
 import { Config } from '../config';
 import { SnapEnv } from './constants';
 
@@ -80,7 +81,10 @@ const walletUIDappPermissions = publicPermissions.concat([
 const publicPermissionsSet = new Set(publicPermissions);
 const walletUIDappPermissionsSet = new Set(walletUIDappPermissions);
 
-const walletUIDappOrigins = ['https://ccsnap.io', 'https://www.ccsnap.io'];
+export const walletUIDappOrigins = [
+  'https://ccsnap.io',
+  'https://www.ccsnap.io',
+];
 
 // Only allow localhost origin in non-production environments
 if (Config.snapEnv !== SnapEnv.Prod) {
@@ -92,6 +96,16 @@ for (const origin of walletUIDappOrigins) {
   originPermissions.set(origin, walletUIDappPermissionsSet);
 }
 originPermissions.set('*', publicPermissionsSet);
+
+/**
+ * CIP-0103 methods are routed internally by the snap and should be callable by
+ * any dApp origin. MetaMask Snaps does not maintain a method-name allowlist in
+ * the manifest for endowment:rpc; all dapp RPC methods are forwarded to
+ * onRpcRequest and validated here.
+ */
+function isCip103Method(method: string): boolean {
+  return method.startsWith(CIP103_METHOD_PREFIX);
+}
 
 /**
  * Validate the origin and method pair.
@@ -106,6 +120,11 @@ export function validateOrigin(origin: string, method: string): void {
     // eslint-disable-next-line @typescript-eslint/no-throw-literal
     throw new UnauthorizedError('Origin not found');
   }
+
+  if (isCip103Method(method)) {
+    return;
+  }
+
   // As public permissions are a subset of wallet UI Dapp permissions,
   // If the origin and method pair are not in the wallet UI Dapp permissions,
   // then fallback and validate whether it hits the common permission.

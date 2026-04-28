@@ -7,7 +7,7 @@
     "url": "https://github.com/nodefortress/cc-snap.git"
   },
   "source": {
-    "shasum": "zmCRkePVLGVlbdBjof52OQqh14qum8XUq/I2y407rHE=",
+    "shasum": "SMK54Yp1WL5S0D76t4SHyP/8F8r225tcryuiDBbPod8=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
@@ -35,6 +35,7 @@
       }
     ],
     "snap_manageState": {},
+    "snap_notify": {},
     "endowment:rpc": {
       "snaps": false,
       "dapps": true

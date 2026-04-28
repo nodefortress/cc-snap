@@ -148,3 +148,16 @@ export type CacheContent<Data> = {
   expiredAt: number;
   data: Data;
 };
+
+export type Cip103AuditLogEntry = {
+  id: string;
+  timestamp: string;
+  origin?: string;
+  method?: string;
+  action?: string;
+  status?: 'approved' | 'rejected' | 'pending' | 'info' | string;
+  description?: string;
+  networkChainId?: string;
+  accountAddress?: string;
+  metadata?: Record<string, unknown>;
+};

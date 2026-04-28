@@ -15,6 +15,7 @@ export const manageStateSpy = jest.fn();
 export const dialogSpy = jest.fn();
 
 export const requestSpy = jest.fn();
+export const notifySpy = jest.fn();
 
 export class MockSnapProvider implements SnapProvider {
   public readonly registerRpcMessageHandler = jest.fn();
@@ -30,6 +31,7 @@ export class MockSnapProvider implements SnapProvider {
     snap_getBip44Entropy: this.getBip44Entropy,
     snap_dialog: dialogSpy,
     snap_manageState: manageStateSpy,
+    snap_notify: notifySpy,
   };
   /* eslint-disable */
 

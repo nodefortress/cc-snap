@@ -13,6 +13,7 @@ import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
 import { Config } from './config';
+import { routeCip103Request } from './cip103';
 import { createAccount } from './createAccount';
 import { extractPublicKey } from './extractPublicKey';
 import { getAllBalances } from './getAllBalances';
@@ -123,6 +124,10 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     if (request.method === 'ping') {
       logger.log('pong');
       return 'pong';
+    }
+
+    if (request.method.startsWith('cip103_')) {
+      return await routeCip103Request(origin, request as any);
     }
 
     // TODO: this will causing racing condition, need to be fixed
