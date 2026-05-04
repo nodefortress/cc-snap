@@ -1,0 +1,22 @@
+# Source — only ship dist/ and vanilla/
+src/
+tsconfig.json
+tsconfig.types.json
+tsup.config.ts
+
+# Examples — keep out of the npm tarball
+examples/
+
+# Dev artifacts
+node_modules/
+*.log
+.DS_Store
+.eslintrc*
+.prettierrc*
+*.test.ts
+*.spec.ts
+__tests__/
+
+# Source maps inflate the tarball; ship them only if you need them in dev
+# Comment the line below if you want them shipped.
+dist/**/*.map

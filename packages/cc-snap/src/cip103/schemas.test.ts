@@ -30,7 +30,7 @@ describe('cip103 schema registry', () => {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_connect:result`,
       type: 'object',
-      required: ['session'],
+      required: ['isConnected', 'isNetworkConnected'],
     });
   });
 
@@ -90,13 +90,7 @@ describe('cip103 schema registry', () => {
 
     expect(schema.result).toMatchObject({
       type: 'object',
-      required: ['network'],
-      additionalProperties: false,
-    });
-
-    expect(schema.result.properties?.network).toMatchObject({
-      type: 'object',
-      required: ['chainId'],
+      required: ['networkId'],
       additionalProperties: false,
     });
   });
@@ -109,7 +103,7 @@ describe('cip103 schema registry', () => {
 
     expect(signMessage).toMatchObject({
       type: 'object',
-      required: ['accountAddress', 'message'],
+      required: ['message'],
       additionalProperties: false,
     });
 

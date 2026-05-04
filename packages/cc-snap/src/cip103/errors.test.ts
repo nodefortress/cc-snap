@@ -104,7 +104,7 @@ describe('cip103 error handling', () => {
 
       expect(mapped).toBeInstanceOf(Cip103InternalError);
       expect(mapped.code).toBe(Cip103ErrorCode.Internal);
-      expect(mapped.message).toBe('internal');
+      expect(mapped.message).toBe('Internal CIP-0103 error');
     });
 
     it('maps unknown errors to a generic internal CIP-0103 error', () => {

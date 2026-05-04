@@ -1,4 +1,3 @@
-import type { SnapState } from '../../types/snapState';
 import { dialogService } from '../dialog-service';
 import { eventBus } from '../event-bus';
 import { sessionManager } from '../session-manager';
@@ -74,8 +73,8 @@ describe('requestAccountsHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedSessionManager.getSession.mockResolvedValue(null);
     mockedDialogService.confirmConnect.mockResolvedValue();
     mockedSessionManager.upsertSession.mockResolvedValue({
@@ -121,29 +120,17 @@ describe('requestAccountsHandler', () => {
       expect.any(Object),
       'session-1',
     );
-    expect(result).toStrictEqual({
-      accounts: [
-        {
-          address: '0xabc',
-          publicKey: '0xpub',
-          label: 'Primary',
-          network: {
-            chainId: '0x1',
-            name: 'Mainnet',
-          },
-        },
-      ],
-      session: {
-        id: 'session-1',
-        origin: 'https://example.com',
-        version: 1,
-        createdAt: '2025-01-01T00:00:00.000Z',
-        updatedAt: '2025-01-01T00:00:00.000Z',
-        networkChainId: '0x1',
-        accountAddresses: ['0xabc'],
-        scopes: ['accounts:read', 'network:read', 'accounts:request'],
-        status: 'connected',
+    expect(result).toStrictEqual([
+      {
+        primary: true,
+        partyId: '0xabc',
+        status: 'allocated',
+        hint: 'Primary',
+        publicKey: '0xpub',
+        namespace: '0xpub',
+        networkId: '0x1',
+        signingProviderId: '@nodefortress/cc-snap',
       },
-    });
+    ]);
   });
 });

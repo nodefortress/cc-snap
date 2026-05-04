@@ -72,7 +72,9 @@ function pruneEntries(
  * @param entries - The entries to verify in append order.
  * @returns True when the entire chain is valid.
  */
-export function verifyAuditLogIntegrity(entries: Cip103AuditLogEntry[]): boolean {
+export function verifyAuditLogIntegrity(
+  entries: Cip103AuditLogEntry[],
+): boolean {
   let previousEntryHash: string | undefined;
 
   for (const entry of entries) {
@@ -104,7 +106,9 @@ export class AuditLog {
    * @param input - The entry fields to record.
    * @returns The stored entry plus prune metadata.
    */
-  async record(input: Cip103AuditLogRecordInput): Promise<Cip103AuditLogRecordResult> {
+  async record(
+    input: Cip103AuditLogRecordInput,
+  ): Promise<Cip103AuditLogRecordResult> {
     const state = await getCip103State();
     const existingEntries = state.cip103.audit.entries;
     const previousEntry = existingEntries[existingEntries.length - 1];
@@ -130,7 +134,10 @@ export class AuditLog {
       entryHash: hashEntry(entryWithoutHash),
     };
 
-    const nextEntries = pruneEntries([...existingEntries, nextEntry], Date.now());
+    const nextEntries = pruneEntries(
+      [...existingEntries, nextEntry],
+      Date.now(),
+    );
     const prunedCount = existingEntries.length + 1 - nextEntries.length;
 
     state.cip103.audit.entries = nextEntries;

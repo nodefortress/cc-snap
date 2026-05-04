@@ -2,11 +2,11 @@ import { CIP103_DEFAULT_SCOPES, CIP103_SUPPORTED_SCOPES } from '../constants';
 import { dialogService } from '../dialog-service';
 import { Cip103InvalidParamsError, Cip103InvalidRequestError } from '../errors';
 import { eventBus } from '../event-bus';
+import { toOpenRpcConnectResult } from '../openrpc';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
 import type {
   Cip103ConnectParams,
-  Cip103ConnectResult,
   Cip103Handler,
   Cip103Scope,
   Cip103Session,
@@ -177,9 +177,5 @@ export const connectHandler: Cip103Handler<Cip103ConnectParams> = async (
     session.id,
   );
 
-  const result: Cip103ConnectResult = {
-    session,
-  };
-
-  return result;
+  return toOpenRpcConnectResult(session, state.currentNetwork);
 };

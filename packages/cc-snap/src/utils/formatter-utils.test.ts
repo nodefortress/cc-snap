@@ -190,7 +190,8 @@ describe('callToTransactionReqCall', () => {
     );
 
     expect(getTokenSpy).toHaveBeenCalledWith({
-      address: call.contractAddress,
+      instrumentAdmin: call.contractAddress,
+      id: 'Amulet',
       chainId,
     });
     expect(result).toStrictEqual({

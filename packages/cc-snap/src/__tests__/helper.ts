@@ -216,7 +216,9 @@ export function generateTransactions({
   chainId,
   address,
   baseTxnHashInBigInt = SixtyThreeHexInBigInt,
-  contractAddresses = PRELOADED_TOKENS.map((token) => token.address),
+  contractAddresses = PRELOADED_TOKENS.map((token) => token.address).filter(
+    (address): address is string => address !== undefined,
+  ),
   txnTypes = Object.values(TransactionType),
   finalityStatuses = Object.values(TransactionFinalityStatus),
   executionStatuses = Object.values(TransactionExecutionStatus),
@@ -440,7 +442,9 @@ export function generateTransactionRequests({
   chainId,
   address,
   selectedFeeTokens = Object.values(FeeToken),
-  contractAddresses = PRELOADED_TOKENS.map((token) => token.address),
+  contractAddresses = PRELOADED_TOKENS.map((token) => token.address).filter(
+    (address): address is string => address !== undefined,
+  ),
   cnt = 1,
 }: {
   chainId: string;

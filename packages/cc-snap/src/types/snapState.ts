@@ -16,17 +16,20 @@ export type SnapState = {
   transactionRequests?: TransactionRequest[];
   currentAccount?: Record<string, AccContract>;
   cip103?: {
-    sessions: Record<string, {
-      id: string;
-      origin: string;
-      version: number;
-      createdAt: string;
-      updatedAt: string;
-      networkChainId?: string;
-      accountAddresses: string[];
-      scopes: string[];
-      status: 'pending' | 'connected' | 'disconnected';
-    }>;
+    sessions: Record<
+      string,
+      {
+        id: string;
+        origin: string;
+        version: number;
+        createdAt: string;
+        updatedAt: string;
+        networkChainId?: string;
+        accountAddresses: string[];
+        scopes: string[];
+        status: 'pending' | 'connected' | 'disconnected';
+      }
+    >;
     audit: {
       entries: {
         id: string;
@@ -86,6 +89,7 @@ export type TransactionRequest = {
   calls: FormattedCallData[];
   selectedFeeToken: string;
   includeDeploy: boolean;
+  resourceBounds?: ResourceBounds;
 };
 
 export type AccountMetaData = { accountName?: string };
@@ -94,6 +98,7 @@ export type AccContract = {
   addressSalt: string;
   publicKey: string; // in hex
   address: string; // in hex
+  partyId?: string;
   addressIndex: number;
   derivationPath?: string;
   deployTxnHash?: string; // in hex
@@ -107,10 +112,30 @@ export type AccContract = {
 
 export type Cip56Token = {
   id: string;
+  address?: string;
   name: string;
   symbol: string;
   decimals: number;
   instrumentAdmin: string;
+  chainId: string;
+  /**
+   * True iff this is the network's native (Amulet) token — the one used
+   * for traffic/fees and shown first in balance lists. Resolved at runtime
+   * from wallet-api's `/token/native` endpoint so the correct admin is
+   * picked per environment (devnet/testnet/mainnet).
+   */
+  isNative?: boolean;
+};
+
+/**
+ * Legacy ERC-20 token shape retained for existing Starknet-era RPC/UI tests.
+ * New Canton token state should use `Cip56Token`.
+ */
+export type Erc20Token = {
+  address: string;
+  name: string;
+  symbol: string;
+  decimals: number;
   chainId: string;
 };
 

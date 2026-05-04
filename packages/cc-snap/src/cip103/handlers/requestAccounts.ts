@@ -20,7 +20,7 @@ import { getAccountsHandler } from './getAccounts';
 export const requestAccountsHandler: Cip103Handler<
   Cip103ConnectParams
 > = async (request, context) => {
-  const connectResult = await connectHandler(request, context);
+  await connectHandler(request, context);
   const accountsResult = await getAccountsHandler(
     {
       ...request,
@@ -30,14 +30,5 @@ export const requestAccountsHandler: Cip103Handler<
     context,
   );
 
-  const result: Cip103RequestAccountsResult = {
-    accounts: (
-      accountsResult as {
-        accounts: Cip103RequestAccountsResult['accounts'];
-      }
-    ).accounts,
-    session: connectResult.session,
-  };
-
-  return result;
+  return accountsResult as Cip103RequestAccountsResult;
 };

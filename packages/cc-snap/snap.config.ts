@@ -20,6 +20,7 @@ const config: SnapConfig = {
     LOG_LEVEL: process.env.LOG_LEVEL ?? '0',
     WALLET_API_BASE: process.env.WALLET_API_BASE ?? '',
     PARTY_HINT: process.env.PARTY_HINT ?? 'nodefortress',
+    NETWORK_NAME: process.env.NETWORK_NAME ?? '',
     /* eslint-disable */
   },
   polyfills: true,

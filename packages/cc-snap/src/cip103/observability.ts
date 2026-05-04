@@ -66,8 +66,13 @@ function isCip103ErrorLike(error: unknown): error is Cip103Error {
  * @returns The resolved message.
  */
 function getErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message) {
-    return error.message;
+  if (
+    error &&
+    typeof error === 'object' &&
+    'message' in error &&
+    typeof (error as { message?: unknown }).message === 'string'
+  ) {
+    return (error as { message: string }).message;
   }
 
   return 'Internal CIP-0103 error';
@@ -196,7 +201,9 @@ export async function observeCip103Failure(
       metadata: {
         requestId: observation.requestId,
         durationMs: result.durationMs,
-        errorCode: result.errorCode,
+        ...(result.errorCode === undefined
+          ? {}
+          : { errorCode: result.errorCode }),
       },
     });
   }

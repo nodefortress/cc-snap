@@ -269,6 +269,7 @@ export const useStarkNetSnap = () => {
     decimals: x.decimals ?? 10, // fallback
     instrumentAdmin: x.instrumentAdmin,
     chainId: x.chainId,
+    isNative: x.isNative === true,
   });
 
   const initTokensAndBalances = async (chainId: string, address: string) => {
@@ -316,9 +317,20 @@ export const useStarkNetSnap = () => {
       }),
     );
 
+    // Native token always first, then everything else preserving prior order.
+    tokensWithBalances.sort((a, b) => {
+      const an = a.isNative === true ? 0 : 1;
+      const bn = b.isNative === true ? 0 : 1;
+      return an - bn;
+    });
+
     dispatch(setErc20TokenBalances(tokensWithBalances));
-    if (tokensWithBalances.length > 0)
-      setErc20TokenBalance(tokensWithBalances[0]);
+    if (tokensWithBalances.length > 0) {
+      const nativeOrFirst =
+        tokensWithBalances.find((t) => t.isNative === true) ??
+        tokensWithBalances[0];
+      setErc20TokenBalance(nativeOrFirst);
+    }
   };
 
   async function getPrivateKeyFromAddress(address: string, chainId: string) {

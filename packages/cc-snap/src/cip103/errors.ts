@@ -101,16 +101,24 @@ export class Cip103MethodNotFoundError extends Cip103Error {
   }
 }
 
-export class Cip103MethodNotImplementedError extends Cip103Error {
+export class Cip103UnsupportedMethodError extends Cip103Error {
   constructor(method: string, data?: Cip103ErrorData) {
     super(
-      `CIP-0103 method not implemented: ${method}`,
-      Cip103ErrorCode.MethodNotFound,
+      `Unsupported CIP-0103 method: ${method}`,
+      Cip103ErrorCode.UnsupportedMethod,
       {
         method,
         ...data,
       },
     );
+    this.name = 'Cip103UnsupportedMethodError';
+  }
+}
+
+export class Cip103MethodNotImplementedError extends Cip103UnsupportedMethodError {
+  constructor(method: string, data?: Cip103ErrorData) {
+    super(method, data);
+    this.message = `CIP-0103 method not implemented: ${method}`;
     this.name = 'Cip103MethodNotImplementedError';
   }
 }
@@ -204,9 +212,7 @@ export function toCip103Error(error: unknown): Cip103Error {
   }
 
   if (error instanceof InternalError) {
-    return new Cip103InternalError(
-      getErrorMessage(error, 'Internal CIP-0103 error'),
-    );
+    return new Cip103InternalError();
   }
 
   return new Cip103InternalError();

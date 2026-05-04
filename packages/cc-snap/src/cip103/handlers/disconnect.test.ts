@@ -90,9 +90,7 @@ describe('disconnectHandler', () => {
       },
       'session-1',
     );
-    expect(result).toStrictEqual({
-      disconnected: true,
-    });
+    expect(result).toBeNull();
   });
 
   it('rejects non-object params', async () => {

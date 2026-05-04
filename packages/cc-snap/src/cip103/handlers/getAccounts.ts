@@ -1,11 +1,8 @@
 import { Cip103InvalidParamsError } from '../errors';
+import { toOpenRpcWalletAccount } from '../openrpc';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
-import type {
-  Cip103Account,
-  Cip103Handler,
-  Cip103ListAccountsResult,
-} from '../types';
+import type { Cip103Handler, Cip103ListAccountsResult } from '../types';
 
 /**
  * Validates the cip103_getAccounts/cip103_listAccounts params payload.
@@ -51,7 +48,7 @@ export const getAccountsHandler: Cip103Handler = async (request, context) => {
   );
   const state = await getCip103State();
 
-  const accounts: Cip103Account[] = state.accContracts
+  const result: Cip103ListAccountsResult = state.accContracts
     .filter((account) => {
       const matchesAuthorizedAddress = session.accountAddresses.includes(
         account.address,
@@ -62,24 +59,7 @@ export const getAccountsHandler: Cip103Handler = async (request, context) => {
       return matchesAuthorizedAddress && matchesSessionNetwork;
     })
     .sort((a, b) => a.addressIndex - b.addressIndex)
-    .map((account) => ({
-      address: account.address,
-      publicKey: account.publicKey,
-      label: account.accountName,
-      network: {
-        chainId: account.chainId,
-        name:
-          state.networks.find((network) => network.chainId === account.chainId)
-            ?.name ??
-          (state.currentNetwork?.chainId === account.chainId
-            ? state.currentNetwork.name
-            : undefined),
-      },
-    }));
-
-  const result: Cip103ListAccountsResult = {
-    accounts,
-  };
+    .map((account, index) => toOpenRpcWalletAccount(account, index === 0));
 
   return result;
 };

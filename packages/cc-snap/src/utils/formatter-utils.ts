@@ -64,7 +64,8 @@ export const callToTransactionReqCall = async (
   if (entrypoint === ContractFuncName.Transfer && calldata) {
     try {
       const token = await tokenStateManager.getToken({
-        address: contractAddress,
+        instrumentAdmin: contractAddress,
+        id: 'Amulet',
         chainId,
       });
 

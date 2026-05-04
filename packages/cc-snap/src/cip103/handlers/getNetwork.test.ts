@@ -1,4 +1,3 @@
-import type { SnapState } from '../../types/snapState';
 import { Cip103InvalidParamsError, Cip103UnauthorizedError } from '../errors';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
@@ -88,8 +87,8 @@ describe('getNetworkHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getNetworkHandler(
       {
@@ -102,10 +101,8 @@ describe('getNetworkHandler', () => {
     );
 
     expect(result).toStrictEqual({
-      network: {
-        chainId: '0x2',
-        name: 'Testnet',
-      },
+      networkId: '0x2',
+      ledgerApi: 'https://node.test.example.com',
     });
   });
 
@@ -132,8 +129,8 @@ describe('getNetworkHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getNetworkHandler(
       {
@@ -145,10 +142,8 @@ describe('getNetworkHandler', () => {
     );
 
     expect(result).toStrictEqual({
-      network: {
-        chainId: '0x1',
-        name: 'Mainnet',
-      },
+      networkId: '0x1',
+      ledgerApi: 'https://node.example.com',
     });
   });
 
@@ -169,8 +164,8 @@ describe('getNetworkHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getNetworkHandler(
       {
@@ -183,10 +178,7 @@ describe('getNetworkHandler', () => {
     );
 
     expect(result).toStrictEqual({
-      network: {
-        chainId: '0x99',
-        name: undefined,
-      },
+      networkId: '0x99',
     });
   });
 

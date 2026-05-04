@@ -1,10 +1,6 @@
-import type { SnapState } from '../../types/snapState';
 import { dialogService } from '../dialog-service';
+import { Cip103InvalidParamsError, Cip103InvalidRequestError } from '../errors';
 import { eventBus } from '../event-bus';
-import {
-  Cip103InvalidParamsError,
-  Cip103InvalidRequestError,
-} from '../errors';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
 import { connectHandler } from './connect';
@@ -68,8 +64,8 @@ describe('connectHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedSessionManager.getSession.mockResolvedValue(null);
     mockedDialogService.confirmConnect.mockResolvedValue();
     mockedSessionManager.upsertSession.mockResolvedValue({
@@ -121,17 +117,8 @@ describe('connectHandler', () => {
       'session-1',
     );
     expect(result).toStrictEqual({
-      session: {
-        id: 'session-1',
-        origin: 'https://example.com',
-        version: 1,
-        createdAt: '2025-01-01T00:00:00.000Z',
-        updatedAt: '2025-01-01T00:00:00.000Z',
-        networkChainId: '0x1',
-        accountAddresses: ['0xabc'],
-        scopes: ['accounts:read', 'network:read', 'message:sign'],
-        status: 'connected',
-      },
+      isConnected: true,
+      isNetworkConnected: true,
     });
   });
 
@@ -148,8 +135,8 @@ describe('connectHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedSessionManager.getSession.mockResolvedValue({
       id: 'session-1',
       origin: 'https://example.com',
@@ -217,8 +204,8 @@ describe('connectHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedSessionManager.getSession.mockResolvedValue({
       id: 'session-1',
       origin: 'https://example.com',
@@ -308,8 +295,8 @@ describe('connectHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedSessionManager.getSession.mockResolvedValue(null);
 
     await expect(

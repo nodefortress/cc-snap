@@ -1,5 +1,5 @@
 import type { SnapState } from '../types/snapState';
-import { getStateData, setStateData } from '../utils';
+import { getStateData, setStateData } from '../utils/snap';
 import {
   ensureCip103State,
   getCip103Session,
@@ -11,7 +11,7 @@ import {
 } from './state';
 import type { Cip103Session } from './types';
 
-jest.mock('../utils');
+jest.mock('../utils/snap');
 
 const mockedGetStateData = getStateData as jest.MockedFunction<
   typeof getStateData
@@ -70,7 +70,7 @@ describe('cip103 persistent session storage', () => {
         erc20Tokens: [],
         networks: [],
         transactions: [],
-      } as SnapState);
+      } as any);
 
       expect(state.cip103?.sessions).toStrictEqual({});
     });
@@ -82,7 +82,7 @@ describe('cip103 persistent session storage', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-    } as SnapState);
+    } as any);
 
     const state = await getCip103State();
 
@@ -96,8 +96,8 @@ describe('cip103 persistent session storage', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getCip103Session('https://missing.example');
 
@@ -110,7 +110,7 @@ describe('cip103 persistent session storage', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
+      cip103: { sessions: {}, audit: { entries: [] } },
     };
     const session = createSession();
 
@@ -125,6 +125,7 @@ describe('cip103 persistent session storage', () => {
         sessions: {
           [session.origin]: session,
         },
+        audit: { entries: [] },
       },
     });
   });
@@ -141,8 +142,9 @@ describe('cip103 persistent session storage', () => {
         sessions: {
           [session.origin]: session,
         },
+        audit: { entries: [] },
       },
-    } as SnapState);
+    } as any);
 
     const result = await getCip103Session(session.origin);
 
@@ -166,8 +168,9 @@ describe('cip103 persistent session storage', () => {
           [sessionA.origin]: sessionA,
           [sessionB.origin]: sessionB,
         },
+        audit: { entries: [] },
       },
-    } as SnapState);
+    } as any);
 
     const result = await listCip103Sessions();
 
@@ -185,6 +188,7 @@ describe('cip103 persistent session storage', () => {
         sessions: {
           [session.origin]: session,
         },
+        audit: { entries: [] },
       },
     };
 
@@ -208,6 +212,7 @@ describe('cip103 persistent session storage', () => {
         sessions: {
           [session.origin]: updated,
         },
+        audit: { entries: [] },
       },
     });
   });
@@ -223,6 +228,7 @@ describe('cip103 persistent session storage', () => {
         sessions: {
           [session.origin]: session,
         },
+        audit: { entries: [] },
       },
     };
 
@@ -235,6 +241,7 @@ describe('cip103 persistent session storage', () => {
       ...state,
       cip103: {
         sessions: {},
+        audit: { entries: [] },
       },
     });
   });
@@ -245,8 +252,8 @@ describe('cip103 persistent session storage', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await removeCip103Session('https://missing.example');
 

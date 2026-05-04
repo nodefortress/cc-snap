@@ -4,12 +4,18 @@ import { disconnectHandler } from './handlers/disconnect';
 import { discoverHandler } from './handlers/discover';
 import { getAccountsHandler } from './handlers/getAccounts';
 import { getNetworkHandler } from './handlers/getNetwork';
+import { getPrimaryAccountHandler } from './handlers/getPrimaryAccount';
 import { getSessionHandler } from './handlers/getSession';
 import { getVersionHandler } from './handlers/getVersion';
+import { isConnectedHandler } from './handlers/isConnected';
+import { ledgerApiHandler } from './handlers/ledgerApi';
+import { prepareExecuteHandler } from './handlers/prepareExecute';
+import { prepareExecuteAndWaitHandler } from './handlers/prepareExecuteAndWait';
 import { proposeTransactionHandler } from './handlers/proposeTransaction';
 import { requestAccountsHandler } from './handlers/requestAccounts';
 import { signMessageHandler } from './handlers/signMessage';
 import { signTransactionHandler } from './handlers/signTransaction';
+import { statusHandler } from './handlers/status';
 import { submitTransactionHandler } from './handlers/submitTransaction';
 import {
   beginCip103Observation,
@@ -25,10 +31,17 @@ const handlers = new Map<Cip103Method, Cip103Handler>([
   ['cip103_getSession', getSessionHandler],
   ['cip103_disconnect', disconnectHandler],
   ['cip103_getNetwork', getNetworkHandler],
+  ['cip103_getActiveNetwork', getNetworkHandler],
   ['cip103_getAccounts', getAccountsHandler],
   ['cip103_listAccounts', getAccountsHandler],
+  ['cip103_getPrimaryAccount', getPrimaryAccountHandler],
+  ['cip103_isConnected', isConnectedHandler],
+  ['cip103_status', statusHandler],
   ['cip103_requestAccounts', requestAccountsHandler],
   ['cip103_signMessage', signMessageHandler],
+  ['cip103_prepareExecute', prepareExecuteHandler],
+  ['cip103_prepareExecuteAndWait', prepareExecuteAndWaitHandler],
+  ['cip103_ledgerApi', ledgerApiHandler],
   ['cip103_signTransaction', signTransactionHandler],
   ['cip103_submitTransaction', submitTransactionHandler],
   ['cip103_proposeTransaction', proposeTransactionHandler],
@@ -59,13 +72,11 @@ export async function routeCip103Request(
   const observation = beginCip103Observation(origin, request.method);
   const handler = handlers.get(request.method);
 
-  if (!handler) {
-    const error = new Cip103MethodNotFoundError(request.method);
-    await observeCip103Failure(observation, error);
-    throw error;
-  }
-
   try {
+    if (!handler) {
+      throw new Cip103MethodNotFoundError(request.method);
+    }
+
     const result = await handler(request, { origin });
     await observeCip103Success(observation);
     return result;

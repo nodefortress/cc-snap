@@ -1,4 +1,3 @@
-import type { SnapState } from '../../types/snapState';
 import { getEd25519Deriver } from '../../utils/snap';
 import {
   getKeysFromAddress,
@@ -117,8 +116,8 @@ describe('submitTransactionHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSubmitTransaction.mockResolvedValue();
     mockedVerifyPreparedTransaction.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
@@ -208,8 +207,8 @@ describe('submitTransactionHandler', () => {
         },
       ],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSubmitTransaction.mockResolvedValue();
     mockedVerifyPreparedTransaction.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
@@ -269,8 +268,8 @@ describe('submitTransactionHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       submitTransactionHandler(
@@ -305,8 +304,8 @@ describe('submitTransactionHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       submitTransactionHandler(
@@ -358,8 +357,8 @@ describe('submitTransactionHandler', () => {
         },
       ],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSubmitTransaction.mockResolvedValue();
 
     await expect(
@@ -394,8 +393,8 @@ describe('submitTransactionHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       submitTransactionHandler(
@@ -453,8 +452,8 @@ describe('submitTransactionHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSubmitTransaction.mockResolvedValue();
     mockedVerifyPreparedTransaction.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);

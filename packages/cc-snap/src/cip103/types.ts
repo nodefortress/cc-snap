@@ -18,7 +18,7 @@ export type Cip103Protocol = typeof CIP103_PROTOCOL;
 
 export type Cip103SessionStatus = (typeof CIP103_SESSION_STATUSES)[number];
 
-export type Cip103JsonObject = Record<string, Json>;
+export type Cip103JsonObject = { [key: string]: Json };
 
 export type Cip103HandlerResult = Json | Cip103JsonObject | string | null;
 
@@ -38,6 +38,17 @@ export type Cip103Account = {
   publicKey?: string;
   label?: string;
   network?: Cip103NetworkRef;
+};
+
+export type Cip103WalletAccount = {
+  primary: boolean;
+  partyId: string;
+  status: 'initialized' | 'allocated' | 'removed';
+  hint: string;
+  publicKey: string;
+  namespace: string;
+  networkId: string;
+  signingProviderId: string;
 };
 
 export type Cip103Session = {
@@ -92,7 +103,11 @@ export type Cip103ConnectParams = {
 };
 
 export type Cip103ConnectResult = {
-  session: Cip103Session;
+  isConnected: boolean;
+  reason?: string;
+  isNetworkConnected: boolean;
+  networkReason?: string;
+  userUrl?: string;
 };
 
 export type Cip103GetSessionResult = {
@@ -100,29 +115,39 @@ export type Cip103GetSessionResult = {
 };
 
 export type Cip103GetNetworkResult = {
-  network: Cip103NetworkRef;
+  networkId: string;
+  ledgerApi?: string;
+  accessToken?: string;
 };
 
-export type Cip103DisconnectResult = {
-  disconnected: boolean;
+export type Cip103StatusResult = {
+  provider: {
+    id: string;
+    version: string;
+    providerType: 'browser' | 'desktop' | 'mobile' | 'remote';
+    url?: string;
+    userUrl?: string;
+  };
+  connection: Cip103ConnectResult;
+  network?: Cip103GetNetworkResult;
+  session?: {
+    userId: string;
+  };
 };
 
-export type Cip103ListAccountsResult = {
-  accounts: Cip103Account[];
-};
+export type Cip103DisconnectResult = null;
+
+export type Cip103ListAccountsResult = Cip103WalletAccount[];
 
 export type Cip103RequestAccountsParams = {
   scopes?: Cip103Scope[];
   networkChainId?: string;
 };
 
-export type Cip103RequestAccountsResult = {
-  accounts: Cip103Account[];
-  session?: Cip103Session;
-};
+export type Cip103RequestAccountsResult = Cip103WalletAccount[];
 
 export type Cip103SignMessageParams = {
-  accountAddress: string;
+  accountAddress?: string;
   message: Json;
   networkChainId?: string;
 };
@@ -150,6 +175,47 @@ export type Cip103SubmitTransactionParams = {
 export type Cip103SubmitTransactionResult = {
   transactionHash: string;
 };
+
+export type Cip103PrepareExecuteParams = Cip103JsonObject;
+
+export type Cip103PrepareExecuteResult = {
+  commandId: string;
+  partyId: string;
+  actAs: string[];
+  readAs: string[];
+  commands: Json | Cip103JsonObject;
+  disclosedContracts: Json;
+  preparedTx: Json | Cip103JsonObject;
+  preparedTransaction?: string;
+  preparedTransactionHash?: string;
+  hashingSchemeVersion?: string;
+  costEstimation?: Json;
+};
+
+export type Cip103PrepareExecuteAndWaitResult = {
+  tx: {
+    status: 'executed';
+    commandId: string;
+    // Per Splice OpenRPC `TxChangedEvent`, the `executed` payload must be
+    // exactly `{ updateId, completionOffset }`. Top-level `updateId`/`offset`
+    // siblings have been removed for strict schema compliance.
+    payload: {
+      updateId: string;
+      completionOffset: number;
+    };
+  };
+};
+
+export type Cip103LedgerApiParams = {
+  requestMethod: 'get' | 'post';
+  resource: string;
+  body?: Cip103JsonObject;
+  query?: Cip103JsonObject;
+  path?: Cip103JsonObject;
+  headers?: Cip103JsonObject;
+};
+
+export type Cip103LedgerApiResult = Cip103JsonObject;
 
 export type Cip103ProposeTransactionParams = {
   accountAddress: string;

@@ -1,9 +1,13 @@
 import type { SnapState } from '../types/snapState';
-import { getStateData, setStateData } from '../utils';
-import { auditLog, MAX_AUDIT_AGE_MS, verifyAuditLogIntegrity } from './audit-log';
+import { getStateData, setStateData } from '../utils/snap';
+import {
+  auditLog,
+  MAX_AUDIT_AGE_MS,
+  verifyAuditLogIntegrity,
+} from './audit-log';
 import type { Cip103AuditLogEntry } from './types';
 
-jest.mock('../utils');
+jest.mock('../utils/snap');
 
 const mockedGetStateData = getStateData as jest.MockedFunction<
   typeof getStateData
@@ -12,6 +16,10 @@ const mockedSetStateData = setStateData as jest.MockedFunction<
   typeof setStateData
 >;
 
+/**
+ *
+ * @param overrides
+ */
 function createAuditEntry(
   overrides: Partial<Cip103AuditLogEntry> = {},
 ): Cip103AuditLogEntry {
@@ -27,6 +35,10 @@ function createAuditEntry(
   };
 }
 
+/**
+ *
+ * @param entries
+ */
 function createState(entries: Cip103AuditLogEntry[] = []): SnapState {
   return {
     accContracts: [],
@@ -53,7 +65,7 @@ describe('AuditLog', () => {
 
     const firstResult = await auditLog.record({
       id: 'entry-1',
-      timestamp: '2025-01-01T00:00:00.000Z',
+      timestamp: new Date().toISOString(),
       origin: 'https://example.com',
       method: 'cip103_connect',
       status: 'approved',
@@ -62,7 +74,7 @@ describe('AuditLog', () => {
 
     expect(firstResult.prunedCount).toBe(0);
     expect(firstResult.entry.previousEntryHash).toBeUndefined();
-    expect(firstResult.entry.entryHash).toEqual(expect.any(String));
+    expect(firstResult.entry.entryHash).toStrictEqual(expect.any(String));
     expect(mockedSetStateData).toHaveBeenCalledWith(
       expect.objectContaining({
         cip103: expect.objectContaining({
@@ -73,28 +85,28 @@ describe('AuditLog', () => {
       }),
     );
 
-    mockedGetStateData.mockResolvedValue(
-      createState([firstResult.entry]),
-    );
+    mockedGetStateData.mockResolvedValue(createState([firstResult.entry]));
 
     const secondResult = await auditLog.record({
       id: 'entry-2',
-      timestamp: '2025-01-01T00:01:00.000Z',
+      timestamp: new Date(Date.now() + 60_000).toISOString(),
       origin: 'https://example.com',
       method: 'cip103_signMessage',
       status: 'approved',
       description: 'Signed message',
     });
 
-    expect(secondResult.entry.previousEntryHash).toBe(firstResult.entry.entryHash);
-    expect(secondResult.entry.entryHash).toEqual(expect.any(String));
+    expect(secondResult.entry.previousEntryHash).toBe(
+      firstResult.entry.entryHash,
+    );
+    expect(secondResult.entry.entryHash).toStrictEqual(expect.any(String));
   });
 
   it('verifies a valid audit hash chain and rejects tampering', async () => {
     mockedGetStateData.mockResolvedValue(createState());
     const firstResult = await auditLog.record({
       id: 'entry-1',
-      timestamp: '2025-01-01T00:00:00.000Z',
+      timestamp: new Date().toISOString(),
       origin: 'https://example.com',
       method: 'cip103_connect',
       status: 'approved',
@@ -104,7 +116,7 @@ describe('AuditLog', () => {
     mockedGetStateData.mockResolvedValue(createState([firstResult.entry]));
     const secondResult = await auditLog.record({
       id: 'entry-2',
-      timestamp: '2025-01-01T00:01:00.000Z',
+      timestamp: new Date(Date.now() + 60_000).toISOString(),
       origin: 'https://example.com',
       method: 'cip103_signMessage',
       status: 'approved',
@@ -174,7 +186,9 @@ describe('AuditLog', () => {
   });
 
   it('prunes entries outside the retention window during record', async () => {
-    const oldTimestamp = new Date(Date.now() - MAX_AUDIT_AGE_MS - 1000).toISOString();
+    const oldTimestamp = new Date(
+      Date.now() - MAX_AUDIT_AGE_MS - 1000,
+    ).toISOString();
     const retainedTimestamp = new Date().toISOString();
     const oldEntry = createAuditEntry({
       id: 'old-entry',
@@ -187,7 +201,9 @@ describe('AuditLog', () => {
       entryHash: '0xretained',
     });
 
-    mockedGetStateData.mockResolvedValue(createState([oldEntry, retainedEntry]));
+    mockedGetStateData.mockResolvedValue(
+      createState([oldEntry, retainedEntry]),
+    );
 
     const result = await auditLog.record({
       id: 'new-entry',

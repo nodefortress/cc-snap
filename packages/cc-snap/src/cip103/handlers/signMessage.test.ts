@@ -1,14 +1,7 @@
-import type { SnapState } from '../../types/snapState';
 import { getEd25519Deriver } from '../../utils/snap';
-import {
-  getKeysFromAddress,
-  signMessage,
-} from '../../utils/starknetUtils';
+import { getKeysFromAddress, signMessage } from '../../utils/starknetUtils';
 import { dialogService } from '../dialog-service';
-import {
-  Cip103InvalidParamsError,
-  Cip103UnauthorizedError,
-} from '../errors';
+import { Cip103InvalidParamsError, Cip103UnauthorizedError } from '../errors';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
 import { signMessageHandler } from './signMessage';
@@ -44,7 +37,9 @@ const mockedGetEd25519Deriver = getEd25519Deriver as jest.MockedFunction<
 const mockedGetKeysFromAddress = getKeysFromAddress as jest.MockedFunction<
   typeof getKeysFromAddress
 >;
-const mockedSignMessage = signMessage as jest.MockedFunction<typeof signMessage>;
+const mockedSignMessage = signMessage as jest.MockedFunction<
+  typeof signMessage
+>;
 const mockedDialogService = dialogService as jest.Mocked<typeof dialogService>;
 const mockedSessionManager = sessionManager as jest.Mocked<
   typeof sessionManager
@@ -109,8 +104,8 @@ describe('signMessageHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSignMessage.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
     mockedGetKeysFromAddress.mockResolvedValue({
@@ -183,8 +178,8 @@ describe('signMessageHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       signMessageHandler(

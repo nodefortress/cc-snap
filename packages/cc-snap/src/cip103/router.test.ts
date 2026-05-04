@@ -1,5 +1,5 @@
 import { dialogSpy, manageStateSpy } from '../../test/snap-provider.mock';
-import { getEd25519Deriver } from '../utils/snap';
+import { getEd25519Deriver, getStateData, setStateData } from '../utils/snap';
 import {
   getKeysFromAddress,
   signAndSubmitTransaction,
@@ -7,12 +7,16 @@ import {
   signTransactions,
   verifyPreparedTransaction,
 } from '../utils/starknetUtils';
+import { WalletApi } from '../wallet/account/walletApi';
 import { Cip103ErrorCode, Cip103MethodNotFoundError } from './errors';
 import * as observability from './observability';
 import { routeCip103Request, isCip103Method } from './router';
 
 jest.mock('../utils/snap', () => ({
   getEd25519Deriver: jest.fn(),
+  getProvider: () => snap,
+  getStateData: jest.fn(),
+  setStateData: jest.fn(),
 }));
 
 jest.mock('../utils/starknetUtils', () => ({
@@ -23,8 +27,22 @@ jest.mock('../utils/starknetUtils', () => ({
   verifyPreparedTransaction: jest.fn(),
 }));
 
+jest.mock('../wallet/account/walletApi', () => ({
+  WalletApi: {
+    prepareExecute: jest.fn(),
+    executeSubmission: jest.fn(),
+    ledgerApi: jest.fn(),
+  },
+}));
+
 const mockedGetEd25519Deriver = getEd25519Deriver as jest.MockedFunction<
   typeof getEd25519Deriver
+>;
+const mockedGetStateData = getStateData as jest.MockedFunction<
+  typeof getStateData
+>;
+const mockedSetStateData = setStateData as jest.MockedFunction<
+  typeof setStateData
 >;
 const mockedGetKeysFromAddress = getKeysFromAddress as jest.MockedFunction<
   typeof getKeysFromAddress
@@ -47,24 +65,92 @@ const mockedVerifyPreparedTransaction =
 describe('cip103 router scaffolding', () => {
   beforeEach(() => {
     jest.spyOn(observability, 'beginCip103Observation');
-    jest.spyOn(observability, 'observeCip103Success');
-    jest.spyOn(observability, 'observeCip103Failure');
+    jest.spyOn(observability, 'observeCip103Success').mockResolvedValue({
+      requestId: 'test-request',
+      durationMs: 0,
+    });
+    jest.spyOn(observability, 'observeCip103Failure').mockResolvedValue({
+      requestId: 'test-request',
+      durationMs: 0,
+      errorMessage: 'test failure',
+    });
     jest.clearAllMocks();
     dialogSpy.mockResolvedValue(true);
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
     mockedGetKeysFromAddress.mockResolvedValue({
-      privateKey: 'private-key',
+      privateKey: Buffer.alloc(64).toString('base64'),
+      publicKey: Buffer.alloc(32).toString('base64'),
     } as any);
+    (WalletApi.prepareExecute as jest.Mock).mockResolvedValue({
+      commandId: 'cmd-1',
+      partyId: 'party-0::fingerprint-0',
+      actAs: ['party-0::fingerprint-0'],
+      readAs: [],
+      commands: { create: { templateId: 'T', arguments: {} } },
+      disclosedContracts: [],
+      preparedTx: {
+        preparedTransaction: 'prepared-tx',
+        preparedTransactionHash: 'cHJlcGFyZWQtaGFzaA==',
+      },
+      preparedTransaction: 'prepared-tx',
+      preparedTransactionHash: 'cHJlcGFyZWQtaGFzaA==',
+    });
+    (WalletApi.executeSubmission as jest.Mock).mockResolvedValue({
+      updateId: 'update-123',
+      offset: '42',
+      status: { code: 0 },
+    });
+    (WalletApi.ledgerApi as jest.Mock).mockResolvedValue({ version: '2.0.0' });
     mockedSignAndSubmitTransaction.mockResolvedValue({
       updateId: 'update-123',
     } as any);
     mockedSignMessage.mockResolvedValue(['111', '222'] as any);
     mockedSignTransactions.mockResolvedValue(['123', '456'] as any);
     mockedVerifyPreparedTransaction.mockResolvedValue();
+    const state = {
+      accContracts: [
+        {
+          addressSalt: 'salt-0',
+          publicKey: 'public-key-0',
+          address: 'party-0',
+          partyId: 'party-0::fingerprint-0',
+          addressIndex: 0,
+          chainId: '0x1',
+          accountName: 'Alice',
+          isDeployed: true,
+        },
+      ],
+      erc20Tokens: [],
+      networks: [],
+      transactions: [],
+      currentNetwork: {
+        chainId: '0x1',
+        name: 'Mainnet',
+        baseUrl: 'https://example.com',
+        nodeUrl: 'https://node.example.com',
+        accountClassHash: '0x123',
+      },
+      cip103: { sessions: {}, audit: { entries: [] } },
+    };
+    mockedGetStateData.mockResolvedValue(state as any);
+    mockedSetStateData.mockImplementation(async (newState) => {
+      Object.assign(state, newState);
+    });
     manageStateSpy.mockImplementation(async (params) => {
       if (params?.operation === 'get') {
         return {
-          accContracts: [],
+          accContracts: [
+            {
+              addressSalt: 'salt-0',
+              publicKey: 'public-key-0',
+              address: 'party-0',
+              partyId: 'party-0::fingerprint-0',
+              addressIndex: 0,
+              chainId: '0x1',
+              accountName: 'Alice',
+              isDeployed: true,
+            },
+          ],
           erc20Tokens: [],
           networks: [],
           transactions: [],
@@ -75,7 +161,7 @@ describe('cip103 router scaffolding', () => {
             nodeUrl: 'https://node.example.com',
             accountClassHash: '0x123',
           },
-          cip103: { sessions: {} },
+          cip103: { sessions: {}, audit: { entries: [] } },
         };
       }
 
@@ -138,6 +224,7 @@ describe('cip103 router scaffolding', () => {
         'cip103_requestAccounts',
         'cip103_signMessage',
         'cip103_proposeTransaction',
+        'cip103_prepareExecuteAndWait',
       ]),
       scopes: expect.arrayContaining(['accounts:read', 'network:read']),
     });
@@ -155,617 +242,139 @@ describe('cip103 router scaffolding', () => {
     });
   });
 
-  it('routes cip103_connect', async () => {
-    const result = await routeCip103Request('https://example.com', {
+  it('routes stateful OpenRPC session, network, and account methods', async () => {
+    const connect = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_connect',
       params: {
         networkChainId: '0x1',
+        scopes: ['session:read', 'session:disconnect'],
       },
     });
 
-    expect(result).toMatchObject({
-      session: {
-        origin: 'https://example.com',
-        networkChainId: '0x1',
-        accountAddresses: expect.any(Array),
-        scopes: expect.arrayContaining(['accounts:read', 'network:read']),
-        status: 'connected',
-      },
-    });
-  });
-
-  it('routes cip103_getSession', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-        scopes: ['session:read'],
-      },
+    expect(connect).toStrictEqual({
+      isConnected: true,
+      isNetworkConnected: true,
     });
 
-    const result = await routeCip103Request('https://example.com', {
+    const session = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_getSession',
       params: {},
     });
 
-    expect(result).toMatchObject({
+    expect(session).toMatchObject({
       session: {
         origin: 'https://example.com',
         networkChainId: '0x1',
-        accountAddresses: expect.any(Array),
-        scopes: expect.arrayContaining([
-          'accounts:read',
-          'network:read',
-          'session:read',
-        ]),
+        accountAddresses: ['party-0'],
+        scopes: expect.arrayContaining(['accounts:read', 'network:read']),
         status: 'connected',
       },
     });
-  });
 
-  it('routes cip103_disconnect', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-        scopes: ['session:disconnect'],
-      },
-    });
-
-    const result = await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_disconnect',
-      params: {},
-    });
-
-    expect(result).toStrictEqual({
-      disconnected: true,
-    });
-  });
-
-  it('routes cip103_getNetwork', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-      },
-    });
-
-    const result = await routeCip103Request('https://example.com', {
+    const network = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_getNetwork',
       params: {},
     });
 
-    expect(result).toStrictEqual({
-      network: {
-        chainId: '0x1',
-        name: 'Mainnet',
-      },
-    });
-  });
-
-  it('routes cip103_requestAccounts', async () => {
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: { sessions: {} },
-        };
-      }
-
-      return null;
+    expect(network).toStrictEqual({
+      networkId: '0x1',
+      ledgerApi: 'https://node.example.com',
     });
 
-    const result = await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_requestAccounts',
-      params: {
-        networkChainId: '0x1',
-        scopes: ['accounts:request'],
-      },
-    });
-
-    expect(result).toMatchObject({
-      accounts: [
-        {
-          address: '0xabc',
-          publicKey: '0xpub',
-          label: 'Primary',
-          network: {
-            chainId: '0x1',
-            name: 'Mainnet',
-          },
-        },
-      ],
-      session: {
-        origin: 'https://example.com',
-        networkChainId: '0x1',
-        scopes: expect.arrayContaining([
-          'accounts:read',
-          'network:read',
-          'accounts:request',
-        ]),
-        status: 'connected',
-      },
-    });
-  });
-
-  it('routes cip103_getAccounts', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-      },
-    });
-
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: {
-            sessions: {
-              'https://example.com': {
-                id: 'session-1',
-                origin: 'https://example.com',
-                version: 1,
-                createdAt: '2025-01-01T00:00:00.000Z',
-                updatedAt: '2025-01-01T00:00:00.000Z',
-                networkChainId: '0x1',
-                accountAddresses: ['0xabc'],
-                scopes: ['accounts:read', 'network:read'],
-                status: 'connected',
-              },
-            },
-          },
-        };
-      }
-
-      return null;
-    });
-
-    const result = await routeCip103Request('https://example.com', {
+    const accounts = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_getAccounts',
       params: {},
     });
 
-    expect(result).toStrictEqual({
-      accounts: [
-        {
-          address: '0xabc',
-          publicKey: '0xpub',
-          label: 'Primary',
-          network: {
-            chainId: '0x1',
-            name: 'Mainnet',
-          },
-        },
-      ],
+    expect(accounts).toStrictEqual([
+      {
+        primary: true,
+        partyId: 'party-0::fingerprint-0',
+        status: 'allocated',
+        hint: 'Alice',
+        publicKey: 'public-key-0',
+        namespace: 'public-key-0',
+        networkId: '0x1',
+        signingProviderId: expect.any(String),
+      },
+    ]);
+
+    const disconnected = await routeCip103Request('https://example.com', {
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'cip103_disconnect',
+      params: {},
     });
+
+    expect(disconnected).toBeNull();
   });
 
-  it('routes cip103_signMessage', async () => {
+  it('routes prepareExecute without executing submission after connect', async () => {
     await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_connect',
       params: {
         networkChainId: '0x1',
-        scopes: ['message:sign'],
+        scopes: ['transaction:sign', 'ledger:read'],
       },
-    });
-
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: {
-            sessions: {
-              'https://example.com': {
-                id: 'session-1',
-                origin: 'https://example.com',
-                version: 1,
-                createdAt: '2025-01-01T00:00:00.000Z',
-                updatedAt: '2025-01-01T00:00:00.000Z',
-                networkChainId: '0x1',
-                accountAddresses: ['0xabc'],
-                scopes: ['accounts:read', 'network:read', 'message:sign'],
-                status: 'connected',
-              },
-            },
-          },
-        };
-      }
-
-      return null;
     });
 
     const result = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
-      method: 'cip103_signMessage',
+      method: 'cip103_prepareExecute',
       params: {
-        accountAddress: '0xabc',
-        networkChainId: '0x1',
-        message: {
-          domain: { name: 'Example' },
-          types: {
-            StarkNetDomain: [{ name: 'name', type: 'felt' }],
-            Message: [{ name: 'contents', type: 'felt' }],
-          },
-          primaryType: 'Message',
-          message: { contents: '1' },
-        },
-      },
-    });
-
-    expect(result).toStrictEqual({
-      signature: expect.any(String),
-    });
-  });
-
-  it('routes cip103_signTransaction', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-        scopes: ['transaction:sign'],
-      },
-    });
-
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: {
-            sessions: {
-              'https://example.com': {
-                id: 'session-1',
-                origin: 'https://example.com',
-                version: 1,
-                createdAt: '2025-01-01T00:00:00.000Z',
-                updatedAt: '2025-01-01T00:00:00.000Z',
-                networkChainId: '0x1',
-                accountAddresses: ['0xabc'],
-                scopes: ['accounts:read', 'network:read', 'transaction:sign'],
-                status: 'connected',
-              },
-            },
-          },
-        };
-      }
-
-      return null;
-    });
-
-    const result = await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_signTransaction',
-      params: {
-        accountAddress: '0xabc',
-        networkChainId: '0x1',
-        transaction: {
-          transactions: [
-            {
-              contractAddress: '0xdef',
-              entrypoint: 'transfer',
-              calldata: ['0x1'],
-            },
-          ],
-          transactionsDetail: {
-            walletAddress: '0xabc',
-            chainId: '0x1',
-            nonce: '0x1',
-            maxFee: '0x2',
-            version: '0x1',
-          },
-        },
-      },
-    });
-
-    expect(result).toStrictEqual({
-      signature: expect.any(String),
-    });
-  });
-
-  it('routes cip103_proposeTransaction', async () => {
-    await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_connect',
-      params: {
-        networkChainId: '0x1',
-        scopes: ['transaction:propose'],
-      },
-    });
-
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: {
-            sessions: {
-              'https://example.com': {
-                id: 'session-1',
-                origin: 'https://example.com',
-                version: 1,
-                createdAt: '2025-01-01T00:00:00.000Z',
-                updatedAt: '2025-01-01T00:00:00.000Z',
-                networkChainId: '0x1',
-                accountAddresses: ['0xabc'],
-                scopes: [
-                  'accounts:read',
-                  'network:read',
-                  'transaction:propose',
-                ],
-                status: 'connected',
-              },
-            },
-          },
-        };
-      }
-
-      return null;
-    });
-
-    const result = await routeCip103Request('https://example.com', {
-      jsonrpc: '2.0',
-      id: 1,
-      method: 'cip103_proposeTransaction',
-      params: {
-        accountAddress: '0xabc',
-        networkChainId: '0x1',
-        transaction: {
-          kind: 'transfer',
-          to: '0xdef',
-          amount: '1',
-        },
+        commands: { create: { templateId: 'T', arguments: {} } },
       },
     });
 
     expect(result).toMatchObject({
-      proposalId: expect.any(String),
-      status: 'accepted',
+      commandId: 'cmd-1',
+      preparedTransactionHash: 'cHJlcGFyZWQtaGFzaA==',
     });
+    expect(WalletApi.executeSubmission).not.toHaveBeenCalled();
   });
 
-  it('routes cip103_submitTransaction', async () => {
+  it('routes prepareExecuteAndWait after connect', async () => {
     await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
       method: 'cip103_connect',
       params: {
         networkChainId: '0x1',
-        scopes: ['transaction:sign'],
+        scopes: ['transaction:sign', 'ledger:read'],
       },
-    });
-
-    manageStateSpy.mockImplementation(async (params) => {
-      if (params?.operation === 'get') {
-        return {
-          accContracts: [
-            {
-              address: '0xabc',
-              publicKey: '0xpub',
-              addressSalt: '0xsalt',
-              addressIndex: 0,
-              chainId: '0x1',
-              accountName: 'Primary',
-            },
-          ],
-          erc20Tokens: [],
-          networks: [
-            {
-              chainId: '0x1',
-              name: 'Mainnet',
-              baseUrl: 'https://example.com',
-              nodeUrl: 'https://node.example.com',
-              accountClassHash: '0x123',
-            },
-          ],
-          transactions: [],
-          currentNetwork: {
-            chainId: '0x1',
-            name: 'Mainnet',
-            baseUrl: 'https://example.com',
-            nodeUrl: 'https://node.example.com',
-            accountClassHash: '0x123',
-          },
-          cip103: {
-            sessions: {
-              'https://example.com': {
-                id: 'session-1',
-                origin: 'https://example.com',
-                version: 1,
-                createdAt: '2025-01-01T00:00:00.000Z',
-                updatedAt: '2025-01-01T00:00:00.000Z',
-                networkChainId: '0x1',
-                accountAddresses: ['0xabc'],
-                scopes: ['accounts:read', 'network:read', 'transaction:sign'],
-                status: 'connected',
-              },
-            },
-          },
-        };
-      }
-
-      return null;
     });
 
     const result = await routeCip103Request('https://example.com', {
       jsonrpc: '2.0',
       id: 1,
-      method: 'cip103_submitTransaction',
+      method: 'cip103_prepareExecuteAndWait',
       params: {
-        accountAddress: '0xabc',
-        networkChainId: '0x1',
-        transaction: {
-          preparedTx: {
-            preparedTransaction: 'cHJlcGFyZWQtdHgtYnl0ZXM=',
-            preparedTransactionHash: '0xpreparedhash',
-          },
-        },
+        commands: { create: { templateId: 'T', arguments: {} } },
       },
     });
 
-    expect(result).toStrictEqual({
-      transactionHash: 'update-123',
+    // tx.payload is the spec-mandated nested shape per Splice OpenRPC.
+    expect(result).toMatchObject({
+      tx: {
+        status: 'executed',
+        commandId: 'cmd-1',
+        payload: {
+          updateId: 'update-123',
+        },
+      },
     });
+    expect(WalletApi.executeSubmission).toHaveBeenCalledTimes(1);
   });
 
   it('throws a typed CIP-0103 error for unsupported methods', async () => {

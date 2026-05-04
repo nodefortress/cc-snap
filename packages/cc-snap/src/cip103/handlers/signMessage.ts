@@ -36,7 +36,10 @@ function assertSignMessageParams(
 
   const typedParams = params as Record<string, unknown>;
 
-  if (typeof typedParams.accountAddress !== 'string') {
+  if (
+    typedParams.accountAddress !== undefined &&
+    typeof typedParams.accountAddress !== 'string'
+  ) {
     throw new Cip103InvalidParamsError(
       'CIP-0103 signMessage accountAddress must be a string',
     );
@@ -58,6 +61,12 @@ function assertSignMessageParams(
   }
 }
 
+/**
+ *
+ * @param state
+ * @param accountAddress
+ * @param networkChainId
+ */
 function getAuthorizedAccount(
   state: Awaited<ReturnType<typeof getCip103State>>,
   accountAddress: string,
@@ -77,10 +86,9 @@ function getAuthorizedAccount(
  * @param context - The CIP-0103 handler context.
  * @returns The serialized signature payload.
  */
-export const signMessageHandler: Cip103Handler<Cip103SignMessageParams> = async (
-  request,
-  context,
-) => {
+export const signMessageHandler: Cip103Handler<
+  Cip103SignMessageParams
+> = async (request, context) => {
   assertSignMessageParams(request.params);
 
   const session = await sessionManager.requireScope(
@@ -100,6 +108,16 @@ export const signMessageHandler: Cip103Handler<Cip103SignMessageParams> = async 
     );
   }
 
+  const accountAddress =
+    request.params.accountAddress ?? session.accountAddresses[0];
+
+  if (!accountAddress) {
+    throw new Cip103InvalidRequestError(
+      'Unable to resolve a CIP-0103 signing account for this session',
+      { origin: context.origin },
+    );
+  }
+
   if (
     session.networkChainId !== undefined &&
     session.networkChainId !== networkChainId
@@ -114,28 +132,24 @@ export const signMessageHandler: Cip103Handler<Cip103SignMessageParams> = async 
     );
   }
 
-  if (!session.accountAddresses.includes(request.params.accountAddress)) {
+  if (!session.accountAddresses.includes(accountAddress)) {
     throw new Cip103UnauthorizedError(
       'CIP-0103 message signing request account is not authorized for this session',
       {
         origin: context.origin,
-        accountAddress: request.params.accountAddress,
+        accountAddress,
       },
     );
   }
 
-  const account = getAuthorizedAccount(
-    state,
-    request.params.accountAddress,
-    networkChainId,
-  );
+  const account = getAuthorizedAccount(state, accountAddress, networkChainId);
 
   if (!account) {
     throw new Cip103InvalidRequestError(
       'Unable to resolve the requested CIP-0103 signing account on the authorized network',
       {
         origin: context.origin,
-        accountAddress: request.params.accountAddress,
+        accountAddress,
         networkChainId,
       },
     );
@@ -143,7 +157,7 @@ export const signMessageHandler: Cip103Handler<Cip103SignMessageParams> = async 
 
   await dialogService.confirmSignMessage({
     origin: context.origin,
-    accountAddress: request.params.accountAddress,
+    accountAddress,
     networkChainId,
     message: request.params.message,
   });
@@ -174,8 +188,8 @@ export const signMessageHandler: Cip103Handler<Cip103SignMessageParams> = async 
 
   const signature = await signMessageWithPrivateKey(
     privateKey,
-    request.params.message as TypedData,
-    request.params.accountAddress,
+    request.params.message as unknown as TypedData,
+    accountAddress,
   );
 
   const result: Cip103SignMessageResult = {

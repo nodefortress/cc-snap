@@ -1,9 +1,5 @@
-import type { SnapState } from '../../types/snapState';
 import { dialogService } from '../dialog-service';
-import {
-  Cip103InvalidParamsError,
-  Cip103UnauthorizedError,
-} from '../errors';
+import { Cip103InvalidParamsError, Cip103UnauthorizedError } from '../errors';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
 import { proposeTransactionHandler } from './proposeTransaction';
@@ -61,8 +57,8 @@ describe('proposeTransactionHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmProposeTransaction.mockResolvedValue();
 
     const result = await proposeTransactionHandler(
@@ -93,8 +89,9 @@ describe('proposeTransactionHandler', () => {
         amount: '1',
       },
     });
-    expect(result.status).toBe('accepted');
-    expect(result.proposalId).toContain('https://example.com:7:');
+    const proposal = result as { status: string; proposalId: string };
+    expect(proposal.status).toBe('accepted');
+    expect(proposal.proposalId).toContain('https://example.com:7:');
   });
 
   it('rejects non-object params', async () => {
@@ -129,8 +126,8 @@ describe('proposeTransactionHandler', () => {
       networks: [],
       transactions: [],
       currentNetwork: { chainId: '0x1', name: 'Mainnet' },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       proposeTransactionHandler(

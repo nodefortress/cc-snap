@@ -1,4 +1,3 @@
-import type { SnapState } from '../../types/snapState';
 import { getEd25519Deriver } from '../../utils/snap';
 import {
   getKeysFromAddress,
@@ -119,8 +118,8 @@ describe('signTransactionHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSignTransaction.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
     mockedGetKeysFromAddress.mockResolvedValue({
@@ -204,8 +203,8 @@ describe('signTransactionHandler', () => {
         },
       ],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSignTransaction.mockResolvedValue();
     mockedGetEd25519Deriver.mockResolvedValue(jest.fn() as any);
     mockedGetKeysFromAddress.mockResolvedValue({
@@ -262,8 +261,8 @@ describe('signTransactionHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       signTransactionHandler(
@@ -298,8 +297,8 @@ describe('signTransactionHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       signTransactionHandler(
@@ -343,8 +342,8 @@ describe('signTransactionHandler', () => {
         },
       ],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     await expect(
       signTransactionHandler(
@@ -395,8 +394,8 @@ describe('signTransactionHandler', () => {
         },
       ],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
     mockedDialogService.confirmSignTransaction.mockResolvedValue();
 
     await expect(

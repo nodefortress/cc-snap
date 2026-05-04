@@ -1,4 +1,5 @@
 import { Cip103InvalidParamsError } from '../errors';
+import { toOpenRpcNetwork } from '../openrpc';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
 import type { Cip103GetNetworkResult, Cip103Handler } from '../types';
@@ -60,12 +61,9 @@ export const getNetworkHandler: Cip103Handler = async (request, context) => {
     state.networks.find((network) => network.chainId === chainId) ??
     (state.currentNetwork?.chainId === chainId ? state.currentNetwork : null);
 
-  const result: Cip103GetNetworkResult = {
-    network: {
-      chainId,
-      name: resolvedNetwork?.name,
-    },
-  };
+  const result: Cip103GetNetworkResult = resolvedNetwork
+    ? toOpenRpcNetwork(resolvedNetwork)
+    : { networkId: chainId };
 
   return result;
 };

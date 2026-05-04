@@ -1,12 +1,12 @@
 import type { SnapState } from '../types/snapState';
-import { getStateData, setStateData } from '../utils';
+import { getStateData, setStateData } from '../utils/snap';
 import type { Cip103AuditLogEntry, Cip103Session } from './types';
 
 /**
  * Snap state extended with the CIP-0103 session and audit containers.
  */
-export type SnapStateWithCip103 = SnapState & {
-  cip103?: {
+export type SnapStateWithCip103 = Omit<SnapState, 'cip103'> & {
+  cip103: {
     sessions: Record<string, Cip103Session>;
     audit: {
       entries: Cip103AuditLogEntry[];

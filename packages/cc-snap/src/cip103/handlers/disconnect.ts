@@ -62,9 +62,7 @@ export const disconnectHandler: Cip103Handler = async (request, context) => {
     disconnectedSession.id,
   );
 
-  const result: Cip103DisconnectResult = {
-    disconnected: true,
-  };
+  const result: Cip103DisconnectResult = null;
 
   return result;
 };

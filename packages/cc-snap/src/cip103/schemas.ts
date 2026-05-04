@@ -71,22 +71,38 @@ const scopesArraySchema: JsonSchema = {
 const networkRefSchema: JsonSchema = {
   type: 'object',
   properties: {
-    chainId: { type: 'string' },
-    name: { type: 'string' },
+    networkId: { type: 'string' },
+    ledgerApi: { type: 'string' },
   },
-  required: ['chainId'],
+  required: ['networkId'],
   additionalProperties: false,
 };
 
 const accountSchema: JsonSchema = {
   type: 'object',
   properties: {
-    address: { type: 'string' },
+    primary: { type: 'boolean' },
+    partyId: { type: 'string' },
+    status: {
+      type: 'string',
+      enum: ['initialized', 'allocated', 'removed'],
+    },
+    hint: { type: 'string' },
     publicKey: { type: 'string' },
-    label: { type: 'string' },
-    network: networkRefSchema,
+    namespace: { type: 'string' },
+    networkId: { type: 'string' },
+    signingProviderId: { type: 'string' },
   },
-  required: ['address'],
+  required: [
+    'primary',
+    'partyId',
+    'status',
+    'hint',
+    'publicKey',
+    'namespace',
+    'networkId',
+    'signingProviderId',
+  ],
   additionalProperties: false,
 };
 
@@ -122,12 +138,16 @@ const sessionSchema: JsonSchema = {
   additionalProperties: false,
 };
 
-const sessionContainerSchema: JsonSchema = {
+const connectResultSchema: JsonSchema = {
   type: 'object',
   properties: {
-    session: sessionSchema,
+    isConnected: { type: 'boolean' },
+    reason: { type: 'string' },
+    isNetworkConnected: { type: 'boolean' },
+    networkReason: { type: 'string' },
+    userUrl: { type: 'string' },
   },
-  required: ['session'],
+  required: ['isConnected', 'isNetworkConnected'],
   additionalProperties: false,
 };
 
@@ -216,7 +236,37 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_connect:result`,
       title: 'CIP-0103 Connect Result',
-      ...sessionContainerSchema,
+      ...connectResultSchema,
+    },
+  },
+
+  cip103_isConnected: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_isConnected:params`,
+      title: 'CIP-0103 Is Connected Params',
+      ...emptyObjectSchema,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_isConnected:result`,
+      title: 'CIP-0103 Is Connected Result',
+      ...connectResultSchema,
+    },
+  },
+  cip103_status: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_status:params`,
+      title: 'CIP-0103 Status Params',
+      ...emptyObjectSchema,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_status:result`,
+      title: 'CIP-0103 Status Result',
+      type: 'object',
+      additionalProperties: true,
     },
   },
   cip103_getSession: {
@@ -251,12 +301,7 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_disconnect:result`,
       title: 'CIP-0103 Disconnect Result',
-      type: 'object',
-      properties: {
-        disconnected: { type: 'boolean' },
-      },
-      required: ['disconnected'],
-      additionalProperties: false,
+      type: 'null',
     },
   },
   cip103_getNetwork: {
@@ -270,12 +315,22 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_getNetwork:result`,
       title: 'CIP-0103 Get Network Result',
-      type: 'object',
-      properties: {
-        network: networkRefSchema,
-      },
-      required: ['network'],
-      additionalProperties: false,
+      ...networkRefSchema,
+    },
+  },
+
+  cip103_getActiveNetwork: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_getActiveNetwork:params`,
+      title: 'CIP-0103 Get Active Network Params',
+      ...emptyObjectSchema,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_getActiveNetwork:result`,
+      title: 'CIP-0103 Get Active Network Result',
+      ...networkRefSchema,
     },
   },
   cip103_getAccounts: {
@@ -289,15 +344,8 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_getAccounts:result`,
       title: 'CIP-0103 Get Accounts Result',
-      type: 'object',
-      properties: {
-        accounts: {
-          type: 'array',
-          items: accountSchema,
-        },
-      },
-      required: ['accounts'],
-      additionalProperties: false,
+      type: 'array',
+      items: accountSchema,
     },
   },
   cip103_listAccounts: {
@@ -311,15 +359,23 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_listAccounts:result`,
       title: 'CIP-0103 List Accounts Result',
-      type: 'object',
-      properties: {
-        accounts: {
-          type: 'array',
-          items: accountSchema,
-        },
-      },
-      required: ['accounts'],
-      additionalProperties: false,
+      type: 'array',
+      items: accountSchema,
+    },
+  },
+
+  cip103_getPrimaryAccount: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_getPrimaryAccount:params`,
+      title: 'CIP-0103 Get Primary Account Params',
+      ...emptyObjectSchema,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_getPrimaryAccount:result`,
+      title: 'CIP-0103 Get Primary Account Result',
+      ...accountSchema,
     },
   },
   cip103_requestAccounts: {
@@ -333,16 +389,8 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       $schema: CIP103_JSON_SCHEMA_DRAFT,
       $id: `${CIP103_PROTOCOL}:cip103_requestAccounts:result`,
       title: 'CIP-0103 Request Accounts Result',
-      type: 'object',
-      properties: {
-        accounts: {
-          type: 'array',
-          items: accountSchema,
-        },
-        session: sessionSchema,
-      },
-      required: ['accounts'],
-      additionalProperties: false,
+      type: 'array',
+      items: accountSchema,
     },
   },
   cip103_signMessage: {
@@ -356,7 +404,7 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
         message: jsonValueSchema,
         networkChainId: { type: 'string' },
       },
-      required: ['accountAddress', 'message'],
+      required: ['message'],
       additionalProperties: false,
     },
     result: {
@@ -451,6 +499,55 @@ export const cip103SchemaRegistry: Cip103SchemaRegistry = {
       },
       required: ['proposalId', 'status'],
       additionalProperties: false,
+    },
+  },
+
+  cip103_prepareExecute: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_prepareExecute:params`,
+      title: 'CIP-0103 Prepare Execute Params',
+      type: 'object',
+      additionalProperties: true,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_prepareExecute:result`,
+      title: 'CIP-0103 Prepare Execute Result',
+      type: 'object',
+      additionalProperties: true,
+    },
+  },
+  cip103_prepareExecuteAndWait: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_prepareExecuteAndWait:params`,
+      title: 'CIP-0103 Prepare Execute And Wait Params',
+      type: 'object',
+      additionalProperties: true,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_prepareExecuteAndWait:result`,
+      title: 'CIP-0103 Prepare Execute And Wait Result',
+      type: 'object',
+      additionalProperties: true,
+    },
+  },
+  cip103_ledgerApi: {
+    params: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_ledgerApi:params`,
+      title: 'CIP-0103 Ledger API Params',
+      type: 'object',
+      additionalProperties: true,
+    },
+    result: {
+      $schema: CIP103_JSON_SCHEMA_DRAFT,
+      $id: `${CIP103_PROTOCOL}:cip103_ledgerApi:result`,
+      title: 'CIP-0103 Ledger API Result',
+      type: 'object',
+      additionalProperties: true,
     },
   },
 };

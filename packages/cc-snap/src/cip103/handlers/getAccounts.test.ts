@@ -1,4 +1,3 @@
-import type { SnapState } from '../../types/snapState';
 import { Cip103InvalidParamsError, Cip103UnauthorizedError } from '../errors';
 import { sessionManager } from '../session-manager';
 import { getCip103State } from '../state';
@@ -114,8 +113,8 @@ describe('getAccountsHandler', () => {
         nodeUrl: 'https://node.example.com',
         accountClassHash: '0x123',
       },
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getAccountsHandler(
       {
@@ -127,28 +126,28 @@ describe('getAccountsHandler', () => {
       { origin: 'https://example.com' },
     );
 
-    expect(result).toStrictEqual({
-      accounts: [
-        {
-          address: '0xaaa',
-          publicKey: '0xpub-a',
-          label: 'First',
-          network: {
-            chainId: '0x1',
-            name: 'Mainnet',
-          },
-        },
-        {
-          address: '0xbbb',
-          publicKey: '0xpub-b',
-          label: 'Second',
-          network: {
-            chainId: '0x1',
-            name: 'Mainnet',
-          },
-        },
-      ],
-    });
+    expect(result).toStrictEqual([
+      {
+        primary: true,
+        partyId: '0xaaa',
+        status: 'allocated',
+        hint: 'First',
+        publicKey: '0xpub-a',
+        namespace: '0xpub-a',
+        networkId: '0x1',
+        signingProviderId: '@nodefortress/cc-snap',
+      },
+      {
+        primary: false,
+        partyId: '0xbbb',
+        status: 'allocated',
+        hint: 'Second',
+        publicKey: '0xpub-b',
+        namespace: '0xpub-b',
+        networkId: '0x1',
+        signingProviderId: '@nodefortress/cc-snap',
+      },
+    ]);
   });
 
   it('supports empty params when omitted', async () => {
@@ -167,8 +166,8 @@ describe('getAccountsHandler', () => {
       erc20Tokens: [],
       networks: [],
       transactions: [],
-      cip103: { sessions: {} },
-    } as SnapState);
+      cip103: { sessions: {}, audit: { entries: [] } },
+    } as any);
 
     const result = await getAccountsHandler(
       {
@@ -179,7 +178,7 @@ describe('getAccountsHandler', () => {
       { origin: 'https://example.com' },
     );
 
-    expect(result).toStrictEqual({ accounts: [] });
+    expect(result).toStrictEqual([]);
   });
 
   it('rejects non-object params', async () => {

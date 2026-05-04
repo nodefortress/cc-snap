@@ -8,26 +8,24 @@ export enum LogLevel {
   OFF = 0,
 }
 
-/* eslint-disable @typescript-eslint/no-empty-function */
 export class Logger {
-  log() {}
+  log = jest.fn();
 
-  warn() {}
+  warn = jest.fn();
 
-  error() {}
+  error = jest.fn();
 
-  debug() {}
+  debug = jest.fn();
 
-  info() {}
+  info = jest.fn();
 
-  trace() {}
+  trace = jest.fn();
 
-  init() {}
+  init = jest.fn();
 
-  getLogLevel() {}
+  getLogLevel = jest.fn();
 
-  logLevel() {}
+  logLevel = jest.fn();
 }
-/* eslint-enable */
 
 export const logger = new Logger();
