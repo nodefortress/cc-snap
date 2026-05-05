@@ -1,5 +1,15 @@
 import { Config } from '../../config';
 
+async function parseJsonResponse(req: Response, fallbackMessage: string) {
+  const body = await req.json();
+
+  if (!req.ok) {
+    throw new Error(body.code ?? body.error ?? fallbackMessage);
+  }
+
+  return body;
+}
+
 export abstract class WalletApi {
   /**
    * Get the party information.
@@ -133,9 +143,7 @@ export abstract class WalletApi {
       },
     );
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'preapproveTransfers failed');
   }
 
   /**
@@ -160,9 +168,7 @@ export abstract class WalletApi {
       },
     );
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'createMergeDelegation failed');
   }
 
   /**
@@ -188,9 +194,77 @@ export abstract class WalletApi {
       body: JSON.stringify({ partyId, publicKey, preparedTx, signedHash }),
     });
 
-    const body = await req.json();
+    return parseJsonResponse(req, 'submitTransaction failed');
+  }
 
-    return body;
+  static async prepareExecute(
+    partyId: string,
+    params: Record<string, unknown>,
+    nonce,
+  ): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/cip103/prepare-execute`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce-timestamp': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+      // Spread params first so that the snap-controlled `partyId` always wins
+      // over any value the dApp may have placed in `params`. This is
+      // defense-in-depth: wallet-api also re-validates partyId via checkNonce
+      // against the public-key fingerprint in the headers.
+      body: JSON.stringify({
+        ...params,
+        partyId,
+      }),
+    });
+
+    return parseJsonResponse(req, 'prepareExecute failed');
+  }
+
+  static async executeSubmission(
+    partyId: string,
+    params: Record<string, unknown>,
+    nonce,
+  ): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/cip103/execute-submission`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce-timestamp': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+      body: JSON.stringify({
+        ...params,
+        partyId,
+      }),
+    });
+
+    return parseJsonResponse(req, 'executeSubmission failed');
+  }
+
+  static async ledgerApi(
+    partyId: string,
+    params: Record<string, unknown>,
+    nonce,
+  ): Promise<any> {
+    const req = await fetch(`${Config.walletApiBase}/cip103/ledger-api`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-nonce-timestamp': nonce.timestamp,
+        'x-nonce-signature': nonce.signature,
+        'x-nonce-public-key': nonce.publicKey,
+      },
+      body: JSON.stringify({
+        ...params,
+        partyId,
+      }),
+    });
+
+    return parseJsonResponse(req, 'ledgerApi failed');
   }
 
   /**
@@ -203,6 +277,35 @@ export abstract class WalletApi {
    * @param nonce
    * @returns A promise that resolves with the token balance.
    */
+  /**
+   * Fetch the native (Amulet) token metadata for the network that wallet-api
+   * is pointing at. Per-environment (devnet/testnet/mainnet) the
+   * `instrumentAdmin` differs, so the snap must NOT hardcode it.
+   *
+   * Public endpoint — no nonce required.
+   *
+   * @returns A promise resolving to `{ id, name, symbol, decimals,
+   * instrumentAdmin, isNative: true }`.
+   */
+  static async getNativeToken(): Promise<{
+    id: string;
+    name: string;
+    symbol: string;
+    decimals: number;
+    instrumentAdmin: string;
+    isNative: true;
+  }> {
+    const req = await fetch(`${Config.walletApiBase}/token/native`, {
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!req.ok) {
+      throw new Error(
+        `wallet-api /token/native failed: ${req.status} ${req.statusText}`,
+      );
+    }
+    return await req.json();
+  }
+
   static async getBalance(
     partyId: string,
     instrumentadmin,
@@ -221,9 +324,7 @@ export abstract class WalletApi {
       },
     );
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'getBalance failed');
   }
 
   /**
@@ -247,9 +348,7 @@ export abstract class WalletApi {
       },
     );
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'getAllBalances failed');
   }
 
   /**
@@ -276,9 +375,7 @@ export abstract class WalletApi {
       },
     );
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'getTrafficEstimate failed');
   }
 
   /**
@@ -320,9 +417,7 @@ export abstract class WalletApi {
       }),
     });
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'createTransfer failed');
   }
 
   /**
@@ -342,8 +437,6 @@ export abstract class WalletApi {
       },
     });
 
-    const body = await req.json();
-
-    return body;
+    return parseJsonResponse(req, 'getOffers failed');
   }
 }

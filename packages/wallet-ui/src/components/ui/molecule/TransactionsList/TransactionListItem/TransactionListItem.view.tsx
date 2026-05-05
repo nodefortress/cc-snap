@@ -23,7 +23,6 @@ import {
   getTxnValues,
 } from './types';
 import { openExplorerTab } from 'utils/utils';
-import { ETH_TOKEN_ADDR } from 'utils/constants';
 
 interface Props {
   transaction: Transaction;
@@ -50,7 +49,7 @@ export const TransactionListItemView = ({ transaction }: Props) => {
     const fetchData = async () => {
       // Find the matching token
       const foundToken = erc20TokenBalances.find(
-        (token) => token.instrumentAdmin === ETH_TOKEN_ADDR,
+        (token) => token.isNative === true,
       );
       console.log('foundToken', foundToken);
       if (foundToken) {

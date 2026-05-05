@@ -28,7 +28,8 @@ export function isPreloadedToken({
       (token) =>
         (token.name.trim() === tokenName.trim() ||
           token.symbol.trim() === tokenSymbol.trim() ||
-          BigInt(token.address) === bigIntTokenAddress) &&
+          (token.address !== undefined &&
+            BigInt(token.address) === bigIntTokenAddress)) &&
         isSameChainId(token.chainId, chainId),
     ),
   );

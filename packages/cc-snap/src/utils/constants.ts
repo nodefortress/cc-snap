@@ -27,8 +27,22 @@ export const ACCOUNT_CLASS_HASH =
  */
 export const CANTON_CHAIN_ID = '0x63616e746f6e3a6d61696e6e6574' as const;
 
+/**
+ * Default Canton network.
+ *
+ * The display `name` can be overridden at build time via the `NETWORK_NAME`
+ * env var. The wallet-api endpoint is overridden separately via
+ * `WALLET_API_BASE` (see `Config.walletApiBase`).
+ *
+ * `nodeUrl` is intentionally left empty. The snap never talks to the
+ * Ledger API directly — all ledger requests go through wallet-api's
+ * `/cip103/ledger-api` proxy. The authoritative Ledger API URL is owned
+ * by wallet-api (configured via `CIP103_LEDGER_API_URL` on the backend)
+ * and advertised to dApps through `GET /cip103/network`.
+ */
 export const CANTON_MAINNET_NETWORK: Network = {
-  name: 'Canton Mainnet',
+  // eslint-disable-next-line no-restricted-globals
+  name: process.env.NETWORK_NAME || 'Canton Mainnet',
   chainId: CANTON_CHAIN_ID,
   baseUrl: 'https://ccexplorer.io',
   nodeUrl: '',
@@ -44,6 +58,11 @@ export const STARKNET_TESTNET_NETWORK: Network = {
   accountClassHash: '',
 };
 
+/**
+ * Static fallback for the mainnet native token. Used ONLY when wallet-api's
+ * `/token/native` endpoint is unreachable. The authoritative value (which
+ * differs between devnet/testnet/mainnet) comes from wallet-api at runtime.
+ */
 export const CC_MAINNET: Cip56Token = {
   id: 'Amulet',
   name: 'Canton Coin',
@@ -52,6 +71,7 @@ export const CC_MAINNET: Cip56Token = {
   instrumentAdmin:
     'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc',
   chainId: CANTON_MAINNET_NETWORK.chainId,
+  isNative: true,
 };
 
 // export const STRK_MAINNET: Cip56Token = {

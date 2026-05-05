@@ -335,6 +335,7 @@ export async function createAccount(
         addressSalt: publicKey,
         publicKey,
         address: requestParams.partyId,
+        partyId: requestParams.partyId,
         addressIndex: account.addressIndex,
         derivationPath: account.derivationPath,
         deployTxnHash: preapproveResp.updateId,

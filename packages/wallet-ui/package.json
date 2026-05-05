@@ -1,6 +1,6 @@
 {
   "name": "wallet-ui",
-"version": "1.32.3",
+  "version": "1.32.4",
   "private": true,
   "homepage": "/",
   "license": "(Apache-2.0 OR MIT)",

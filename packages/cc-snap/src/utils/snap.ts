@@ -25,20 +25,14 @@ const hexToBytes = (h: string): Uint8Array => {
   return out;
 };
 
-const bytesToHex = (bytes: Uint8Array): string =>
-  `0x${Array.from(bytes)
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')}`;
-
 /**
  * Drop-in replacement for getBip44Deriver, but using:
  *   m/44'/6767'/0'/0'/{hdIndex}'
  * with Ed25519 (SLIP-10).
  */
 export async function getEd25519Deriver() {
-  return async (hdIndex: number) => {
+  const deriver = async (hdIndex: number) => {
     const path = ['m', "44'", "6767'", "0'", "0'", `${hdIndex}'`];
-
 
     const node = await snap.request({
       method: 'snap_getBip32Entropy',
@@ -48,16 +42,21 @@ export async function getEd25519Deriver() {
       },
     });
 
-    const privBytes = hexToBytes(node.privateKey);
-    const pubBytes = hexToBytes(node.publicKey);
+    if (!node.privateKey) {
+      throw new Error('Unable to derive Ed25519 private key');
+    }
 
     return {
-      privateKey: privBytes, // Uint8Array
-      publicKey: pubBytes, // Uint8Array
+      privateKey: hexToBytes(node.privateKey), // 32-byte seed
+      publicKey: hexToBytes(node.publicKey),
       path,
       curve: 'ed25519',
     };
   };
+
+  deriver.path = "m/44'/6767'/0'/0";
+
+  return deriver;
 }
 
 /**

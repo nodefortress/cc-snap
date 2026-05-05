@@ -2,17 +2,27 @@ import { Account, FeeToken } from 'types';
 
 export const CANTON_CHAIN_ID = '0x63616e746f6e3a6d61696e6e6574';
 
-export const ETH_TOKEN_ADDR =
-  'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc';
-
-export const TOKENS: any = {
-  [CANTON_CHAIN_ID as string]: {
-    'DSO::1220b1431ef217342db44d516bb9befde802be7d8899637d290895fa58880f19accc':
-      {
-        coingeckoId: 'canton-network',
+/**
+ * Per-chain token metadata for things that aren't carried by the snap
+ * payload (e.g. CoinGecko ids).
+ *
+ * `native` applies to whatever the snap reports as `isNative` for the
+ * chain, regardless of the per-environment instrumentAdmin. This avoids
+ * hardcoding the mainnet DSO admin (which differs on devnet/testnet).
+ */
+export const TOKENS: Record<
+  string,
+  {
+    native?: { coingeckoId: string };
+    byAdmin?: Record<string, { coingeckoId: string }>;
+  }
+> = {
+  [CANTON_CHAIN_ID]: {
+    native: { coingeckoId: 'canton-network' },
+    byAdmin: {
+      '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d': {
+        coingeckoId: 'starknet',
       },
-    '0x04718f5a0fc34cc1af16a1cdee98ffb20c31f5cd61d6ab07201858f4287c938d': {
-      coingeckoId: 'starknet',
     },
   },
 };
@@ -21,9 +31,11 @@ export const DECIMALS_DISPLAYED_MAX_LENGTH = 11;
 
 export const COINGECKO_API = 'https://api.coingecko.com/api/v3/';
 
-export const STARKNET_MAINNET_EXPLORER = 'https://ccexplorer.io/';
+export const STARKNET_MAINNET_EXPLORER =
+  process.env.REACT_APP_EXPLORER_URL || 'https://ccexplorer.io/';
 
-export const EXPLORER_API = 'https://api.ccexplorer.io/api';
+export const EXPLORER_API =
+  process.env.REACT_APP_EXPLORER_API || 'https://api.ccexplorer.io/api';
 
 
 export const SNAPS_DOC_URL = 'https://docs.metamask.io/guide/snaps.html';

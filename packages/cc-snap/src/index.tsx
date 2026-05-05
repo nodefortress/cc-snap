@@ -12,7 +12,9 @@ import { Box, Link, Text } from '@metamask/snaps-sdk/jsx';
 import nacl from 'tweetnacl';
 import naclUtil from 'tweetnacl-util';
 
+
 import { Config } from './config';
+import { routeCip103Request } from './cip103';
 import { createAccount } from './createAccount';
 import { extractPublicKey } from './extractPublicKey';
 import { getAllBalances } from './getAllBalances';
@@ -80,7 +82,6 @@ import {
 } from './utils';
 import {
   CAIRO_VERSION_LEGACY,
-  PRELOADED_TOKENS,
   CANTON_MAINNET_NETWORK,
   STARKNET_TESTNET_NETWORK,
 } from './utils/constants';
@@ -93,7 +94,6 @@ import { RpcMethod, validateOrigin } from './utils/permission';
 import { toJson } from './utils/serializer';
 import { getEd25519Deriver } from './utils/snap';
 import {
-  upsertErc20Token,
   upsertNetwork,
   removeNetwork,
 } from './utils/snapUtils';
@@ -125,6 +125,10 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
       return 'pong';
     }
 
+    if (request.method.startsWith('cip103_')) {
+      return await routeCip103Request(origin, request as any);
+    }
+
     // TODO: this will causing racing condition, need to be fixed
     let state: SnapState = await getStateData<SnapState>();
     if (!state) {
@@ -153,10 +157,26 @@ export const onRpcRequest: OnRpcRequestHandler = async ({
     // remove the testnet network (migration)
     await removeNetwork(STARKNET_TESTNET_NETWORK, snap, saveMutex, state);
 
-
-    for (const token of PRELOADED_TOKENS) {
-      await upsertErc20Token(token, snap, saveMutex, state);
+    // Migration: remove any hardcoded Amulet token entries from persisted
+    // state so the only native token comes from wallet-api at runtime.
+    if (state.erc20Tokens && state.erc20Tokens.length > 0) {
+      const before = state.erc20Tokens.length;
+      state.erc20Tokens = state.erc20Tokens.filter(
+        (t) => t.id !== 'Amulet',
+      );
+      if (state.erc20Tokens.length !== before) {
+        logger.log(
+          `Migrated: removed ${before - state.erc20Tokens.length} stale Amulet token(s) from persisted state`,
+        );
+        await setStateData(state);
+      }
     }
+
+    // NOTE: We no longer upsert PRELOADED_TOKENS here.
+    // The native token (Amulet/CC) is resolved at runtime from wallet-api's
+    // /token/native endpoint (see getStoredErc20Tokens / getDefaultTokens).
+    // Hardcoding it here caused duplicate entries on devnet/testnet where the
+    // DSO instrumentAdmin differs from mainnet.
 
     const apiParams: ApiParams = {
       state,

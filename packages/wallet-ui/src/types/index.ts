@@ -88,6 +88,13 @@ export interface Erc20Token {
   symbol: string;
   decimals: number;
   chainId: string;
+  /**
+   * True iff this is the network's native (Amulet) token — used for
+   * traffic/fees and shown first in balance lists. Set by the snap from
+   * wallet-api `/token/native` so the right admin is picked per
+   * environment (devnet/testnet/mainnet).
+   */
+  isNative?: boolean;
 }
 
 export interface Erc20TokenBalance extends Erc20Token {
@@ -147,4 +154,17 @@ export type FeeEstimate = {
 export type CacheContent<Data> = {
   expiredAt: number;
   data: Data;
+};
+
+export type Cip103AuditLogEntry = {
+  id: string;
+  timestamp: string;
+  origin?: string;
+  method?: string;
+  action?: string;
+  status?: 'approved' | 'rejected' | 'pending' | 'info' | string;
+  description?: string;
+  networkChainId?: string;
+  accountAddress?: string;
+  metadata?: Record<string, unknown>;
 };

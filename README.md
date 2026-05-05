@@ -24,7 +24,8 @@ The Starknet Snap allows users to **deploy Starknet accounts, make transactions 
     - [UI](#ui)
 - [Dapp Integration Guide](#dapp-integration-guide)
   - [How to Install](#how-to-install)
-  - [Interact with Starknet Snap's API](#interact-with-starknet-snaps-api)
+  - [Interact with the Snap API](#interact-with-the-snap-api)
+  - [CIP-0103 Canton dApp Integration](#cip-0103-canton-dapp-integration)
 - [Tutorial](#tutorial)
 - [Licenses](#licenses)
 
@@ -55,7 +56,7 @@ This is a sample dApp that uses the Starknet Snap. The dApp code can be found [h
 - [MetaMask Flask](https://metamask.io/flask/)
   - ⚠️ You cannot have other versions of MetaMask installed.
 - Node.js `18`. We **strongly** recommend you install via [NVM](https://github.com/creationix/nvm) to avoid incompatibility issues between different node projects.
-    - Once installed, you should also install [Yarn](http://yarnpkg.com/) with `npm i -g yarn` to make working with this repository easier.
+  - Once installed, you should also install [Yarn](http://yarnpkg.com/) with `npm i -g yarn` to make working with this repository easier.
 
 ### Installing
 
@@ -66,7 +67,7 @@ yarn setup
 
 ### Running
 
-#### Quickstart 
+#### Quickstart
 
 ⚠️ When the snap updates, you will need to reconnect from the dapp to see changes.
 
@@ -74,7 +75,8 @@ yarn setup
 # This will start the starknet-snap, the associated dapp and the get-starknet compatibility layer
 yarn start
 ```
-This will launch the following: 
+
+This will launch the following:
 
 - Wallet UI dapp: http://localhost:3000/
 - Snap server: http://localhost:8081/
@@ -89,7 +91,6 @@ If you want more control, see the next section
 # Running Snap via watch mode
 yarn workspace @consensys/starknet-snap watch
 ```
-
 
 Alternatively, you can build and serve the snap manually. This can sometimes be more stable than watch mode but requires a manual rebuild and serve anytime there is a change on the snap.
 
@@ -108,7 +109,7 @@ You can run the UI alone by running
 yarn workspace wallet-ui start
 ```
 
-This will launch the following: 
+This will launch the following:
 
 - Wallet UI dapp: http://localhost:3000/
 
@@ -124,12 +125,12 @@ From the dApp, issue the following RPC request to install the Snap. Make sure it
 provider.request({
   method: 'wallet_requestSnaps',
   params: {
-    ["npm:@consensys/starknet-snap"]: { version: "2.2.0" }, // Snap's version
+    ['npm:@consensys/starknet-snap']: { version: '2.2.0' }, // Snap's version
   },
 });
 ```
 
-### Interact with Starknet Snap's API
+### Interact with the Snap API
 
 From the dApp, issue the following RPC request to interact with the Snap.
 
@@ -137,11 +138,11 @@ From the dApp, issue the following RPC request to interact with the Snap.
 provider.request({
   method: 'wallet_invokeSnap',
   params: {
-    snapId: "npm:@consensys/starknet-snap",
+    snapId: 'npm:@consensys/starknet-snap',
     request: {
       method: 'starkNet_getStoredUserAccounts', // Snap method
       params: {
-        chainId: "1", // Snap method's parameter
+        chainId: '1', // Snap method's parameter
       },
     },
   },
@@ -151,6 +152,55 @@ provider.request({
 ### Starknet Snap's API
 
 The corresponding request payload and response for the latest Starknet Snap's API are documented in the [openrpc spec](https://github.com/Consensys/starknet-snap/blob/starknet-snap-v2.2.0/packages/starknet-snap/openrpc/starknet_snap_api_openrpc.json).
+
+### CIP-0103 Canton dApp Integration
+
+Canton Network dApps should use the standardized CIP-0103 connection surface exposed by `@nodefortress/cc-snap` through the `cip103_` JSON-RPC namespace.
+
+Start by installing the snap and discovering supported capabilities:
+
+```javascript
+const snapId = 'npm:@nodefortress/cc-snap';
+
+await provider.request({
+  method: 'wallet_requestSnaps',
+  params: {
+    [snapId]: { version: '*' },
+  },
+});
+
+const capabilities = await provider.request({
+  method: 'wallet_invokeSnap',
+  params: {
+    snapId,
+    request: { method: 'cip103_discover' },
+  },
+});
+```
+
+Then request an origin-scoped session with the minimum scopes needed by your dApp:
+
+```javascript
+const { session } = await provider.request({
+  method: 'wallet_invokeSnap',
+  params: {
+    snapId,
+    request: {
+      method: 'cip103_connect',
+      params: {
+        networkChainId: 'canton:mainnet',
+        scopes: ['accounts:read', 'network:read', 'message:sign'],
+      },
+    },
+  },
+});
+```
+
+For complete method documentation, examples, error codes, and security recommendations, see:
+
+- [CIP-0103 Developer Guide](./docs/cip103-developer-guide.md)
+- [CIP-0103 API Reference](./docs/cip103-api-reference.md)
+- [CIP-0103 Security Review](./docs/cip103-security-review-and-penetration-testing.md)
 
 ## Tutorial & Troubleshooting
 

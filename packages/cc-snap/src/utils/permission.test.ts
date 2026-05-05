@@ -1,6 +1,11 @@
 import { Config } from '../config';
 import { SnapEnv } from './constants';
-import { originPermissions, validateOrigin, RpcMethod } from './permission';
+import {
+  CIP103_METHOD_PREFIX,
+  originPermissions,
+  validateOrigin,
+  RpcMethod,
+} from './permission';
 
 describe('validateOrigin', () => {
   const walletUIDappPermissions = Array.from(
@@ -13,7 +18,6 @@ describe('validateOrigin', () => {
     RpcMethod.DeployAccount,
     RpcMethod.GetTransactions,
     RpcMethod.UpgradeAccContract,
-    RpcMethod.GetAddressByStarkName,
     RpcMethod.ReadContract,
     RpcMethod.GetStoredErc20Tokens,
     RpcMethod.AddAccount,
@@ -43,6 +47,23 @@ describe('validateOrigin', () => {
           'Permission denied',
         );
       });
+    });
+  });
+
+  describe('CIP-0103 method validation', () => {
+    it('should allow cip103_* methods for any non-empty origin', () => {
+      expect(() =>
+        validateOrigin('https://any.io', `${CIP103_METHOD_PREFIX}discover`),
+      ).not.toThrow();
+      expect(() =>
+        validateOrigin('https://ccsnap.io', `${CIP103_METHOD_PREFIX}connect`),
+      ).not.toThrow();
+    });
+
+    it('should still require a non-empty origin for cip103_* methods', () => {
+      expect(() =>
+        validateOrigin('', `${CIP103_METHOD_PREFIX}discover`),
+      ).toThrow('Origin not found');
     });
   });
 

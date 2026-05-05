@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
 import {
   hashPreparedTransaction,
   decodePreparedTransaction,
@@ -8,14 +9,12 @@ import type {
   TypedData,
   Call,
   DeployContractResponse,
-  InvokeFunctionResponse,
   EstimateFee,
   RawCalldata,
   CallContractResponse,
   ProviderOptions,
   Invocations,
   Signature,
-  Abi,
   UniversalDetails,
   DeclareSignerDetails,
   DeployAccountSignerDetails,
@@ -85,6 +84,7 @@ import { signTransactionHash, getAddressKey } from './keyPair';
 import { logger } from './logger';
 import { isEnableRPCV8, getRPCUrl } from './rpc-provider';
 import { toJson } from './serializer';
+import type { getEd25519Deriver } from './snap';
 import {
   getAccount,
   getAccounts,
@@ -141,7 +141,7 @@ export const getProvider = (
   if (blockIdentifier) {
     providerParam.blockIdentifier = blockIdentifier;
   }
-  if (isEnableRPCV8(network.chainId as string)) {
+  if (isEnableRPCV8(network.chainId)) {
     providerParam.specVersion = '0.8.1';
   } else {
     providerParam.specVersion = '0.7.1';
@@ -152,11 +152,19 @@ export const getProvider = (
 export const getAccountInstance = (
   network: Network,
   userAddress: string,
-  privateKey: string,
+  privateKey: string | Uint8Array,
+  cairoVersion?: CairoVersion,
+  transactionVersion?: any,
   blockIdentifier?: BlockIdentifierEnum,
 ): Account => {
   const provider = getProvider(network, blockIdentifier);
-  return new Account(provider, userAddress, privateKey);
+  return new Account(
+    provider,
+    userAddress,
+    privateKey,
+    cairoVersion,
+    transactionVersion,
+  );
 };
 
 export const callContract = async (
@@ -244,18 +252,16 @@ export const executeTxn = async (
   network: Network,
   senderAddress: string,
   privateKey: string,
-  command: any,
+  _command: any,
   preparedTx: any,
   // disclosedContracts: any,
 ): Promise<any> => {
-
   const recomputedHash = await hashPreparedTransaction(
     preparedTx.preparedTransaction,
     'base64',
   );
 
-  if (recomputedHash === preparedTx.preparedTransactionHash) {
-  } else {
+  if (recomputedHash !== preparedTx.preparedTransactionHash) {
     throw new Error('Recomputed hash does not match prepared hash');
   }
 
@@ -279,7 +285,6 @@ export const executeTxn = async (
     },
   });
 
-
   if (response) {
     const keypair = nacl.sign.keyPair.fromSecretKey(
       naclUtil.decodeBase64(privateKey),
@@ -290,14 +295,12 @@ export const executeTxn = async (
       privateKey,
     );
 
-
     const executeTxResponse = await WalletApi.submitTransaction(
       senderAddress,
       publicKey,
       preparedTx,
       signedHash,
     );
-
 
     return executeTxResponse;
   }
@@ -474,21 +477,21 @@ export const getContractOwner = async (
     : getOwner(userAccAddress, network);
 };
 
-// export const getBalance = async (
-//   address: string,
-//   tokenAddress: string,
-//   network: Network,
-//   blockIdentifier: BlockIdentifierEnum = BlockIdentifierEnum.Latest,
-// ) => {
-//   const resp = await callContract(
-//     network,
-//     tokenAddress,
-//     'balanceOf',
-//     [numUtils.toBigInt(address).toString(10)],
-//     blockIdentifier,
-//   );
-//   return resp[0];
-// };
+export const getBalance = async (
+  address: string,
+  tokenAddress: string,
+  network: Network,
+  blockIdentifier: BlockIdentifierEnum = BlockIdentifierEnum.Latest,
+) => {
+  const resp = await callContract(
+    network,
+    tokenAddress,
+    'balanceOf',
+    [numUtils.toBigInt(address).toString(10)],
+    blockIdentifier,
+  );
+  return resp[0];
+};
 
 export const isEthBalanceEmpty = async (
   network: Network,
@@ -496,6 +499,9 @@ export const isEthBalanceEmpty = async (
   maxFee: bigint = constants.ZERO,
 ) => {
   const etherErc20TokenAddress = CC_MAINNET.address;
+  if (!etherErc20TokenAddress) {
+    return true;
+  }
 
   return (
     numUtils.toBigInt(
@@ -771,9 +777,7 @@ export const getNextAddressIndex = (
     (acc) => acc.derivationPath === derivationPath && acc.addressIndex >= 0,
   );
 
-  const uninitializedAccount = accounts.find(
-    (acc) => acc.isDeployed === false,
-  );
+  const uninitializedAccount = accounts.find((acc) => acc.isDeployed === false);
 
   logger.log(
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
@@ -964,16 +968,13 @@ export const getKeysFromAddressIndex = async (
   state: SnapState,
   index?: number,
 ) => {
-
   let addressIndex = index;
 
-  
   if (addressIndex === undefined || isNaN(addressIndex) || addressIndex < 0) {
     addressIndex = getNextAddressIndex(chainId, state, keyDeriver.path);
     // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
     logger.log(`getKeysFromAddressIndex: addressIndex found: ${addressIndex}`);
   }
-
 
   const { privateKey, publicKey, derivationPath } = await getAddressKey(
     keyDeriver,
@@ -1035,7 +1036,9 @@ export const findAddressIndex = async (
 };
 
 export const getKeysFromAddress = async (
-  keyDeriver: BIP44AddressKeyDeriver,
+  keyDeriver:
+    | BIP44AddressKeyDeriver
+    | Awaited<ReturnType<typeof getEd25519Deriver>>,
   network: Network,
   state: SnapState,
   address: string,

@@ -8,7 +8,6 @@ import {
   TIMEOUT_DURATION,
   MIN_ACC_CONTRACT_VERSION,
   DENY_ERROR_CODE,
-  ETH_TOKEN_ADDR,
 } from './constants';
 import { Erc20Token, Erc20TokenBalance, FeeToken, TokenBalance } from 'types';
 
@@ -161,11 +160,7 @@ export const getMaxAmountToSpend = (
   gasFee?: string,
   feeToken?: FeeToken,
 ): BigNumber => {
-  if (
-    gasFee &&
-    feeToken === asset.symbol &&
-    [ETH_TOKEN_ADDR].includes(asset.instrumentAdmin)
-  ) {
+  if (gasFee && feeToken === asset.symbol && asset.isNative === true) {
     return asset.amount.sub(gasFee);
   }
   return asset.amount;
